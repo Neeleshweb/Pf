@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AI admin · PJL</title>
+<!--
+  admin.html · Phase 8 · M0 step 7
+  The site admin's AI test page. Not linked from anywhere, not indexed.
+  Only the admin account sees anything: the database checks it (pjl_is_admin),
+  not this page. Everyone else sees one line and a sign-out button.
+  What it does: shows the AI switch, practice mode, spend against budget,
+  model warnings and recent calls; runs the "ping" and "clarity_hints" tasks
+  through the ai function; checks models now. It changes nothing else.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0c0c0c;--card:#141414;--card2:#191919;--border:#242424;--border2:#2e2e2e;--white:#f0ece4;--text:#c9c4bb;--muted:#8a857d;
+        --accent:#e8540a;--accent2:#f0a500;--ok:#3fb950;--warn:#f0a500;--bad:#f85149;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.9rem 1.2rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(12,12,12,.95);z-index:5}
+  header h1{font-size:1rem;margin:0;color:var(--white);font-weight:700;letter-spacing:.2px}
+  .env{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:.2rem .55rem;border-radius:99px;border:1px solid}
+  .env.staging{color:#79c0ff;border-color:#1f6feb}
+  .env.production{color:var(--accent2);border-color:var(--accent)}
+  .who{margin-left:auto;color:var(--muted);font-size:.82rem}
+  main{max-width:980px;margin:0 auto;padding:1.2rem 1rem 4rem}
+  .card{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:1.1rem 1.2rem;margin:0 0 1rem}
+  .card h2{font-size:.95rem;margin:0 0 .8rem;color:var(--white);font-weight:700}
+  .row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}
+  .stat{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:.7rem .8rem}
+  .stat .k{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .stat .v{font-size:1.05rem;color:var(--white);font-weight:700;margin-top:.15rem}
+  .bar{height:7px;border-radius:9px;background:#262626;overflow:hidden;margin-top:.45rem}
+  .bar i{display:block;height:100%;background:var(--ok)}
+  button{font:inherit;font-size:.84rem;font-weight:600;border-radius:9px;border:1px solid var(--border2);background:var(--card2);color:var(--white);padding:.5rem .9rem;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.danger{border-color:var(--bad);color:#ffb3ad}
+  button.confirm{background:var(--bad);border-color:var(--bad);color:#fff}
+  button:disabled{opacity:.5;cursor:wait}
+  label{font-size:.85rem;display:inline-flex;gap:.4rem;align-items:center;cursor:pointer}
+  textarea{width:100%;min-height:150px;background:#0f0f0f;color:var(--text);border:1px solid var(--border2);border-radius:9px;padding:.6rem;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace}
+  pre{white-space:pre-wrap;word-break:break-word;background:#0f0f0f;border:1px solid var(--border);border-radius:9px;padding:.6rem;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:.5rem 0 0;max-height:360px;overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:.82rem}
+  th,td{text-align:left;padding:.42rem .45rem;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.4px}
+  .tablewrap{overflow-x:auto}
+  .pill{display:inline-block;font-size:.72rem;font-weight:700;padding:.1rem .5rem;border-radius:99px;background:#222;color:var(--text)}
+  .pill.ok{background:rgba(63,185,80,.15);color:#7ee787}
+  .pill.warn{background:rgba(240,165,0,.15);color:#f2cc60}
+  .pill.bad{background:rgba(248,81,73,.15);color:#ffa198}
+  .msg{margin:.6rem 0 0;font-size:.88rem}
+  .msg.ok{color:#7ee787}.msg.warn{color:#f2cc60}.msg.bad{color:#ffa198}
+  .muted{color:var(--muted);font-size:.82rem}
+  .banner{border:1px solid var(--bad);background:rgba(248,81,73,.08);color:#ffb3ad;border-radius:10px;padding:.6rem .8rem;margin:0 0 1rem;font-size:.88rem}
+  .hint{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:.55rem .7rem;margin-top:.45rem}
+  .hint b{color:var(--white)}
+  details summary{cursor:pointer;color:var(--muted);font-size:.82rem;margin-top:.5rem}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>PJL · AI admin</h1>
+  <span id="env" class="env"></span>
+  <span id="who" class="who"></span>
+  <button id="signout" hidden>Sign out</button>
+</header>
+<main>
+  <section id="gate" class="card"><p class="muted">Loading…</p></section>
+
+  <div id="admin" hidden>
+    <div id="banners"></div>
+
+    <section class="card" id="c-status">
+      <h2>AI switch and budget</h2>
+      <div class="grid" id="stats"></div>
+      <div class="row" style="margin-top:.9rem">
+        <button id="b-switch"></button>
+        <button id="b-practice"></button>
+        <button id="b-refresh">Refresh</button>
+      </div>
+      <p class="msg" id="m-status"></p>
+    </section>
+
+    <section class="card" id="c-try">
+      <h2>Try the pipe</h2>
+      <div class="row">
+        <button class="primary" id="b-ping">Run ping</button>
+        <button class="primary" id="b-hints">Run clarity hints</button>
+        <label><input type="checkbox" id="practice"> Practice (canned answer, no AI call, no cost)</label>
+      </div>
+      <details><summary>Sample case sent by "Run clarity hints" (you can edit it)</summary>
+        <textarea id="case" spellcheck="false"></textarea>
+      </details>
+      <p class="msg" id="m-try"></p>
+      <div id="try-out"></div>
+    </section>
+
+    <section class="card" id="c-models">
+      <h2>Models</h2>
+      <div class="tablewrap"><table id="t-models"></table></div>
+      <div class="row" style="margin-top:.8rem"><button id="b-models">Check models now</button></div>
+      <p class="msg" id="m-models"></p>
+    </section>
+
+    <section class="card" id="c-me">
+      <h2>Your AI account</h2>
+      <div class="grid" id="me"></div>
+    </section>
+
+    <section class="card" id="c-recent">
+      <h2>Recent calls</h2>
+      <div class="tablewrap"><table id="t-recent"></table></div>
+    </section>
+
+    <section class="card" id="c-tasks">
+      <h2>Tasks</h2>
+      <div class="tablewrap"><table id="t-tasks"></table></div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  /* Same project and keys as the rest of the site (decisionroom.html). */
+  var PROD_HOSTS = ['neeleshpmtoolkit.com','www.neeleshpmtoolkit.com','productjudgmentlabs.com','www.productjudgmentlabs.com','pm-gut-check.pages.dev'];
+  var IS_PROD = PROD_HOSTS.indexOf(location.hostname) !== -1;
+  var PAGE_ENV = IS_PROD ? 'production' : 'staging';
+  var SUPA_URL = IS_PROD ? 'https://oxxzygbfgmlnvavjmhct.supabase.co' : 'https://wdfttdakwygkdgfakavc.supabase.co';
+  var SUPA_ANON = IS_PROD
+    ? 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im94eHp5Z2JmZ21sbnZhdmptaGN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzODE0MTYsImV4cCI6MjA5Njk1NzQxNn0.mJN45x-3-E1ctXlivr-nqJUt0D4F5Xs1gIWAs9BLxBc'
+    : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndkZnR0ZGFrd3lna2RnZmFrYXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxNjI2NTYsImV4cCI6MjA5NzczODY1Nn0.1D85vTzCoi7nUYH9YllsdV47AEDhFliT3zsjUfYXJss';
+
+  var SAMPLE_CASE = {
+    title: 'Sunset the legacy CSV export',
+    situation: 'About 4% of weekly active accounts still use our old CSV export. It runs on a separate pipeline that caused two incidents last quarter, and the new export covers almost everything it does.',
+    decision: 'Should we remove CSV export v1 this quarter, or keep it for two more quarters?',
+    options: ['Remove it this quarter', 'Keep it for two more quarters'],
+    biggest_risk: 'Large accounts that rely on it may escalate or churn at renewal.',
+    help_types: ['risks'], free_asks: [], product_context: 'B2B SaaS', stakeholders: [],
+    current_recommendation: '', evidence: '', tried: '', constraints: [], constraints_note: '', urgency: 'this_month'
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function usd(n) { n = Number(n || 0); return 'US$' + (n < 0.01 && n > 0 ? n.toFixed(4) : n.toFixed(2)); }
+  function when(t) { if (!t) return '—'; var d = new Date(t); return isNaN(d) ? esc(t) : d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+  function msg(id, text, kind) { var el = $(id); el.className = 'msg ' + (kind || ''); el.textContent = text || ''; }
+  function stat(k, v, extra) { return '<div class="stat"><div class="k">' + esc(k) + '</div><div class="v">' + v + '</div>' + (extra || '') + '</div>'; }
+
+  $('env').textContent = PAGE_ENV;
+  $('env').className = 'env ' + PAGE_ENV;
+  $('case').value = JSON.stringify(SAMPLE_CASE, null, 2);
+
+  if (!window.supabase || !window.supabase.createClient) {
+    $('gate').innerHTML = '<p class="msg bad">Could not load the Supabase library. Check your connection and reload.</p>';
+    return;
+  }
+  var SB = window.supabase.createClient(SUPA_URL, SUPA_ANON);
+  var user = null, status = null;
+
+  function showSignIn() {
+    $('admin').hidden = true; $('signout').hidden = true; $('who').textContent = '';
+    $('gate').hidden = false;
+    $('gate').innerHTML = '<h2>Sign in</h2><p class="muted">Sign in with the site admin account. You can also sign in on any page of this site, then reload this one.</p>'
+      + '<div class="row"><button class="primary" id="b-google">Sign in with Google</button></div>';
+    $('b-google').onclick = function () {
+      SB.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href.split('#')[0].split('?')[0] } });
+    };
+  }
+  function showNotAdmin() {
+    $('admin').hidden = true; $('gate').hidden = false;
+    $('gate').innerHTML = '<h2>Not available</h2><p class="muted">This page is only for the site admin. You are signed in as ' + esc(user.email || 'this account') + '.</p>';
+  }
+
+  async function start() {
+    var s = await SB.auth.getSession();
+    user = s && s.data && s.data.session ? s.data.session.user : null;
+    if (!user) return showSignIn();
+    $('who').textContent = user.email || '';
+    $('signout').hidden = false;
+    var a = await SB.rpc('pjl_is_admin');
+    if (a.error) { $('gate').innerHTML = '<p class="msg bad">Could not check admin access: ' + esc(a.error.message) + '</p>'; return; }
+    if (a.data !== true) return showNotAdmin();
+    $('gate').hidden = true; $('admin').hidden = false;
+    await refresh();
+  }
+
+  async function refresh() {
+    var r = await SB.rpc('pjl_ai_budget_status');
+    if (r.error || !r.data || r.data.ok === false) {
+      msg('m-status', 'Could not read the AI status: ' + (r.error ? r.error.message : (r.data && r.data.reason) || 'no answer'), 'bad');
+      return;
+    }
+    status = r.data;
+    renderStatus(); renderModels(); renderRecent(); renderTasks();
+    var me = await SB.rpc('pjl_my_ai');
+    if (!me.error && me.data) renderMe(me.data);
+  }
+
+  function renderStatus() {
+    var s = status, b = [];
+    if (!s.env) b.push('The database has no environment set yet (803 has not run here). AI is off.');
+    else if (s.env !== PAGE_ENV) b.push('This page is on ' + PAGE_ENV + ' but the database says ' + s.env + '. AI calls will be refused.');
+    if (s.model_alert) b.push('A model needs attention: see Models below.');
+    if (s.alert && s.alert !== 'none') b.push('Budget alert: ' + s.alert + ' of this month’s budget is used.');
+    $('banners').innerHTML = b.map(function (t) { return '<div class="banner">' + esc(t) + '</div>'; }).join('');
+    var main = (s.pools && s.pools.main) || {}, ev = (s.pools && s.pools.eval) || {};
+    var pct = Math.min(100, Number(main.pct || 0));
+    var colour = pct >= 80 ? 'var(--bad)' : pct >= 50 ? 'var(--warn)' : 'var(--ok)';
+    $('stats').innerHTML =
+        stat('AI switch', s.enabled ? '<span class="pill ok">ON</span>' : '<span class="pill bad">OFF</span>')
+      + stat('Practice mode', s.practice_mode ? '<span class="pill warn">ON · every call is canned</span>' : '<span class="pill">off</span>')
+      + stat('Environment (database)', esc(s.env || 'not set'))
+      + stat('This month', esc(usd(main.spent_usd)) + ' <span class="muted">of ' + esc(usd(main.budget_usd)) + '</span>',
+             '<div class="bar"><i style="width:' + pct + '%;background:' + colour + '"></i></div><div class="muted">' + esc(pct) + '% used · ' + esc(usd(main.reserved_usd)) + ' in calls running now</div>')
+      + stat('Evaluation budget', esc(usd(ev.spent_usd)) + ' <span class="muted">of ' + esc(usd(ev.budget_usd)) + '</span>')
+      + stat('Staff accounts', esc(s.staff == null ? '—' : s.staff));
+    setSwitchButton(); setPracticeButton();
+  }
+
+  // two taps for the switch, so it is never flipped by accident
+  var armed = null, armTimer = null;
+  function arm(btn, label, fire) {
+    if (armed === btn.id) { armed = null; clearTimeout(armTimer); fire(); return; }
+    armed = btn.id; btn.textContent = label; btn.className = 'confirm';
+    clearTimeout(armTimer);
+    armTimer = setTimeout(function () { armed = null; setSwitchButton(); setPracticeButton(); }, 4000);
+  }
+  function setSwitchButton() {
+    var b = $('b-switch'); if (!status) return;
+    b.className = status.enabled ? 'danger' : 'primary';
+    b.textContent = status.enabled ? 'Turn AI off' : 'Turn AI on';
+  }
+  function setPracticeButton() {
+    var b = $('b-practice'); if (!status) return;
+    b.className = '';
+    b.textContent = status.practice_mode ? 'Turn practice mode off' : 'Turn practice mode on';
+  }
+  async function adminSet(enabled, practice) {
+    msg('m-status', 'Saving…');
+    var r = await SB.rpc('pjl_ai_admin_set', { p_enabled: enabled, p_practice_mode: practice });
+    if (r.error || !r.data || r.data.ok === false) { msg('m-status', 'Not saved: ' + (r.error ? r.error.message : (r.data && r.data.reason) || 'no answer'), 'bad'); return; }
+    status = r.data; renderStatus();
+    msg('m-status', 'Saved. AI is ' + (status.enabled ? 'ON' : 'OFF') + ', practice mode is ' + (status.practice_mode ? 'ON' : 'off') + '.', 'ok');
+  }
+  $('b-switch').onclick = function () {
+    var on = !status.enabled;
+    arm(this, on ? 'Tap again to turn AI ON' : 'Tap again to turn AI OFF', function () { adminSet(on, null); });
+  };
+  $('b-practice').onclick = function () {
+    var on = !status.practice_mode;
+    arm(this, on ? 'Tap again: practice mode ON' : 'Tap again: practice mode off', function () { adminSet(null, on); });
+  };
+  $('b-refresh').onclick = function () { msg('m-status', ''); refresh(); };
+
+  // ---- calling the ai function ----
+  async function callAi(body) {
+    var t0 = performance.now();
+    var r = await SB.functions.invoke('ai', { body: body });
+    var ms = Math.round(performance.now() - t0);
+    if (!r.error) return { data: r.data, ms: ms };
+    var info = { http: null, body: null, text: r.error.message || String(r.error) };
+    try {
+      var res = r.error.context;
+      if (res && typeof res.status === 'number') {
+        info.http = res.status;
+        var raw = await res.text();
+        try { info.body = JSON.parse(raw); } catch (e) { info.body = raw; }
+      }
+    } catch (e) {}
+    return { error: info, ms: ms };
+  }
+  function explainError(e) {
+    if (e.http === 404) return 'The ai function is not deployed on ' + PAGE_ENV + ' yet (404).';
+    if (e.http === 401) return 'Sign-in was not accepted (401). Sign out, sign in again, and retry.';
+    if (e.http === 403) return 'The function refused this website address (403).';
+    if (e.body && e.body.message) return e.body.message + (e.http ? ' (' + e.http + ')' : '');
+    return 'The call failed: ' + e.text + (e.http ? ' (' + e.http + ')' : '');
+  }
+  function showResult(r) {
+    var out = $('try-out');
+    if (r.error) { msg('m-try', explainError(r.error), 'bad'); out.innerHTML = '<details open><summary>Details</summary><pre>' + esc(JSON.stringify(r.error, null, 2)) + '</pre></details>'; return; }
+    var d = r.data || {};
+    if (d.ok) {
+      var parts = ['✅ ' + d.task + ' worked in ' + r.ms + ' ms'];
+      parts.push(d.practice ? 'practice: canned answer, no AI call' : 'model ' + d.model);
+      if (!d.practice && d.cost_usd != null) parts.push('cost ' + usd(d.cost_usd));
+      if (d.used_free) parts.push('used a free draft (' + d.free_drafts_left + ' left)');
+      msg('m-try', parts.join(' · '), 'ok');
+    } else {
+      msg('m-try', '⚠ ' + (d.message || 'Refused') + ' (reason: ' + (d.reason || '?') + ')', 'warn');
+    }
+    var html = '';
+    if (d.ok && d.result && Array.isArray(d.result.hints)) {
+      if (d.result.clarity) html += '<p class="muted">Site clarity check: ' + esc(d.result.clarity.score) + ' / 5 · missing: ' + esc((d.result.clarity.missing || []).join(', ') || 'nothing') + '</p>';
+      html += d.result.hints.length ? d.result.hints.map(function (h) {
+        return '<div class="hint"><b>' + esc(h.part) + '</b> — ' + esc(h.message) + '<div class="muted">' + esc(h.why) + '</div></div>';
+      }).join('') : '<p class="muted">No hints: the brief looks complete.</p>';
+    }
+    html += '<details><summary>Full answer</summary><pre>' + esc(JSON.stringify(d, null, 2)) + '</pre></details>';
+    out.innerHTML = html;
+  }
+  function busy(on) { ['b-ping', 'b-hints', 'b-models'].forEach(function (id) { $(id).disabled = on; }); }
+
+  $('b-ping').onclick = async function () {
+    busy(true); msg('m-try', 'Running ping…'); $('try-out').innerHTML = '';
+    var r = await callAi({ task: 'ping' });
+    busy(false); showResult(r); refresh();
+  };
+  $('b-hints').onclick = async function () {
+    var c;
+    try { c = JSON.parse($('case').value); } catch (e) { msg('m-try', 'The sample case is not valid JSON: ' + e.message, 'bad'); return; }
+    busy(true); msg('m-try', 'Running clarity hints…'); $('try-out').innerHTML = '';
+    var r = await callAi({ task: 'clarity_hints', input: { case: c }, practice: $('practice').checked });
+    busy(false); showResult(r); refresh();
+  };
+  $('b-models').onclick = async function () {
+    busy(true); msg('m-models', 'Asking Anthropic for the model list…');
+    var r = await callAi({ task: 'model_check' });
+    busy(false);
+    if (r.error) { msg('m-models', explainError(r.error), 'bad'); return; }
+    var d = r.data || {};
+    if (d.ok) msg('m-models', 'Checked: ' + (d.result.updated || 0) + ' models updated' + (d.result.not_listed ? ', ' + d.result.not_listed + ' no longer listed by Anthropic' : '') + '.', 'ok');
+    else msg('m-models', '⚠ ' + (d.message || 'Not checked') + (d.result && d.result.reason ? ' (' + d.result.reason + ')' : ''), 'warn');
+    refresh();
+  };
+
+  function renderModels() {
+    var ms = status.models || [];
+    $('t-models').innerHTML = '<tr><th>Model</th><th>Status</th><th>Warning</th><th>Main for</th><th>Backup for</th><th>Last checked</th></tr>'
+      + ms.map(function (m) {
+          var lc = m.lifecycle || 'not checked';
+          var cls = lc === 'active' ? 'ok' : lc === 'deprecated' ? 'warn' : lc === 'retired' ? 'bad' : '';
+          return '<tr><td>' + esc(m.label || m.model) + '<div class="muted">' + esc(m.model) + '</div></td>'
+            + '<td><span class="pill ' + cls + '">' + esc(lc) + '</span></td>'
+            + '<td>' + (m.warning ? '<span class="pill warn">' + esc(m.warning) + '</span>' : '—') + '</td>'
+            + '<td>' + esc((m.main_for || []).join(', ') || '—') + '</td>'
+            + '<td>' + esc((m.fallback_for || []).join(', ') || '—') + '</td>'
+            + '<td>' + when(m.checked_at) + '</td></tr>';
+        }).join('');
+  }
+  function renderRecent() {
+    var rs = status.recent || [];
+    $('t-recent').innerHTML = '<tr><th>When</th><th>#</th><th>Task</th><th>Outcome</th><th>Cost</th><th>Time</th></tr>'
+      + (rs.length ? rs.map(function (x) {
+          var cls = x.outcome === 'ok' ? 'ok' : (x.outcome === 'practice' || x.outcome === 'pending') ? 'warn' : 'bad';
+          return '<tr><td>' + when(x.at) + '</td><td>' + esc(x.id) + '</td><td>' + esc(x.task) + '</td><td><span class="pill ' + cls + '">' + esc(x.outcome) + '</span></td>'
+            + '<td>' + esc(usd(x.cost_usd)) + '</td><td>' + (x.latency_ms == null ? '—' : esc(x.latency_ms) + ' ms') + '</td></tr>';
+        }).join('') : '<tr><td colspan="6" class="muted">No calls yet.</td></tr>');
+  }
+  function renderTasks() {
+    var ts = status.tasks || [];
+    $('t-tasks').innerHTML = '<tr><th>Task</th><th>On</th><th>Who</th><th>Model</th><th>Backup</th><th>Milestone</th></tr>'
+      + ts.map(function (t) {
+          return '<tr><td>' + esc(t.task) + '</td><td>' + (t.enabled ? '<span class="pill ok">on</span>' : '<span class="pill">off</span>') + '</td><td>' + esc(t.access)
+            + '</td><td>' + esc(t.model) + (t.effort ? ' <span class="muted">· ' + esc(t.effort) + '</span>' : '') + '</td><td>' + esc(t.fallback_model || '—') + '</td><td>' + esc(t.milestone) + '</td></tr>';
+        }).join('');
+  }
+  function renderMe(m) {
+    $('me').innerHTML = stat('Pro', m.is_pro ? '<span class="pill ok">yes</span>' : '<span class="pill">no</span>')
+      + stat('Plan', esc(m.plan || 'free'))
+      + stat('Free drafts left', esc(m.free_drafts_left))
+      + stat('AI actions, last 24 hours', esc(m.actions_24h) + ' <span class="muted">of ' + esc(m.daily_limit) + '</span>')
+      + stat('Admin', m.is_admin ? '<span class="pill ok">yes</span>' : '<span class="pill bad">no</span>');
+  }
+
+  $('signout').onclick = function () { SB.auth.signOut().then(showSignIn, showSignIn); };
+  // getSession() waits for supabase-js to finish reading a Google sign-in from the address bar
+  SB.auth.onAuthStateChange(function (evt) { if (evt === 'SIGNED_OUT') { user = null; status = null; showSignIn(); } });
+  start().catch(function (e) { $('gate').hidden = false; $('gate').innerHTML = '<p class="msg bad">Something went wrong: ' + esc(e && e.message) + '</p>'; });
+})();
+</script>
+</body>
+</html>
