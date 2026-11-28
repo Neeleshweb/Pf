@@ -42,8 +42,8 @@
     ? 'https://oxxzygbfgmlnvavjmhct.supabase.co'
     : 'https://wdfttdakwygkdgfakavc.supabase.co';
   var ANON = IS_PROD
-    ? 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im94eHp5Z2JmZ21sbnZhdmptaGN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzODE0MTYsImV4cCI6MjA5Njk1NzQxNn0.mJN45x-3-E1ctXlivr-nqJUt0D4F5Xs1gIWAs9BLxBc'
-    : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndkZnR0ZGFrd3lna2RnZmFrYXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxNjI2NTYsImV4cCI6MjA5NzczODY1Nn0.1D85vTzCoi7nUYH9YllsdV47AEDhFliT3zsjUfYXJss';
+    ? 'sb_publishable_Io0ZEanu7FS8fM1MFsrSGQ_7xJh2Mws'
+    : 'sb_publishable_AdDfyGxBX0TCj1FCNj8Q7w_WVC2GMnE';
 
   var CLIENT = null;
   function q(sel, root) { try { return (root || document).querySelector(sel); } catch (e) { return null; } }

@@ -1551,9 +1551,9 @@ var LAB_CATS = [
     var HOSTS=['neeleshpmtoolkit.com','www.neeleshpmtoolkit.com','productjudgmentlabs.com','www.productjudgmentlabs.com','pm-gut-check.pages.dev'];
     var PROD=HOSTS.indexOf(location.hostname)!==-1;
     var URL=PROD?'https://oxxzygbfgmlnvavjmhct.supabase.co':'https://wdfttdakwygkdgfakavc.supabase.co';
-    var ANON=PROD?'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im94eHp5Z2JmZ21sbnZhdmptaGN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzODE0MTYsImV4cCI6MjA5Njk1NzQxNn0.mJN45x-3-E1ctXlivr-nqJUt0D4F5Xs1gIWAs9BLxBc':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndkZnR0ZGFrd3lna2RnZmFrYXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxNjI2NTYsImV4cCI6MjA5NzczODY1Nn0.1D85vTzCoi7nUYH9YllsdV47AEDhFliT3zsjUfYXJss';
+    var ANON=PROD?'sb_publishable_Io0ZEanu7FS8fM1MFsrSGQ_7xJh2Mws':'sb_publishable_AdDfyGxBX0TCj1FCNj8Q7w_WVC2GMnE';
     try{
-      fetch(URL+'/rest/v1/rpc/pjl_taxonomy',{method:'POST',headers:{'apikey':ANON,'Authorization':'Bearer '+ANON,'Content-Type':'application/json'},body:JSON.stringify({p_kind:'category'})})
+      fetch(URL+'/rest/v1/rpc/pjl_taxonomy',{method:'POST',headers:{'apikey':ANON,'Content-Type':'application/json'},body:JSON.stringify({p_kind:'category'})})
       .then(function(r){ return r.ok?r.json():null; })
       .then(function(rows){ if(rows&&rows.length){ LAB_CATS=rows.map(function(x){ return {i:x.icon||'\uD83C\uDFF7\uFE0F',n:x.value,d:x.blurb||''}; }); renderCats(); } })
       .catch(function(){});
@@ -1569,13 +1569,13 @@ document.getElementById('foot-yr').textContent = new Date().getFullYear();
   var PROD=HOSTS.indexOf(location.hostname)!==-1;
   var URL=PROD?'https://oxxzygbfgmlnvavjmhct.supabase.co':'https://wdfttdakwygkdgfakavc.supabase.co';
   var REF=PROD?'oxxzygbfgmlnvavjmhct':'wdfttdakwygkdgfakavc';
-  var ANON=PROD?'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im94eHp5Z2JmZ21sbnZhdmptaGN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzODE0MTYsImV4cCI6MjA5Njk1NzQxNn0.mJN45x-3-E1ctXlivr-nqJUt0D4F5Xs1gIWAs9BLxBc':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndkZnR0ZGFrd3lna2RnZmFrYXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxNjI2NTYsImV4cCI6MjA5NzczODY1Nn0.1D85vTzCoi7nUYH9YllsdV47AEDhFliT3zsjUfYXJss';
+  var ANON=PROD?'sb_publishable_Io0ZEanu7FS8fM1MFsrSGQ_7xJh2Mws':'sb_publishable_AdDfyGxBX0TCj1FCNj8Q7w_WVC2GMnE';
   var TIER={'Early signal':'\uD83C\uDF31','Consistent pattern emerging':'\uD83D\uDCCA','Strong category signal':'\u2B50','Senior-PM-like pattern emerging':'\uD83C\uDFC5','High-calibration reviewer':'\uD83C\uDFC6'};
   function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function jlToken(){ try{ var t=JSON.parse(localStorage.getItem('sb-'+REF+'-auth-token')); if(!t) return null; return t.access_token||(t.currentSession&&t.currentSession.access_token)||null; }catch(e){ return null; } }
   function jlRpc(fn, body){
     var tok=jlToken();
-    return fetch(URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':ANON,'Authorization':'Bearer '+(tok||ANON),'Content-Type':'application/json'},body:JSON.stringify(body||{})})
+    return fetch(URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:(tok?{'apikey':ANON,'Authorization':'Bearer '+tok,'Content-Type':'application/json'}:{'apikey':ANON,'Content-Type':'application/json'}),body:JSON.stringify(body||{})})
       .then(function(r){ return r.ok?r.json():null; });
   }
   function jlUserId(){ try{ var t=JSON.parse(localStorage.getItem('sb-'+REF+'-auth-token')); if(!t) return null; return (t.user&&t.user.id)||(t.currentSession&&t.currentSession.user&&t.currentSession.user.id)||null; }catch(e){ return null; } }
@@ -3194,7 +3194,7 @@ document.getElementById('foot-yr').textContent = new Date().getFullYear();
     var fn=(board==='sub')?'dr_submitter_leaderboard'
            :(useSort?'dr_reviewer_leaderboard_sorted':'dr_reviewer_leaderboard');
     var listEl=document.getElementById(listId); if(listEl) listEl.classList.add('loading');
-    fetch(URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':ANON,'Authorization':'Bearer '+ANON,'Content-Type':'application/json'},/* 6.4c fix: p_sort exists ONLY on dr_reviewer_leaderboard_sorted. Sending it
+    fetch(URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':ANON,'Content-Type':'application/json'},/* 6.4c fix: p_sort exists ONLY on dr_reviewer_leaderboard_sorted. Sending it
        to dr_reviewer_leaderboard or dr_submitter_leaderboard makes PostgREST
        reject the whole call as an unknown parameter, which is why the Score
        view came back empty. It is now attached only when the sorted sibling is
@@ -3284,7 +3284,7 @@ document.getElementById('foot-yr').textContent = new Date().getFullYear();
   if(document.readyState!=='loading') initLb(); else document.addEventListener('DOMContentLoaded', initLb);
 })();
 </script>
-<script src="/pm-auth.js?v=6"></script>
+<script src="/pm-auth.js?v=7"></script>
 <div class="lv-ov" id="leave-ov" role="dialog" aria-modal="true" aria-labelledby="lv-h">
   <div class="lv-card">
     <span class="lv-eyebrow"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14 21 3"/><path d="M15 3h6v6"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></svg> You’re leaving this site</span>
@@ -3338,7 +3338,7 @@ document.getElementById('foot-yr').textContent = new Date().getFullYear();
 </script>
 
 <script>window.MMCFG={"settings": 1, "badge": 1, "home": "/judgment-lab.html", "remove": ["pm toolkit", "portfolio"], "rows": [["Reviewer Leaderboard", "#pc-rev", "about", "red"], ["Author Leaderboard", "#pc-sub", "star", "gold"], ["Performance Vault", "#pc-vault", "labs", "indigo"], ["GutCheck", "/gutcheck.html", "gutcheck", "green"], ["DecisionRoom", "/decisionroom.html", "decisionroom", "purple"], ["Judgment Lab", "/judgment-lab.html", "labs", "teal"]], "ext": [{"title": "NeeleshPmToolkit", "desc": "Portfolio, PM toolkit & the story behind this.", "icon": "about", "leave": 1, "hero": 0}]};</script>
-<script src="/pjl-password-auth.js?v=2"></script>
+<script src="/pjl-password-auth.js?v=3"></script>
   <script src="/mm-drawer.js?v=7"></script>
 <script>window.NAVCFG={"impact":true};</script>
 <script src="/nav-desktop.js?v=6"></script>

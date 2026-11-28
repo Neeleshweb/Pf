@@ -128,14 +128,14 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function () {
-  /* Same project and keys as the rest of the site (decisionroom.html). */
+  /* Same project and publishable keys as the rest of the site (decisionroom.html). */
   var PROD_HOSTS = ['neeleshpmtoolkit.com','www.neeleshpmtoolkit.com','productjudgmentlabs.com','www.productjudgmentlabs.com','pm-gut-check.pages.dev'];
   var IS_PROD = PROD_HOSTS.indexOf(location.hostname) !== -1;
   var PAGE_ENV = IS_PROD ? 'production' : 'staging';
   var SUPA_URL = IS_PROD ? 'https://oxxzygbfgmlnvavjmhct.supabase.co' : 'https://wdfttdakwygkdgfakavc.supabase.co';
   var SUPA_ANON = IS_PROD
-    ? 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im94eHp5Z2JmZ21sbnZhdmptaGN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzODE0MTYsImV4cCI6MjA5Njk1NzQxNn0.mJN45x-3-E1ctXlivr-nqJUt0D4F5Xs1gIWAs9BLxBc'
-    : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndkZnR0ZGFrd3lna2RnZmFrYXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxNjI2NTYsImV4cCI6MjA5NzczODY1Nn0.1D85vTzCoi7nUYH9YllsdV47AEDhFliT3zsjUfYXJss';
+    ? 'sb_publishable_Io0ZEanu7FS8fM1MFsrSGQ_7xJh2Mws'
+    : 'sb_publishable_AdDfyGxBX0TCj1FCNj8Q7w_WVC2GMnE';
 
   var SAMPLE_CASE = {
     title: 'Sunset the legacy CSV export',
@@ -293,6 +293,7 @@
       parts.push(d.practice ? 'practice: canned answer, no AI call' : 'model ' + d.model);
       if (!d.practice && d.cost_usd != null) parts.push('cost ' + usd(d.cost_usd));
       if (d.used_free) parts.push('used a free draft (' + d.free_drafts_left + ' left)');
+      if (d.task === 'ping' && d.result && d.result.keys) parts.push('function keys: ' + d.result.keys);
       msg('m-try', parts.join(' · '), 'ok');
     } else {
       msg('m-try', '⚠ ' + (d.message || 'Refused') + ' (reason: ' + (d.reason || '?') + ')', 'warn');
