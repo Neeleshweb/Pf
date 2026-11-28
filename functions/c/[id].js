@@ -17,7 +17,8 @@
 // ============================================================
 
 const SUPA = "https://oxxzygbfgmlnvavjmhct.supabase.co";
-const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im94eHp5Z2JmZ21sbnZhdmptaGN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzODE0MTYsImV4cCI6MjA5Njk1NzQxNn0.mJN45x-3-E1ctXlivr-nqJUt0D4F5Xs1gIWAs9BLxBc";
+// publishable key (public, read-only, sent on the apikey header only)
+const ANON = "sb_publishable_Io0ZEanu7FS8fM1MFsrSGQ_7xJh2Mws";
 const OG_IMAGE = "https://neeleshpmtoolkit.com/og-gutcheck.png";
 
 function esc(s) {
@@ -43,7 +44,6 @@ export async function onRequest(context) {
       headers: {
         "content-type": "application/json",
         apikey: ANON,
-        authorization: "Bearer " + ANON,
       },
       body: JSON.stringify({ p_id: id }),
     });

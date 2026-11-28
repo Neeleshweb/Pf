@@ -1008,9 +1008,9 @@ var LAB_CATS = [
     var HOSTS=['neeleshpmtoolkit.com','www.neeleshpmtoolkit.com','productjudgmentlabs.com','www.productjudgmentlabs.com','pm-gut-check.pages.dev'];
     var PROD=HOSTS.indexOf(location.hostname)!==-1;
     var URL=PROD?'https://oxxzygbfgmlnvavjmhct.supabase.co':'https://wdfttdakwygkdgfakavc.supabase.co';
-    var ANON=PROD?'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im94eHp5Z2JmZ21sbnZhdmptaGN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzODE0MTYsImV4cCI6MjA5Njk1NzQxNn0.mJN45x-3-E1ctXlivr-nqJUt0D4F5Xs1gIWAs9BLxBc':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndkZnR0ZGFrd3lna2RnZmFrYXZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxNjI2NTYsImV4cCI6MjA5NzczODY1Nn0.1D85vTzCoi7nUYH9YllsdV47AEDhFliT3zsjUfYXJss';
+    var ANON=PROD?'sb_publishable_Io0ZEanu7FS8fM1MFsrSGQ_7xJh2Mws':'sb_publishable_AdDfyGxBX0TCj1FCNj8Q7w_WVC2GMnE';
     try{
-      fetch(URL+'/rest/v1/rpc/pjl_taxonomy',{method:'POST',headers:{'apikey':ANON,'Authorization':'Bearer '+ANON,'Content-Type':'application/json'},body:JSON.stringify({p_kind:'category'})})
+      fetch(URL+'/rest/v1/rpc/pjl_taxonomy',{method:'POST',headers:{'apikey':ANON,'Content-Type':'application/json'},body:JSON.stringify({p_kind:'category'})})
       .then(function(r){ return r.ok?r.json():null; })
       .then(function(rows){ if(rows&&rows.length){ LAB_CATS=rows.map(function(x){ return {i:x.icon||'\uD83C\uDFF7\uFE0F',n:x.value,d:x.blurb||''}; }); renderCats(); } })
       .catch(function(){});
@@ -1021,7 +1021,7 @@ document.getElementById('foot-yr').textContent = new Date().getFullYear();
 </script>
 
 
-<script src="/pm-auth.js?v=6"></script>
+<script src="/pm-auth.js?v=7"></script>
 <div class="lv-ov" id="leave-ov" role="dialog" aria-modal="true" aria-labelledby="lv-h">
   <div class="lv-card">
     <span class="lv-eyebrow"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14 21 3"/><path d="M15 3h6v6"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></svg> You’re leaving this site</span>
@@ -1075,7 +1075,7 @@ document.getElementById('foot-yr').textContent = new Date().getFullYear();
 </script>
 
 <script>window.MMCFG={"settings": 1, "badge": 0, "home": "/judgment-lab.html", "remove": ["pm toolkit", "portfolio"], "rows": [["GutCheck", "/gutcheck.html", "gutcheck", "green"], ["DecisionRoom", "/decisionroom.html", "decisionroom", "purple"], ["Performance Center", "/performance-center.html", "performance", "indigo"]], "ext": [{"title": "NeeleshPmToolkit", "desc": "Portfolio, PM toolkit & the story behind this.", "icon": "about", "leave": 1, "hero": 0}]};</script>
-<script src="/pjl-password-auth.js?v=2"></script>
+<script src="/pjl-password-auth.js?v=3"></script>
   <script src="/mm-drawer.js?v=7"></script>
 <script>window.NAVCFG={"impact":false};</script>
 <script src="/nav-desktop.js?v=6"></script>
