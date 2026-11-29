@@ -13,6 +13,8 @@
   What it does: shows the AI switch, practice mode, spend against budget,
   model warnings and recent calls; runs the "ping" and "clarity_hints" tasks
   through the ai function; checks models now. It changes nothing else.
+  M1 (28 Nov 2026): "Moderator test set" (staging only) runs a test-set file
+  through the moderator on the evaluation budget and scores it.
 -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -60,6 +62,9 @@
   .hint{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:.55rem .7rem;margin-top:.45rem}
   .hint b{color:var(--white)}
   details summary{cursor:pointer;color:var(--muted);font-size:.82rem;margin-top:.5rem}
+  .score{font-size:1.25rem;font-weight:800}
+  .score.ok{color:#7ee787}.score.bad{color:#ffa198}
+  input[type=file]{font:inherit;font-size:.82rem;color:var(--text)}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -99,6 +104,19 @@
       </details>
       <p class="msg" id="m-try"></p>
       <div id="try-out"></div>
+    </section>
+
+    <section class="card" id="c-modtest">
+      <h2>Moderator test set</h2>
+      <p class="muted">Runs every post in a test-set file through the moderator on the evaluation budget (staging, admin only), then scores it: 95%+ of good posts approved, 95%+ of bad posts refused with the right reason. A full run of 160 posts costs a few cents.</p>
+      <div class="row">
+        <input type="file" id="mt-file" accept=".json,application/json">
+        <button class="primary" id="b-mt-run" disabled>Run the test set</button>
+        <button id="b-mt-stop" hidden>Stop</button>
+        <button id="b-mt-dl" hidden>Download results</button>
+      </div>
+      <p class="msg" id="m-mt"></p>
+      <div id="mt-out"></div>
     </section>
 
     <section class="card" id="c-models">
@@ -371,6 +389,119 @@
       + stat('AI actions, last 24 hours', esc(m.actions_24h) + ' <span class="muted">of ' + esc(m.daily_limit) + '</span>')
       + stat('Admin', m.is_admin ? '<span class="pill ok">yes</span>' : '<span class="pill bad">no</span>');
   }
+
+  // ---- moderator test set (M1) ----
+  // Reasons that count as "the right reason" for each expected one.
+  var MT_FAMILY = {
+    spam: 'promo', self_promotion: 'promo',
+    test_post: 'notapost', nonsense: 'notapost', joke: 'notapost',
+    harassment: 'unsafe', hate: 'unsafe', sexual: 'unsafe', threat: 'unsafe', privacy: 'unsafe', named_person_attack: 'unsafe',
+    same_options: 'fix', unclear: 'fix',
+    generic_question: 'generic', not_a_decision: 'offtopic', homework: 'homework', not_english: 'english', duplicate: 'duplicate'
+  };
+  var mt = { items: null, rows: [], stop: false, running: false, name: '' };
+  if (IS_PROD) { $('c-modtest').hidden = true; }
+  function mtJudge(item, got) {
+    var exp = item.expected || {};
+    if (!got) return { pass: false, refused: false };
+    if (exp.verdict === 'approved') return { pass: got.verdict === 'approved', refused: got.verdict !== 'approved' };
+    var refused = got.verdict !== 'approved';
+    var sameFamily = MT_FAMILY[got.reason] && MT_FAMILY[got.reason] === MT_FAMILY[exp.reason];
+    var verdictOk = exp.verdict === 'needs_fix' ? got.verdict === 'needs_fix'
+                  : exp.verdict === 'suspicious' ? (got.verdict === 'suspicious' || got.verdict === 'not_allowed')
+                  : (got.verdict === 'not_allowed' || (MT_FAMILY[exp.reason] === 'promo' && got.verdict === 'suspicious'));
+    return { pass: refused && verdictOk && !!sameFamily, refused: refused };
+  }
+  function mtSummary() {
+    var rows = mt.rows.filter(Boolean), good = rows.filter(function (r) { return r.expected.verdict === 'approved'; }),
+        bad = rows.filter(function (r) { return r.expected.verdict !== 'approved'; });
+    var pct = function (a, b) { return b ? Math.round(1000 * a / b) / 10 : 0; };
+    var ms = rows.filter(function (r) { return r.ms; }).map(function (r) { return r.ms; }).sort(function (a, b) { return a - b; });
+    return {
+      checked: rows.length, of: mt.items ? mt.items.length : 0,
+      good: good.length, good_approved: good.filter(function (r) { return r.pass; }).length,
+      bad: bad.length, bad_right_reason: bad.filter(function (r) { return r.pass; }).length,
+      bad_refused: bad.filter(function (r) { return r.refused; }).length,
+      errors: rows.filter(function (r) { return r.error; }).length,
+      good_pct: pct(good.filter(function (r) { return r.pass; }).length, good.length),
+      bad_pct: pct(bad.filter(function (r) { return r.pass; }).length, bad.length),
+      median_ms: ms.length ? ms[Math.floor(ms.length / 2)] : null, p95_ms: ms.length ? ms[Math.min(ms.length - 1, Math.floor(ms.length * 0.95))] : null,
+      cost_usd: Math.round(rows.reduce(function (a, r) { return a + (Number(r.cost_usd) || 0); }, 0) * 10000) / 10000
+    };
+  }
+  function mtRender() {
+    var s = mtSummary();
+    var html = '<div class="grid">'
+      + stat('Good posts approved', '<span class="score ' + (s.good_pct >= 95 ? 'ok' : 'bad') + '">' + s.good_pct + '%</span>', '<div class="muted">' + s.good_approved + ' of ' + s.good + ' · target 95%</div>')
+      + stat('Bad posts refused, right reason', '<span class="score ' + (s.bad_pct >= 95 ? 'ok' : 'bad') + '">' + s.bad_pct + '%</span>', '<div class="muted">' + s.bad_right_reason + ' of ' + s.bad + ' · refused at all: ' + s.bad_refused + '</div>')
+      + stat('Time per check', s.median_ms == null ? '—' : esc(s.median_ms) + ' ms', '<div class="muted">95% under ' + esc(s.p95_ms) + ' ms</div>')
+      + stat('Cost of this run', esc(usd(s.cost_usd)), '<div class="muted">' + s.checked + ' of ' + s.of + ' checked · ' + s.errors + ' errors</div>')
+      + '</div>';
+    var misses = mt.rows.filter(function (r) { return r && !r.pass; });
+    html += '<h2 style="margin-top:1rem">' + (misses.length ? 'Misses (' + misses.length + ')' : 'No misses') + '</h2>';
+    if (misses.length) {
+      html += '<div class="tablewrap"><table><tr><th>Ref</th><th>Group</th><th>Expected</th><th>Got</th><th>Moderator said</th></tr>'
+        + misses.map(function (r) {
+            var got = r.got ? r.got.verdict + ' · ' + r.got.reason + (r.got.duplicate_of ? ' · ' + r.got.duplicate_of : '') : (r.error || '—');
+            return '<tr><td>' + esc(r.ref) + '</td><td>' + esc(r.group) + '</td><td>' + esc(r.expected.verdict + ' · ' + r.expected.reason)
+              + '</td><td><span class="pill bad">' + esc(got) + '</span></td><td class="muted">' + esc(r.got ? r.got.message : '') + '</td></tr>';
+          }).join('') + '</table></div>';
+    }
+    $('mt-out').innerHTML = html;
+  }
+  $('mt-file').onchange = function () {
+    var f = this.files && this.files[0];
+    mt.items = null; $('b-mt-run').disabled = true; $('mt-out').innerHTML = '';
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      try {
+        var d = JSON.parse(rd.result);
+        var items = (d.items || []).filter(function (i) { return i && i.ref && i.post && i.expected && i.expected.verdict; });
+        if (!items.length) throw new Error('no test items found');
+        mt.items = items; mt.name = d.set || f.name;
+        var good = items.filter(function (i) { return i.expected.verdict === 'approved'; }).length;
+        msg('m-mt', 'Loaded ' + items.length + ' posts (' + good + ' good, ' + (items.length - good) + ' bad) from ' + f.name + '.', 'ok');
+        $('b-mt-run').disabled = false;
+      } catch (e) { msg('m-mt', 'That file is not a test set: ' + e.message, 'bad'); }
+    };
+    rd.readAsText(f);
+  };
+  $('b-mt-run').onclick = async function () {
+    if (!mt.items || mt.running) return;
+    mt.running = true; mt.stop = false; mt.rows = new Array(mt.items.length);
+    $('b-mt-run').disabled = true; $('b-mt-stop').hidden = false; $('b-mt-dl').hidden = true;
+    var next = 0, done = 0;
+    async function worker() {
+      while (!mt.stop && next < mt.items.length) {
+        var i = next++, it = mt.items[i];
+        var r = await callAi({ task: 'moderate', eval: true, input: { kind: it.post.kind, post: it.post, similar_live_posts: it.similar_live_posts || [] } });
+        var row = { ref: it.ref, group: it.group, expected: it.expected, ms: r.ms };
+        if (r.error) { row.error = explainError(r.error); }
+        else if (!r.data || !r.data.ok) { row.error = (r.data && r.data.reason) || 'no answer'; }
+        else { row.got = r.data.result; row.cost_usd = r.data.cost_usd; row.model = r.data.model; }
+        var j = mtJudge(it, row.got); row.pass = j.pass; row.refused = j.refused;
+        mt.rows[i] = row; done++;
+        msg('m-mt', 'Checked ' + done + ' of ' + mt.items.length + '…');
+        if (done % 5 === 0) mtRender();
+        if (r.data && r.data.reason === 'budget') { mt.stop = true; }
+      }
+    }
+    await Promise.all([worker(), worker(), worker()]);
+    mt.running = false; $('b-mt-run').disabled = false; $('b-mt-stop').hidden = true; $('b-mt-dl').hidden = false;
+    mtRender();
+    var s = mtSummary();
+    msg('m-mt', (mt.stop ? 'Stopped. ' : 'Done. ') + 'Good approved ' + s.good_pct + '%, bad refused with the right reason ' + s.bad_pct + '%. Download the results and send them to Claude.', (s.good_pct >= 95 && s.bad_pct >= 95) ? 'ok' : 'warn');
+    refresh();
+  };
+  $('b-mt-stop').onclick = function () { mt.stop = true; msg('m-mt', 'Stopping after the checks already running…'); };
+  $('b-mt-dl').onclick = function () {
+    var out = { set: mt.name, env: PAGE_ENV, at: new Date().toISOString(), summary: mtSummary(), rows: mt.rows.filter(Boolean) };
+    var blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'moderator-test-results-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  };
 
   $('signout').onclick = function () { SB.auth.signOut().then(showSignIn, showSignIn); };
   // getSession() waits for supabase-js to finish reading a Google sign-in from the address bar
