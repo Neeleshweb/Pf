@@ -4255,7 +4255,13 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   }
   window.drOpenProfile=function(isOnboarding){ openProfileForm(isOnboarding); };
 
-  window.drAfterAuth=function(){ clearCaseBreakdown(); loadChampion(); loadMyCases(); loadDrafts(); if(typeof loadFeed==='function') loadFeed(true); refreshBell(); if(profileIncomplete() && !profilePrompted){ profilePrompted=true; setTimeout(function(){ if(profileIncomplete()) openProfileForm(true); }, 1000); } };
+  /* M1 8b-0 (1 Dec 2026): clearCaseBreakdown is not defined on this page, so calling it stopped everything after it
+     (the champion, My cases, drafts, the feed refresh, the notification bell and the profile prompt) from running after
+     sign-in. Each step now runs on its own, and a missing or failing step no longer stops the others. */
+  window.drAfterAuth=function(){
+    [function(){ if(typeof clearCaseBreakdown==='function') clearCaseBreakdown(); }, loadChampion, loadMyCases, loadDrafts,
+     function(){ if(typeof loadFeed==='function') loadFeed(true); }, refreshBell].forEach(function(f){ try{ f(); }catch(e){ if(window.console) console.error('drAfterAuth', e); } });
+    if(profileIncomplete() && !profilePrompted){ profilePrompted=true; setTimeout(function(){ if(profileIncomplete()) openProfileForm(true); }, 1000); } };
   renderExamples(true);   /* immediate render from seed list */
   populateFilter();
   loadTaxonomy();         /* then refresh from DB (adds any custom values) */
