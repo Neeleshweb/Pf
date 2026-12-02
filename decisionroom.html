@@ -1725,6 +1725,12 @@ textarea.field-err,.cd-want-in.field-err{border-color:var(--red)!important;box-s
 .share-act{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.1rem}
 .share-act .btn-primary,.share-act .btn-ghost{font-size:.82rem;padding:.5rem .9rem}
 .cd-miss{color:var(--muted);text-align:center;padding:2rem}
+/* M1 8b-0.1: the "could not publish" window, and the hint under that notice in the bell */
+.mr-why{border:1px solid rgba(var(--red-rgb),.34);background:rgba(var(--red-rgb),.08);border-radius:11px;padding:.75rem .85rem;margin:.1rem 0 .9rem}
+.mr-why-l{font-size:.6rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted2);margin-bottom:.3rem}
+.mr-why-t{font-size:.9rem;color:var(--white);line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.mr-next{font-size:.82rem;color:var(--muted);line-height:1.5;margin:0}
+.notif-cta{font-size:.72rem;font-weight:700;color:var(--accent)}
 @media(max-width:560px){.fld.half{width:100%;margin-right:0}}
 /* phase1a.2: form overhaul + custom-add + examples pagination */
 .dr-modal{background:var(--modal-bg);box-shadow:0 24px 70px rgba(0,0,0,.55)}
@@ -3014,7 +3020,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   function resumeDraft(id, kind, cid){
     if(!SB) return;
     SB.rpc('dr_draft_get',{p_id:id}).then(function(r){ var dft=(r&&r.data)||{}; var data=dft.data||{};
-      if(kind==='response' && cid){ pendingRespDraft={caseId:cid, id:id, data:data}; if(typeof openCase==='function') openCase(cid); }
+      if(kind==='response' && cid){ pendingRespDraft={caseId:cid, id:id, data:data}; drDeepOpenCase(cid); }
       else { editCaseId=null; caseDraftId=id; form.innerHTML=''; buildForm(); applyCaseDraft(data); showStep(1); ov.classList.add('open'); document.body.style.overflow='hidden'; }
     }, function(){});
   }
@@ -3052,7 +3058,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     if(answered){ var help=document.getElementById('f-help'); if(help){ [].slice.call(help.querySelectorAll('.chip')).forEach(function(c){ c.setAttribute('disabled','disabled'); c.style.pointerEvents='none'; c.style.opacity='.55'; }); var inp=document.querySelector('#f-help ~ .chip-add-in, #f-help .chip-add-in'); if(inp){ inp.disabled=true; inp.style.display='none'; } } }
     return answered;
   }
-  function drOpenEdit(caseId){
+  function drOpenEdit(caseId, again){
     if(!ov||!form||!caseId||!SB) return;
     if(!currentUser){ if(typeof openSignIn==='function') openSignIn('Sign in to edit your case.'); return; }
     SB.rpc('dr_get_case',{p_id:caseId}).then(function(res){
@@ -3062,10 +3068,15 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       if(d.status==='closed'){ if(typeof toast==='function') toast('Reopen this case before editing it.'); return; }
       editCaseId=caseId; caseDraftId=null;
       form.innerHTML=''; buildForm();
-      var answered=prefillFromCase(d);
+      /* M1 8b-0.1: "Edit your case again" fills the form with the edit that was not published. Once the case has
+         answers its asks stay as they are live (they are locked). */
+      var mine=again&&again.post?drCaseFromPost(again.post):null;
+      if(mine && (Number(d.response_count)||0)>0){ delete mine.help_types; delete mine.free_asks; }
+      var answered=prefillFromCase(mine?Object.assign({}, d, mine):d);
       var sb=document.getElementById('f-submit'); if(sb) sb.textContent='Save changes';
       var cx=document.getElementById('f-cancel'); if(cx) cx.onclick=function(){ editCaseId=null; if(form) form.innerHTML=''; closeSubmit(); };
-      form.insertAdjacentHTML('afterbegin','<div class="edit-banner">\u270E You\u2019re editing a live case. '+(answered?'PMs have already answered the earlier version \u2014 your <b>asks are locked</b>, but everything else is editable.':'No responses yet \u2014 edit freely.')+' Anonymity can\u2019t be changed after posting.</div>');
+      form.insertAdjacentHTML('afterbegin','<div class="edit-banner">\u270E You\u2019re editing a live case. '+(answered?'PMs have already answered the earlier version \u2014 your <b>asks are locked</b>, but everything else is editable.':'No responses yet \u2014 edit freely.')+' Anonymity can\u2019t be changed after posting.</div>'
+        +(mine?'<div class="edit-banner">Your last edit was not published. <b>Why:</b> '+(again.note?escHtml(drStop(again.note)):'no reason was added.')+' It is filled in below. Change it, then save again.</div>':''));
       showStep(1); ov.classList.add('open'); document.body.style.overflow='hidden';
     }, function(){});
   }
@@ -4191,15 +4202,89 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     var host=document.getElementById('nav-bell'); if(!host) return;
     var cur=host.querySelector('.notif-panel'); var wasOpen=!!(cur&&cur.classList.contains('open'));
     var badge=unread>0?'<span class="bell-badge">'+(unread>9?'9+':unread)+'</span>':'';
-    var list=items.length?items.map(function(n){ return '<button type="button" class="notif-item'+(n.read?'':' unread')+'" data-id="'+escHtml(n.id)+'" data-case="'+escHtml(n.case_id||'')+'"><span class="notif-dot"></span><span class="notif-txt"><span class="notif-body">'+notifBody(n)+'</span><span class="notif-time">'+bellAgo(n.created_at)+'</span></span></button>'; }).join(''):'<div class="notif-empty">No notifications yet. You\u2019ll hear here when your case gets a response, is marked helpful, or is closed.</div>';
+    bellItems={}; items.forEach(function(n){ if(n&&n.id) bellItems[n.id]=n; });
+    var list=items.length?items.map(function(n){ return '<button type="button" class="notif-item'+(n.read?'':' unread')+'" data-id="'+escHtml(n.id)+'" data-case="'+escHtml(n.case_id||'')+'" data-kind="'+escHtml(n.kind||'')+'" data-resp="'+escHtml(n.response_id||'')+'"><span class="notif-dot"></span><span class="notif-txt"><span class="notif-body">'+notifBody(n)+'</span>'+(n.kind==='mod_refused'?'<span class="notif-cta">See why and fix it \u2192</span>':'')+'<span class="notif-time">'+bellAgo(n.created_at)+'</span></span></button>'; }).join(''):'<div class="notif-empty">No notifications yet. You\u2019ll hear here when your case gets a response, is marked helpful, or is closed.</div>';
     host.innerHTML='<button type="button" class="bell-btn" id="bell-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>'+badge+'</button>'
       +'<div class="notif-panel'+(wasOpen?' open':'')+'" id="notif-panel"><div class="notif-h"><span>Notifications</span>'+(unread>0?'<button type="button" class="notif-readall" id="notif-readall">Mark all read</button>':'')+'</div><div class="notif-list">'+list+'</div></div>';
     var btn=document.getElementById('bell-btn'); if(btn) btn.onclick=function(e){ e.stopPropagation(); var p=document.getElementById('notif-panel'); if(p) p.classList.toggle('open'); };
     var ra=document.getElementById('notif-readall'); if(ra) ra.onclick=function(e){ e.stopPropagation(); if(SB) SB.rpc('dr_notif_mark_read',{p_id:null}).then(function(){ loadNotifs(); }).catch(function(){}); };
-    [].slice.call(host.querySelectorAll('.notif-item')).forEach(function(b){ b.onclick=function(){ var id=b.getAttribute('data-id'), cid=b.getAttribute('data-case'); if(SB) SB.rpc('dr_notif_mark_read',{p_id:id}).then(function(){ loadNotifs(); }).catch(function(){}); var p=document.getElementById('notif-panel'); if(p) p.classList.remove('open'); if(cid) openCase(cid); }; });
+    [].slice.call(host.querySelectorAll('.notif-item')).forEach(function(b){ b.onclick=function(){ var id=b.getAttribute('data-id'), cid=b.getAttribute('data-case'), kind=b.getAttribute('data-kind'), rid=b.getAttribute('data-resp'); if(SB) SB.rpc('dr_notif_mark_read',{p_id:id}).then(function(){ loadNotifs(); }).catch(function(){}); var p=document.getElementById('notif-panel'); if(p) p.classList.remove('open');
+      /* M1 8b-0.1 (2 Dec 2026): openCase only fills the case box, which is hidden unless a feed card is open, so tapping
+         a notice showed nothing. drDeepOpenCase is what ?case= links use: it shows the case in its own window. */
+      if(kind==='mod_refused'){ drOpenRefusal(id, cid); return; }
+      if(cid){ drDeepOpenCase(cid); if(rid) drScrollToResponse(rid); } }; });
   }
   document.addEventListener('click', function(e){ var p=document.getElementById('notif-panel'); if(p&&p.classList.contains('open')&&!e.target.closest('#nav-bell')) p.classList.remove('open'); });
   window.drRefreshBell=refreshBell;
+
+  /* ---- M1 8b-0.1 (2 Dec 2026): "We could not publish your case / edit" ----
+     Tapping that notice opens this window: the reason, and one clear next step. pjl_mod_my_post (810) returns the
+     member's own post with what they wrote, so "Edit and post again" fills the form for them. If it cannot be read
+     (810 not run yet, or no connection) the window still shows the notice's own words and a way forward. */
+  var bellItems={};
+  function closeRefusal(){ var o=document.getElementById('mr-ov'); if(!o) return; o.classList.remove('open'); setTimeout(function(){ if(o.parentNode) o.parentNode.removeChild(o); },200); }
+  function drOpenRefusal(nid, cid){
+    var n=bellItems[nid]||{}, isEdit=!!cid;
+    var ex=document.getElementById('mr-ov'); if(ex&&ex.parentNode) ex.parentNode.removeChild(ex);
+    var o=document.createElement('div'); o.id='mr-ov'; o.className='dr-confirm-ov';
+    o.innerHTML='<div class="share-modal" role="dialog" aria-modal="true" aria-labelledby="mr-h"><div class="share-h" id="mr-h">'+(isEdit?'We could not publish your edit':'We could not publish your case')+'</div><div id="mr-b"><p class="share-sub">Loading\u2026</p></div></div>';
+    document.body.appendChild(o);
+    requestAnimationFrame(function(){ o.classList.add('open'); });
+    o.addEventListener('click', function(e){ if(e.target===o) closeRefusal(); });
+    var esc=function(e){ if(e.key==='Escape'){ document.removeEventListener('keydown', esc); closeRefusal(); } }; document.addEventListener('keydown', esc);
+    function show(r){
+      var b=document.getElementById('mr-b'); if(!b) return;
+      var ok=!!(r&&r.ok&&r.post), note=ok?(r.note||''):'';
+      var html=ok
+        ?('<p class="share-sub">\u201C'+escHtml(r.title||'')+'\u201D</p>'
+          +'<div class="mr-why"><div class="mr-why-l">Why</div><div class="mr-why-t">'+(note?escHtml(note):'No reason was added.')+'</div></div>'
+          +'<p class="mr-next">'+(isEdit?'Your case is still live as it was. Change what the reason asks for, then save your edit again.':'Nothing was posted. Change what the reason asks for, then post it again. It is checked again before it goes live.')+'</p>')
+        :('<div class="mr-why"><div class="mr-why-l">The notice</div><div class="mr-why-t">'+escHtml(n.body||'')+'</div></div>'
+          +'<p class="mr-next">We could not load what you wrote just now. '+(isEdit?'You can still open your case and edit it.':'You can start the case again.')+'</p>');
+      html+='<div class="share-act"><button type="button" class="btn-primary" id="mr-go">'+(isEdit?(ok?'Edit your case again':'Edit your case'):(ok?'Edit and post again':'Start a new case'))+'</button>'
+        +(isEdit?'<button type="button" class="btn-ghost" id="mr-view">View your case</button>':'')
+        +'<button type="button" class="btn-ghost" id="mr-x">Close</button></div>';
+      b.innerHTML=html;
+      document.getElementById('mr-x').onclick=closeRefusal;
+      var v=document.getElementById('mr-view'); if(v) v.onclick=function(){ closeRefusal(); drDeepOpenCase(cid); };
+      document.getElementById('mr-go').onclick=function(){
+        closeRefusal();
+        if(isEdit){ drOpenEdit(cid, ok?{post:r.post, note:note}:null); return; }
+        if(ok) drRepostRefused(r.post, note); else drOpenSubmit();
+      };
+    }
+    if(!SB){ show(null); return; }
+    SB.rpc('pjl_mod_my_post',{p_ref:nid}).then(function(res){ show(res&&!res.error?res.data:null); }, function(){ show(null); });
+  }
+  function drArr(x){ return Array.isArray(x)?x.slice():[]; }
+  function drStop(t){ t=String(t||'').trim(); return /[.!?\u2026]$/.test(t)?t:t+'.'; }
+  /* a refused edit, in the shape prefillFromCase reads (only what the member sent) */
+  function drCaseFromPost(p){ p=p||{}; var o={};
+    var map={title:'p_title', situation:'p_situation', decision:'p_decision', biggest_risk:'p_biggest_risk', product_context:'p_product_context',
+             current_recommendation:'p_current_rec', constraints_note:'p_constraints_note', evidence:'p_evidence', tried:'p_tried', urgency:'p_urgency'};
+    Object.keys(map).forEach(function(k){ if(p[map[k]]!=null) o[k]=p[map[k]]; });
+    var arrs={options:'p_options', help_types:'p_help_types', categories:'p_categories', stakeholders:'p_stakeholders', constraints_list:'p_constraints', free_asks:'p_free_asks'};
+    Object.keys(arrs).forEach(function(k){ if(Array.isArray(p[arrs[k]])) o[k]=p[arrs[k]].slice(); });
+    return o;
+  }
+  /* "Edit and post again": the new-case form, filled with what they wrote. The four confidentiality checks stay
+     unticked on purpose, so they confirm them again. Anonymity keeps their choice and can still be changed. */
+  function drRepostRefused(p, note){
+    if(!ov||!form) return;
+    p=p||{};
+    editCaseId=null; caseDraftId=null; form.innerHTML=''; buildForm();
+    ensureChips('f-help', drArr(p.p_help_types)); ensureChips('f-cat', drArr(p.p_categories));
+    ensureChips('f-stk', drArr(p.p_stakeholders)); ensureChips('f-cons', drArr(p.p_constraints));
+    var fields={ 'f-title':p.p_title||'', 'f-situation':p.p_situation||'', 'f-decision':p.p_decision||'', 'f-risk':p.p_biggest_risk||'',
+      'f-product':p.p_product_context||'', 'f-cons-note':p.p_constraints_note||'', 'f-rec':p.p_current_rec||'', 'f-evidence':p.p_evidence||'',
+      'f-tried':p.p_tried||'', 'f-urgency':p.p_urgency||'this_week' };
+    var an=document.getElementById('f-anon'); if(an && p.p_anonymity && an.querySelector('option[value="'+String(p.p_anonymity).replace(/["\\]/g,'')+'"]')) fields['f-anon']=p.p_anonymity;
+    applyCaseDraft({ fields:fields,
+      chips:{ 'f-help':drArr(p.p_help_types), 'f-cat':drArr(p.p_categories), 'f-stk':drArr(p.p_stakeholders), 'f-cons':drArr(p.p_constraints) },
+      opts:drArr(p.p_options), free_asks:drArr(p.free_asks) });
+    form.insertAdjacentHTML('afterbegin','<div class="edit-banner">This case was not published. <b>Why:</b> '+(note?escHtml(drStop(note)):'no reason was added.')+' Change it, then post it again.</div>');
+    showStep(1); ov.classList.add('open'); document.body.style.overflow='hidden';
+  }
 
   /* ---- Slice 4: self-attested profile onboarding ---- */
   var ROLES=['APM / Associate PM','Product Manager','Senior PM','Lead / Staff PM','Group PM','Director of Product','VP Product','Founder / CPO','Other'];
