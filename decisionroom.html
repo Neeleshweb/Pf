@@ -1648,6 +1648,15 @@ html body .ex-pill .tip-i:hover{opacity:1}
 .notif-h{display:flex;justify-content:space-between;align-items:center;padding:.7rem .9rem;border-bottom:1px solid var(--border);font-size:.7rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
 .notif-readall{background:none;border:none;color:var(--accent3);font:inherit;font-size:.72rem;font-weight:600;cursor:pointer;text-transform:none;letter-spacing:0}
 .notif-list{overflow-y:auto;padding:.3rem}
+/* M1 8b-0.2: an older rule (.notif-panel.open{display:block}) beat this panel's flex column, so the list never
+   scrolled and older notices were cut off. The open panel is a flex column again, and the list scrolls within it. */
+#notif-panel.open{display:flex}
+.notif-list{flex:1 1 auto;min-height:0;max-height:calc(min(70vh,460px) - 40px);overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+.notif-list::-webkit-scrollbar{width:8px}
+.notif-list::-webkit-scrollbar-track{background:transparent}
+.notif-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:8px}
+.notif-more{display:block;width:100%;margin:.35rem 0 .15rem;padding:.55rem;border:1px dashed var(--border2);border-radius:9px;background:transparent;color:var(--accent3);font:inherit;font-size:.75rem;font-weight:600;cursor:pointer}
+.notif-more[disabled]{opacity:.6;cursor:default}
 .notif-item{display:flex;gap:.55rem;width:100%;text-align:left;background:transparent;border:none;border-radius:9px;padding:.6rem .55rem;cursor:pointer;transition:background .12s}
 .notif-item:hover{background:var(--card2)}
 .notif-dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:transparent;margin-top:.4rem}
@@ -2333,7 +2342,7 @@ html .feed-card.fx-card::after{content:none !important;display:none !important}
   </div>
   <div id="feed-list" class="feed-grid"></div>
   <button type="button" id="feed-more" class="btn-ghost" style="display:none">Load more</button>
-  <div id="drafts-wrap" style="display:none"><h3 class="myc-h">Your drafts</h3><p class="sec-sub" style="margin:-.3rem 0 .6rem">Unfinished cases save here automatically when you cancel. Resume any time.</p><div id="drafts-list" class="feed-grid"></div></div>
+  <div id="drafts-wrap" style="display:none"><h3 class="myc-h">Your drafts</h3><p class="sec-sub" style="margin:-.3rem 0 .6rem">Unfinished cases and replies save here automatically when you leave them. Resume any time.</p><div id="drafts-list" class="feed-grid"></div></div>
   <div id="mycases-wrap" style="display:none"><h3 class="myc-h">Your cases</h3><div class="myc-filter" id="myc-filter"><button type="button" class="myc-fbtn on" data-f="all">All</button><button type="button" class="myc-fbtn" data-f="live">Open</button><button type="button" class="myc-fbtn" data-f="closed">Closed</button></div><div id="mycases-list" class="feed-grid"></div></div>
 </section>
 
@@ -3005,18 +3014,55 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   function loadDrafts(){
     var w=document.getElementById('drafts-wrap'), list=document.getElementById('drafts-list'); if(!w||!list) return;
     if(!SB||!currentUser){ w.style.display='none'; return; }
-    SB.rpc('dr_drafts_list').then(function(r){ var rows=(r&&r.data)||[]; if(!rows.length){ w.style.display='none'; list.innerHTML=''; return; } w.style.display=''; list.innerHTML=rows.map(function(dr){ return '<div class="draft-card" data-id="'+escHtml(dr.id)+'" data-kind="'+escHtml(dr.kind||'case')+'" data-case="'+escHtml(dr.case_id||'')+'"><div class="draft-kind">'+((dr.kind==='response')?'Response draft':'Case draft')+'</div><div class="draft-title">'+escHtml(dr.title||'Untitled')+'</div><div class="draft-act"><button type="button" class="btn-primary draft-resume">Resume</button><button type="button" class="btn-ghost draft-del">Delete</button></div></div>'; }).join(''); wireDrafts(); }, function(){});
+    SB.rpc('dr_drafts_list').then(function(r){ var rows=(r&&r.data)||[]; rows.forEach(function(dr){ if(dr && dr.kind==='response' && dr.case_id && !respDraftFor[dr.case_id]) respDraftFor[dr.case_id]=dr.id; }); maybeRestoreRespDraft(); if(!rows.length){ w.style.display='none'; list.innerHTML=''; return; } w.style.display=''; list.innerHTML=rows.map(function(dr){ return '<div class="draft-card" data-id="'+escHtml(dr.id)+'" data-kind="'+escHtml(dr.kind||'case')+'" data-case="'+escHtml(dr.case_id||'')+'"><div class="draft-kind">'+((dr.kind==='response')?'Response draft':'Case draft')+'</div><div class="draft-title">'+escHtml(dr.title||'Untitled')+'</div><div class="draft-act"><button type="button" class="btn-primary draft-resume">Resume</button><button type="button" class="btn-ghost draft-del">Delete</button></div></div>'; }).join(''); wireDrafts(); }, function(){});
   }
   function wireDrafts(){
     [].slice.call(document.querySelectorAll('#drafts-list .draft-card')).forEach(function(card){
       var id=card.getAttribute('data-id'), kind=card.getAttribute('data-kind'), cid=card.getAttribute('data-case');
-      var del=card.querySelector('.draft-del'); if(del) del.onclick=function(){ if(!SB) return; SB.rpc('dr_draft_delete',{p_id:id}).then(function(){ loadDrafts(); }, function(){}); };
+      var del=card.querySelector('.draft-del'); if(del) del.onclick=function(){ if(!SB) return; Object.keys(respDraftFor).forEach(function(k){ if(respDraftFor[k]===id) delete respDraftFor[k]; }); if(respDraftId===id) respDraftId=null; SB.rpc('dr_draft_delete',{p_id:id}).then(function(){ loadDrafts(); }, function(){}); };
       var res=card.querySelector('.draft-resume'); if(res) res.onclick=function(){ resumeDraft(id, kind, cid); };
     });
   }
   var respDraftId=null, pendingRespDraft=null, curRespCaseId=null, curRespCaseTitle='';
   function gatherResponseDraft(){ var g=function(id){ var el=document.getElementById(id); return el?(el.value||''):''; }; var wa=[]; [].slice.call(document.querySelectorAll('#cd-respond .cd-want-in')).forEach(function(t){ wa.push({want:t.getAttribute('data-want'), answer:t.value||''}); }); var fa=[]; [].slice.call(document.querySelectorAll('#cd-respond .cd-fa-ans')).forEach(function(t){ fa.push({q:t.getAttribute('data-fa'), answer:t.value||''}); }); return {opt:g('rf-opt'), body:g('rf-body'), wo:g('rf-wo'), asknext:g('rf-asknext'), nextstep:g('rf-nextstep'), conf:g('rf-conf'), want_answers:wa, free_ask_answers:fa}; }
   function applyResponseDraft(data){ data=data||{}; var set=function(id,v){ var el=document.getElementById(id); if(el&&v!=null&&v!=='') el.value=v; }; set('rf-opt',data.opt); set('rf-body',data.body); set('rf-wo',data.wo); set('rf-asknext',data.asknext); set('rf-nextstep',data.nextstep); set('rf-conf',data.conf); var wm={}; (data.want_answers||[]).forEach(function(x){ wm[x.want]=x.answer; }); [].slice.call(document.querySelectorAll('#cd-respond .cd-want-in')).forEach(function(t){ var w=t.getAttribute('data-want'); if(wm[w]!=null&&wm[w]!=='') t.value=wm[w]; }); var fm={}; (data.free_ask_answers||[]).forEach(function(x){ fm[x.q]=x.answer; }); [].slice.call(document.querySelectorAll('#cd-respond .cd-fa-ans')).forEach(function(t){ var q=t.getAttribute('data-fa'); if(fm[q]!=null&&fm[q]!=='') t.value=fm[q]; }); }
+  /* ---- M1 8b-0.2 (2 Dec 2026): reply drafts ----
+     A reply in progress was saved only when the case WINDOW closed (and only if "Your take" had more than 10
+     characters). Cases opened from the feed open in place, so collapsing the card, opening another case or leaving
+     the page lost the reply. Now it is saved whenever a reply is left: closing the window, collapsing the card,
+     opening another case, opening the posting form, the case's replies reloading, or the page being hidden or
+     closed (best effort, quietly), and with the "Save draft" button. Reopening a case you have a reply draft for
+     fills it back in, so each case keeps one reply draft. 10 characters in total across the boxes is enough. */
+  var respDraftFor={}, respSaveQ=Promise.resolve(), respRestoring=null;
+  function respTyped(){ var n=0;
+    ['rf-body','rf-wo','rf-asknext','rf-nextstep'].forEach(function(id){ var el=document.getElementById(id); if(el) n+=String(el.value||'').trim().length; });
+    [].slice.call(document.querySelectorAll('#cd-respond .cd-want-in, #cd-respond .cd-fa-ans')).forEach(function(t){ n+=String(t.value||'').trim().length; });
+    return n; }
+  function saveRespDraft(leaving, quiet){
+    var cid=curRespCaseId, title=curRespCaseTitle;
+    if(leaving) curRespCaseId=null;
+    if(!cid || !SB || !currentUser || !document.getElementById('rf-body') || respTyped()<10) return false;
+    var data=gatherResponseDraft();
+    respSaveQ=respSaveQ.then(function(){
+      return SB.rpc('dr_draft_save',{p_id:respDraftFor[cid]||null,p_kind:'response',p_case_id:cid,p_title:('Re: '+(title||'a case')),p_data:data}).then(function(r){
+        var o=(r&&r.data)||{}; if(o.ok){ respDraftFor[cid]=o.id; if(curRespCaseId===cid) respDraftId=o.id; if(!quiet && typeof toast==='function') toast('Response saved to drafts'); loadDrafts(); } }, function(){});
+    });
+    return true;
+  }
+  function maybeRestoreRespDraft(){
+    var cid=curRespCaseId, id=cid&&respDraftFor[cid];
+    if(!id || !SB || !document.getElementById('rf-body') || respDraftId===id || respRestoring===id) return;
+    if(respTyped()>0){ respDraftId=id; return; }
+    respRestoring=id;
+    SB.rpc('dr_draft_get',{p_id:id}).then(function(r){ respRestoring=null; var o=(r&&r.data)||{};
+      if(curRespCaseId!==cid || !o.data || !document.getElementById('rf-body')) return;
+      if(respTyped()>0){ respDraftId=id; return; }
+      applyResponseDraft(o.data); respDraftId=id; if(typeof toast==='function') toast('Your draft reply is filled in');
+    }, function(){ respRestoring=null; });
+  }
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') saveRespDraft(false, true); });
+  if(ov && window.MutationObserver){ var ovWasOpen=ov.classList.contains('open');
+    new MutationObserver(function(){ var o=ov.classList.contains('open'); if(o && !ovWasOpen) saveRespDraft(false); ovWasOpen=o; }).observe(ov,{attributes:true, attributeFilter:['class']}); }
   function resumeDraft(id, kind, cid){
     if(!SB) return;
     SB.rpc('dr_draft_get',{p_id:id}).then(function(r){ var dft=(r&&r.data)||{}; var data=dft.data||{};
@@ -3536,7 +3582,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   function detachExp(){ var m=document.getElementById('case-detail'), home=document.getElementById('case-overlay'); if(m&&home) home.appendChild(m); var ex; while((ex=document.querySelector('.fc-exp'))){ if(ex.parentNode) ex.parentNode.removeChild(ex); } var pe=document.querySelector('.feed-card.expanded'); if(pe) pe.classList.remove('expanded'); }
   function collapseCard(){ detachExp(); expandedId=null; }
   function reattachDetail(scope){ if(!expandedId) return; var card=(scope||document).querySelector('.feed-card[data-id="'+String(expandedId).replace(/["\\]/g,'')+'"]'); if(!card || card.classList.contains('expanded')) return; var exp=document.createElement('div'); exp.className='fc-exp'; card.parentNode.insertBefore(exp, card.nextSibling); var m=document.getElementById('case-detail'); if(m) exp.appendChild(m); card.classList.add('expanded'); }
-  function toggleCard(card, id){ if(expandedId===id){ collapseCard(); return; } detachExp(); expandedId=id; var exp=document.createElement('div'); exp.className='fc-exp'; card.parentNode.insertBefore(exp, card.nextSibling); var m=document.getElementById('case-detail'); if(m) exp.appendChild(m); card.classList.add('expanded'); openCase(id); try{ card.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){} }
+  function toggleCard(card, id){ saveRespDraft(true); if(expandedId===id){ collapseCard(); return; } detachExp(); expandedId=id; var exp=document.createElement('div'); exp.className='fc-exp'; card.parentNode.insertBefore(exp, card.nextSibling); var m=document.getElementById('case-detail'); if(m) exp.appendChild(m); card.classList.add('expanded'); openCase(id); try{ card.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){} }
   function wireCards(scope){
     [].slice.call(scope.querySelectorAll('.feed-card')).forEach(function(c){ if(c._w) return; c._w=1; c.onclick=function(){ toggleCard(c, c.getAttribute('data-id')); }; });
     [].slice.call(scope.querySelectorAll('.fc-share')).forEach(function(b){ if(b._w) return; b._w=1; b.onclick=function(e){ e.stopPropagation(); openShare(b.getAttribute('data-share')); }; });
@@ -3547,8 +3593,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   /* ---- detail (read-only in 1a) ---- */
   var cov=document.getElementById('case-overlay');
   function closeCase(){
-    if(curRespCaseId && SB && currentUser){ var _b=((document.getElementById('rf-body')||{}).value||'').trim(); if(_b.length>10){ SB.rpc('dr_draft_save',{p_id:respDraftId,p_kind:'response',p_case_id:curRespCaseId,p_title:('Re: '+(curRespCaseTitle||'a case')),p_data:gatherResponseDraft()}).then(function(r){ var o=(r&&r.data)||{}; if(o.ok){ respDraftId=o.id; if(typeof toast==='function') toast('Response saved to drafts'); loadDrafts(); } }, function(){}); } }
-    curRespCaseId=null;
+    saveRespDraft(true);
     if(cov){ cov.classList.remove('open','dl-open'); }
     collapseCard(); document.body.style.overflow='';
   }
@@ -3560,6 +3605,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
      Leaves the feed's inline-expansion flow untouched. */
   function drDeepOpenCase(id){
     if(!id) return;
+    saveRespDraft(true);
     detachExp(); expandedId=null;                 /* clear any inline expander */
     var modal=document.querySelector('#case-overlay .dr-modal');
     var det=document.getElementById('case-detail');
@@ -3718,6 +3764,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   }
   var curCaseResponses=[];
   function loadResponses(d){
+    if(curRespCaseId && d && curRespCaseId===d.id) saveRespDraft(false, true);
     var listEl=document.getElementById('cd-responses'), actEl=document.getElementById('cd-respond');
     if(!listEl||!SB) return;
     listEl.innerHTML='<p class="cd-resp-load">Loading responses\u2026</p>';
@@ -3986,7 +4033,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       +freeAskInputsHtml(d, mine)
       +'<div class="cd-wmeter" id="rf-wmeter"></div>'
       +'</div>'
-      +'<div class="cd-form-act"><button type="button" class="btn-ghost" id="rf-back" style="display:none">\u2190 Back</button><button type="button" class="btn-primary" id="rf-next">Next \u2192</button><button type="button" class="btn-primary" id="rf-submit" style="display:none">'+(mine?'Update response':'Post response')+'</button><span class="cd-form-err" id="rf-err"></span></div></div>';
+      +'<div class="cd-form-act">'+(mine?'':'<button type="button" class="btn-ghost" id="rf-save">Save draft</button>')+'<button type="button" class="btn-ghost" id="rf-back" style="display:none">\u2190 Back</button><button type="button" class="btn-primary" id="rf-next">Next \u2192</button><button type="button" class="btn-primary" id="rf-submit" style="display:none">'+(mine?'Update response':'Post response')+'</button><span class="cd-form-err" id="rf-err"></span></div></div>';
     var rsb=document.getElementById('rf-submit'); if(rsb) rsb.onclick=function(){ submitResponse(d, !!mine); };
     var upd=function(){ updWantsMeter('#cd-respond', d, 'answer', 'rf-wmeter'); };
     [].slice.call(el.querySelectorAll('.cd-want-in')).forEach(function(t){ t.addEventListener('input', function(){ t.classList.remove('field-err'); upd(); }); }); upd();
@@ -4007,7 +4054,9 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     var rbk=document.getElementById('rf-back'); if(rbk) rbk.onclick=function(){ var err=document.getElementById('rf-err'); if(err) err.textContent=''; rShow(1); };
     [].slice.call(el.querySelectorAll('.fstep-pip')).forEach(function(p){ p.onclick=function(){ var t=+p.getAttribute('data-rgoto'); if(t>rcur && rbodyShort()){ var err=document.getElementById('rf-err'); if(err) err.textContent='Your take needs at least a sentence or two first.'; return; } rShow(t); }; });
     rShow(1);
-    if(pendingRespDraft && pendingRespDraft.caseId===(d&&d.id) && !mine){ applyResponseDraft(pendingRespDraft.data); respDraftId=pendingRespDraft.id; pendingRespDraft=null; }
+    if(pendingRespDraft && pendingRespDraft.caseId===(d&&d.id) && !mine){ applyResponseDraft(pendingRespDraft.data); respDraftId=pendingRespDraft.id; respDraftFor[d.id]=pendingRespDraft.id; pendingRespDraft=null; }
+    var rsv=document.getElementById('rf-save'); if(rsv) rsv.onclick=function(){ var err=document.getElementById('rf-err'); if(respTyped()<10){ if(err) err.textContent='Write a little more before saving a draft.'; return; } if(err) err.textContent=''; saveRespDraft(false); };
+    if(!mine) maybeRestoreRespDraft();
   }
   function updWantsMeter(scopeSel, d, key, meterId){
     var el=document.getElementById(meterId); if(!el) return;
@@ -4053,7 +4102,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       SB.rpc('dr_post_response',{p_case_id:d.id,p_body:body,p_chosen_option:opt,p_watch_out:wo,p_want_answers:wg.list,p_confidence:conf,p_visibility:vis}).then(function(res){
         var r=(res&&res.data)||{};
         if(!r.ok){ if(err) err.textContent=respErr(r.reason); if(btn){ btn.disabled=false; btn.textContent=isUpdate?'Update response':'Post response'; } return; }
-        var done=function(){ if(typeof toast==='function') toast(isUpdate?'Response updated':'Response posted'); if(respDraftId && SB){ var _rid=respDraftId; respDraftId=null; SB.rpc('dr_draft_delete',{p_id:_rid}).then(function(){ loadDrafts(); },function(){ loadDrafts(); }); } curRespCaseId=null; loadResponses(d); loadFeed(true); loadMyCases(); };
+        var done=function(){ if(typeof toast==='function') toast(isUpdate?'Response updated':'Response posted'); var _rid0=respDraftId; respDraftId=null; respSaveQ=respSaveQ.then(function(){ var _rid=respDraftFor[d.id]||_rid0; delete respDraftFor[d.id]; if(_rid && SB) return SB.rpc('dr_draft_delete',{p_id:_rid}).then(function(){ loadDrafts(); },function(){ loadDrafts(); }); }); curRespCaseId=null; loadResponses(d); loadFeed(true); loadMyCases(); };
         Promise.all([SB.rpc('dr_set_response_meta',{p_case_id:d.id,p_ask_next:asknext,p_next_step:nextstep}).then(function(){},function(){}), (faAns.length?SB.rpc('dr_set_response_free_asks',{p_case_id:d.id,p_answers:faAns}).then(function(){},function(){}):Promise.resolve())]).then(done,done);
       }).catch(function(){ if(err) err.textContent='Something went wrong. Try again.'; if(btn){ btn.disabled=false; btn.textContent=isUpdate?'Update response':'Post response'; } });
     }
@@ -4188,10 +4237,10 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   var exMore=document.getElementById('examples-more'); if(exMore) exMore.onclick=function(){ exShown+=10; renderExamples(false); };
 
   /* ---- Phase 2c: in-app notifications ---- */
-  var notifTimer=null;
+  var notifTimer=null, notifLimit=30;
   function bellAgo(iso){ var t=new Date(iso).getTime(); if(!t) return ''; var s=Math.floor((Date.now()-t)/1000); if(s<60) return 'just now'; var m=Math.floor(s/60); if(m<60) return m+'m ago'; var h=Math.floor(m/60); if(h<24) return h+'h ago'; var dy=Math.floor(h/24); if(dy<7) return dy+'d ago'; return new Date(iso).toLocaleDateString(); }
   function refreshBell(){ var host=document.getElementById('nav-bell'); if(!host) return; if(!currentUser){ host.innerHTML=''; if(notifTimer){ clearInterval(notifTimer); notifTimer=null; } return; } loadNotifs(); if(!notifTimer){ notifTimer=setInterval(function(){ if(currentUser) loadNotifs(); }, 60000); } }
-  function loadNotifs(){ if(!SB||!currentUser) return; SB.rpc('dr_notifications',{p_limit:30}).then(function(res){ var d=(res&&res.data)||{}; renderBell(Number(d.unread)||0, d.items||[]); }).catch(function(){}); }
+  function loadNotifs(){ if(!SB||!currentUser) return; SB.rpc('dr_notifications',{p_limit:notifLimit}).then(function(res){ var d=(res&&res.data)||{}; renderBell(Number(d.unread)||0, d.items||[]); }).catch(function(){}); }
   function notifBody(n){
     var b=escHtml(n.body||'');
     if(n.subject){ var subj=escHtml(n.subject); if(subj) b=b.split(subj).join('<b class="notif-hl">'+subj+'</b>'); }
@@ -4201,12 +4250,15 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   function renderBell(unread, items){
     var host=document.getElementById('nav-bell'); if(!host) return;
     var cur=host.querySelector('.notif-panel'); var wasOpen=!!(cur&&cur.classList.contains('open'));
+    var curList=host.querySelector('.notif-list'), keepTop=curList?curList.scrollTop:0;
     var badge=unread>0?'<span class="bell-badge">'+(unread>9?'9+':unread)+'</span>':'';
     bellItems={}; items.forEach(function(n){ if(n&&n.id) bellItems[n.id]=n; });
-    var list=items.length?items.map(function(n){ return '<button type="button" class="notif-item'+(n.read?'':' unread')+'" data-id="'+escHtml(n.id)+'" data-case="'+escHtml(n.case_id||'')+'" data-kind="'+escHtml(n.kind||'')+'" data-resp="'+escHtml(n.response_id||'')+'"><span class="notif-dot"></span><span class="notif-txt"><span class="notif-body">'+notifBody(n)+'</span>'+(n.kind==='mod_refused'?'<span class="notif-cta">See why and fix it \u2192</span>':'')+'<span class="notif-time">'+bellAgo(n.created_at)+'</span></span></button>'; }).join(''):'<div class="notif-empty">No notifications yet. You\u2019ll hear here when your case gets a response, is marked helpful, or is closed.</div>';
+    var list=items.length?items.map(function(n){ return '<button type="button" class="notif-item'+(n.read?'':' unread')+'" data-id="'+escHtml(n.id)+'" data-case="'+escHtml(n.case_id||'')+'" data-kind="'+escHtml(n.kind||'')+'" data-resp="'+escHtml(n.response_id||'')+'"><span class="notif-dot"></span><span class="notif-txt"><span class="notif-body">'+notifBody(n)+'</span>'+(n.kind==='mod_refused'?'<span class="notif-cta">See why and fix it \u2192</span>':'')+'<span class="notif-time">'+bellAgo(n.created_at)+'</span></span></button>'; }).join('')+((items.length>=notifLimit && notifLimit<300)?'<button type="button" class="notif-more" id="notif-more">Show older notifications</button>':''):'<div class="notif-empty">No notifications yet. You\u2019ll hear here when your case gets a response, is marked helpful, or is closed.</div>';
     host.innerHTML='<button type="button" class="bell-btn" id="bell-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>'+badge+'</button>'
       +'<div class="notif-panel'+(wasOpen?' open':'')+'" id="notif-panel"><div class="notif-h"><span>Notifications</span>'+(unread>0?'<button type="button" class="notif-readall" id="notif-readall">Mark all read</button>':'')+'</div><div class="notif-list">'+list+'</div></div>';
     var btn=document.getElementById('bell-btn'); if(btn) btn.onclick=function(e){ e.stopPropagation(); var p=document.getElementById('notif-panel'); if(p) p.classList.toggle('open'); };
+    var nlEl=host.querySelector('.notif-list'); if(nlEl && keepTop) nlEl.scrollTop=keepTop;
+    var mo=document.getElementById('notif-more'); if(mo) mo.onclick=function(e){ e.stopPropagation(); notifLimit+=30; mo.disabled=true; mo.textContent='Loading\u2026'; loadNotifs(); };
     var ra=document.getElementById('notif-readall'); if(ra) ra.onclick=function(e){ e.stopPropagation(); if(SB) SB.rpc('dr_notif_mark_read',{p_id:null}).then(function(){ loadNotifs(); }).catch(function(){}); };
     [].slice.call(host.querySelectorAll('.notif-item')).forEach(function(b){ b.onclick=function(){ var id=b.getAttribute('data-id'), cid=b.getAttribute('data-case'), kind=b.getAttribute('data-kind'), rid=b.getAttribute('data-resp'); if(SB) SB.rpc('dr_notif_mark_read',{p_id:id}).then(function(){ loadNotifs(); }).catch(function(){}); var p=document.getElementById('notif-panel'); if(p) p.classList.remove('open');
       /* M1 8b-0.1 (2 Dec 2026): openCase only fills the case box, which is hidden unless a feed card is open, so tapping
