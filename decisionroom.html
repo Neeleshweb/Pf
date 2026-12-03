@@ -1740,6 +1740,45 @@ textarea.field-err,.cd-want-in.field-err{border-color:var(--red)!important;box-s
 .mr-why-t{font-size:.9rem;color:var(--white);line-height:1.5;white-space:pre-wrap;word-break:break-word}
 .mr-next{font-size:.82rem;color:var(--muted);line-height:1.5;margin:0}
 .notif-cta{font-size:.72rem;font-weight:700;color:var(--accent)}
+/* M1 8b: the AI moderator (the checking panel and its outcomes, notes beside the fields, posts waiting for a check, delete) */
+.mc-modal{text-align:left}
+.mc-ai{display:inline-flex;align-items:center;gap:.3rem;font-size:.6rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--accent);background:rgba(var(--accent-rgb),.1);border:1px solid rgba(var(--accent-rgb),.28);border-radius:100px;padding:.18rem .6rem;margin-bottom:.75rem}
+.mc-spin{display:flex;gap:.45rem;margin:.15rem 0 .85rem}
+.mc-spin i{width:.7rem;height:.7rem;border-radius:50%;background:var(--accent);opacity:.25;animation:mcPulse 1.2s ease-in-out infinite}
+.mc-spin i:nth-child(2){animation-delay:.2s}
+.mc-spin i:nth-child(3){animation-delay:.4s}
+@keyframes mcPulse{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.mc-spin i{animation:none;opacity:.6}}
+.mc-ico{font-size:2rem;line-height:1;margin:.1rem 0 .6rem}
+.mc-lab{display:inline-block;font-size:.74rem;font-weight:800;color:var(--red);background:rgba(var(--red-rgb),.1);border:1px solid rgba(var(--red-rgb),.32);border-radius:100px;padding:.22rem .7rem;margin:0 0 .75rem}
+.mc-lab.wait{color:var(--accent2);background:rgba(var(--accent2-rgb),.1);border-color:rgba(var(--accent2-rgb),.36)}
+.mc-detail{font-size:.8rem;color:var(--muted);line-height:1.5;margin:-.3rem 0 .85rem}
+.mc-detail b{color:var(--white);font-weight:600}
+.mc-box{border:1px solid var(--border2);background:var(--surface);border-radius:11px;padding:.7rem .85rem;margin:0 0 .9rem}
+.mc-list{margin:.15rem 0 0;padding-left:1.1rem;font-size:.84rem;line-height:1.5;color:var(--white)}
+.mc-list li+li{margin-top:.3rem}
+.mc-list b{font-weight:700}
+.mc-kind{color:var(--muted2);font-size:.76rem}
+.mr-next b{color:var(--white);font-weight:600}
+.mod-banner{background:rgba(var(--red-rgb),.08);border:1px solid rgba(var(--red-rgb),.32);border-radius:11px;padding:.7rem .85rem;margin-bottom:1rem;font-size:.82rem;line-height:1.5}
+.mod-banner b{color:var(--red)}
+.fld.mod-flag{border-left:3px solid rgba(var(--red-rgb),.55);padding-left:.65rem}
+.mod-fnote{margin-top:.45rem;font-size:.78rem;line-height:1.45;color:var(--white);background:rgba(var(--red-rgb),.07);border:1px solid rgba(var(--red-rgb),.26);border-radius:9px;padding:.45rem .6rem}
+.mod-fnote-l{display:block;font-size:.58rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--red);margin-bottom:.15rem}
+.myc-wait-h{font-size:.66rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted2);margin:.2rem 0 .55rem}
+.myc-wait-list{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.1rem}
+.myc-wcard{background:var(--card);border:1px dashed rgba(var(--accent2-rgb),.6);border-radius:14px;padding:.85rem 1rem}
+.myc-wtop{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .7rem;margin-bottom:.4rem}
+.myc-wst{font-size:.66rem;font-weight:800;color:var(--accent2);background:rgba(var(--accent2-rgb),.1);border:1px solid rgba(var(--accent2-rgb),.36);border-radius:100px;padding:.18rem .6rem}
+.myc-wkind{font-size:.72rem;color:var(--muted)}
+.myc-wt{font-size:.98rem;font-weight:700;color:var(--white);line-height:1.35}
+.myc-wn{font-size:.8rem;color:var(--muted);line-height:1.45;margin:.3rem 0 .6rem}
+.myc-wback{font-size:.78rem;padding:.4rem .85rem}
+.myc-wback.armed{color:var(--red);border-color:rgba(var(--red-rgb),.55)}
+.cd-del{color:var(--red);border-color:rgba(var(--red-rgb),.4)}
+.cd-del:hover{background:rgba(var(--red-rgb),.12);color:var(--red)}
+.cd-head-r:has(.cd-del){flex-wrap:wrap;justify-content:flex-end;row-gap:.45rem}
+.cd-head-r:has(.cd-del) .cd-share,.cd-head:has(.cd-del) .cd-ctx{white-space:nowrap}
 @media(max-width:560px){.fld.half{width:100%;margin-right:0}}
 /* phase1a.2: form overhaul + custom-add + examples pagination */
 .dr-modal{background:var(--modal-bg);box-shadow:0 24px 70px rgba(0,0,0,.55)}
@@ -2343,7 +2382,7 @@ html .feed-card.fx-card::after{content:none !important;display:none !important}
   <div id="feed-list" class="feed-grid"></div>
   <button type="button" id="feed-more" class="btn-ghost" style="display:none">Load more</button>
   <div id="drafts-wrap" style="display:none"><h3 class="myc-h">Your drafts</h3><p class="sec-sub" style="margin:-.3rem 0 .6rem">Unfinished cases and replies save here automatically when you leave them. Resume any time.</p><div id="drafts-list" class="feed-grid"></div></div>
-  <div id="mycases-wrap" style="display:none"><h3 class="myc-h">Your cases</h3><div class="myc-filter" id="myc-filter"><button type="button" class="myc-fbtn on" data-f="all">All</button><button type="button" class="myc-fbtn" data-f="live">Open</button><button type="button" class="myc-fbtn" data-f="closed">Closed</button></div><div id="mycases-list" class="feed-grid"></div></div>
+  <div id="mycases-wrap" style="display:none"><h3 class="myc-h">Your cases</h3><div id="myc-wait"></div><div class="myc-filter" id="myc-filter"><button type="button" class="myc-fbtn on" data-f="all">All</button><button type="button" class="myc-fbtn" data-f="live">Open</button><button type="button" class="myc-fbtn" data-f="closed">Closed</button></div><div id="mycases-list" class="feed-grid"></div></div>
 </section>
 
 <section class="section wide" id="library">
@@ -3137,13 +3176,18 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       p_tried:get('f-tried')||null, p_urgency:get('f-urgency'),
       p_free_asks:(typeof FREE_ASKS!=='undefined'&&FREE_ASKS.length)?FREE_ASKS.slice():[]
     };
+    /* M1 8b: while the moderator is on, the edit is checked first (drModCheck); otherwise this runs at once, as before */
+    drModCheck(true, payload, payload.p_free_asks, function(){
     var btn=document.getElementById('f-submit'); if(btn){ btn.disabled=true; btn.textContent='Saving\u2026'; }
     SB.rpc('dr_case_update', payload).then(function(res){
       if(btn){ btn.disabled=false; btn.textContent='Save changes'; }
       var o=(res&&res.data)||{};
-      if(o.ok){ var cid=editCaseId; editCaseId=null; if(form) form.innerHTML=''; closeSubmit(); if(typeof toast==='function') toast('Your case was updated.'); loadFeed(true); loadMyCases(); if(typeof loadLibrary==='function') loadLibrary(true); if(typeof openCase==='function') openCase(cid); }
-      else { err.textContent=reasonMsg(o.reason||'error'); }
-    }).catch(function(){ if(btn){ btn.disabled=false; btn.textContent='Save changes'; } err.textContent='Could not save right now \u2014 please try again.'; });
+      if(o.ok && o.queued){ editCaseId=null; if(form) form.innerHTML=''; closeSubmit(); drModWaiting(o, true); loadMyCases(); }   /* M1 8b: the edit waits for a quick check */
+      else if(o.ok){ var cid=editCaseId; editCaseId=null; if(form) form.innerHTML=''; closeSubmit(); drModLive(true); if(typeof toast==='function') toast('Your case was updated.'); loadFeed(true); loadMyCases(); if(typeof loadLibrary==='function') loadLibrary(true); if(typeof openCase==='function') openCase(cid); }
+      else if(o.error==='moderation'){ drModAnswer(o); }   /* M1 8b */
+      else { drModClose(); err.textContent=reasonMsg(o.reason||'error'); }
+    }).catch(function(){ drModClose(); if(btn){ btn.disabled=false; btn.textContent='Save changes'; } err.textContent='Could not save right now \u2014 please try again.'; });
+    });
   }
 
   function reasonMsg(r){ return ({auth:'Please sign in again.',confidential:'Please confirm you\u2019ve removed confidential info.',title:'Title needs at least 6 characters.',situation:'Add a bit more situation context.',decision:'Describe the decision a little more.',options:'Add at least two options.',risk:'Describe the biggest risk a little more.',help:'Pick at least one ask.',rate:'You\u2019ve posted several cases today \u2014 try again later.',incomplete:'Please complete the required fields.',not_yours:'You can only edit your own case.',closed:'This case is closed \u2014 reopen it first.'})[r]||'Could not post right now.'; }
@@ -3177,6 +3221,9 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       p_constraints_note:get('f-cons-note')||null, p_evidence:get('f-evidence')||null,
       p_tried:get('f-tried')||null, p_urgency:get('f-urgency'), p_anonymity:get('f-anon')
     };
+    /* M1 8b: while the moderator is on, the case is checked first (drModCheck); otherwise this runs at once, as before */
+    var faCheck=(FREE_ASKS&&FREE_ASKS.length)?FREE_ASKS.slice():[].slice.call(document.querySelectorAll('.fa-item > span')).map(function(sp){return (sp.textContent||'').trim();}).filter(Boolean);
+    drModCheck(false, payload, faCheck, function(){
     var btn=document.getElementById('f-submit'); btn.disabled=true; btn.textContent='Posting\u2026';
     SB.rpc('dr_submit_case', payload).then(function(res){
       btn.disabled=false; btn.textContent='Post case';
@@ -3185,11 +3232,13 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
         if(faSend.length && SB){ SB.rpc('dr_set_case_free_asks',{p_free_asks:faSend}).then(function(rr){ if(rr&&rr.data&&rr.data.ok){ console.log('[DR] free_asks saved:', faSend.length); } else { console.warn('[DR] free_asks NOT saved:', rr&&(rr.error||rr.data)); if(typeof toast==='function') toast('Heads up: specific questions did not save \u2014 check console'); } }).catch(function(e){ console.warn('[DR] free_asks save error:', e); }); }
         else { console.warn('[DR] no free_asks captured; array len=', (FREE_ASKS&&FREE_ASKS.length)||0, 'dom items=', document.querySelectorAll('.fa-item').length); }
         var _cdid=caseDraftId; caseDraftId=null;
-        closeSubmit(); if(form) form.innerHTML=''; toast('Your case is live in the room.'); loadFeed(true); loadMyCases();
+        closeSubmit(); if(form) form.innerHTML=''; if(res.data.queued){ drModWaiting(res.data, false); } else { drModLive(false); toast('Your case is live in the room.'); } loadFeed(true); loadMyCases();   /* M1 8b: a case that waits says so */
         if(_cdid && SB){ SB.rpc('dr_draft_delete',{p_id:_cdid}).then(function(){ loadDrafts(); },function(){ loadDrafts(); }); } else { loadDrafts(); }
       }
-      else { err.textContent=reasonMsg((res&&res.data&&res.data.reason)||'error'); }
-    }).catch(function(){ btn.disabled=false; btn.textContent='Post case'; err.textContent='Could not post right now \u2014 please try again.'; });
+      else if(res&&res.data&&res.data.error==='moderation'){ drModAnswer(res.data); }   /* M1 8b */
+      else { drModClose(); err.textContent=reasonMsg((res&&res.data&&res.data.reason)||'error'); }
+    }).catch(function(){ drModClose(); btn.disabled=false; btn.textContent='Post case'; err.textContent='Could not post right now \u2014 please try again.'; });
+    });
   }
 
   /* ---- feed (keyset) ---- */
@@ -3561,8 +3610,11 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   function renderMyCases(){ detachExp();
     var w=document.getElementById('mycases-wrap'), list=document.getElementById('mycases-list'); if(!w||!list) return;
     var rows=myCasesData||[];
-    if(!rows.length){ w.style.display='none'; return; }
+    drRenderWait();   /* M1 8b: posts waiting for a quick check (only while the moderator is on) */
+    if(!rows.length && !(myWaitData||[]).length){ w.style.display='none'; return; }
     w.style.display='';
+    var fbw=document.getElementById('myc-filter'); if(fbw) fbw.style.display=rows.length?'':'none';
+    if(!rows.length){ list.innerHTML=''; return; }
     var nLive=rows.filter(function(r){return r.status!=='closed';}).length, nClosed=rows.filter(function(r){return r.status==='closed';}).length;
     var fb=document.getElementById('myc-filter');
     if(fb){ var set=function(f,n){ var b=fb.querySelector('[data-f="'+f+'"]'); if(b){ b.textContent=({all:'All',live:'Open',closed:'Closed'})[f]+' '+n; b.classList.toggle('on', myCasesFilter===f); } }; set('all',rows.length); set('live',nLive); set('closed',nClosed); }
@@ -3577,6 +3629,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     var w=document.getElementById('mycases-wrap'); if(!w) return;
     if(!SB||!currentUser){ w.style.display='none'; return; }
     SB.rpc('dr_my_cases').then(function(res){ myCasesData=(res&&res.data)||[]; renderMyCases(); }).catch(function(){});
+    drLoadWait();   /* M1 8b */
   }
   var expandedId=null;
   function detachExp(){ var m=document.getElementById('case-detail'), home=document.getElementById('case-overlay'); if(m&&home) home.appendChild(m); var ex; while((ex=document.querySelector('.fc-exp'))){ if(ex.parentNode) ex.parentNode.removeChild(ex); } var pe=document.querySelector('.feed-card.expanded'); if(pe) pe.classList.remove('expanded'); }
@@ -3628,7 +3681,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       else {
         var opts=(d.options||[]).map(function(o,i){ return '<div class="cd-opt"><span>'+('ABCDE'.charAt(i)||'\u2022')+'</span>'+escHtml(o)+'</div>'; }).join('');
         var help=(d.help_types||[]).map(function(h){ return '<span class="cd-chip y">'+escHtml(helpLabel(h))+'</span>'; }).join('');
-        m.innerHTML='<div class="cd-head">'+(d.is_mine?'<span class="cd-ctx mine">Your case</span>':'<span class="cd-ctx">'+escHtml(d.author_context||d.alias||'PM')+'</span>')+'<span class="cd-head-r">'+(d.is_mine?'<button type="button" class="cd-share" id="cd-share-btn">\u2197 Share</button>':'')+((d.is_mine&&d.status!=='closed')?'<button type="button" class="cd-share cd-edit" id="cd-edit-btn">\u270E Edit</button>':'')+(d.needs_context?'<span class="cd-nc">\u2753 Needs more context</span>':'')+'<span class="cd-status s-'+escHtml(caseStatusClass(d))+'">'+escHtml(caseStatusLabel(d))+'</span>'+((!d.is_mine&&currentUser&&!caseIsResolved(d))?'<button type="button" class="cd-nc-btn" id="cd-nc-btn"'+(d.i_flagged?' disabled':'')+'>'+(d.i_flagged?'\u2713 Flagged':'Ask for more context')+'</button>':'')+'</span></div>'
+        m.innerHTML='<div class="cd-head">'+(d.is_mine?'<span class="cd-ctx mine">Your case</span>':'<span class="cd-ctx">'+escHtml(d.author_context||d.alias||'PM')+'</span>')+'<span class="cd-head-r">'+(d.is_mine?'<button type="button" class="cd-share" id="cd-share-btn">\u2197 Share</button>':'')+((d.is_mine&&d.status!=='closed')?'<button type="button" class="cd-share cd-edit" id="cd-edit-btn">\u270E Edit</button>':'')+(d.is_mine?'<button type="button" class="cd-share cd-del" id="cd-del-btn">Delete</button>':'')+(d.needs_context?'<span class="cd-nc">\u2753 Needs more context</span>':'')+'<span class="cd-status s-'+escHtml(caseStatusClass(d))+'">'+escHtml(caseStatusLabel(d))+'</span>'+((!d.is_mine&&currentUser&&!caseIsResolved(d))?'<button type="button" class="cd-nc-btn" id="cd-nc-btn"'+(d.i_flagged?' disabled':'')+'>'+(d.i_flagged?'\u2713 Flagged':'Ask for more context')+'</button>':'')+'</span></div>'
           +(d.is_mine?'<div id="cb-host"></div>':'')
           +'<h2 class="cd-title">'+escHtml(d.title)+'</h2>'
           +row('The decision','<strong>'+escHtml(d.decision)+'</strong>')
@@ -3654,6 +3707,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
         loadResponses(d);
         var csb=document.getElementById('cd-share-btn'); if(csb) csb.onclick=function(){ openShare(d.id); };
         var ceb=document.getElementById('cd-edit-btn'); if(ceb) ceb.onclick=function(){ drOpenEdit(d.id); };
+        var cdb=document.getElementById('cd-del-btn'); if(cdb) cdb.onclick=function(){ drDeleteCase(d); };   /* M1 8b */
         if(d.is_mine && typeof renderCaseBreakdown==='function') renderCaseBreakdown(d.id);
         var ncb=document.getElementById('cd-nc-btn'); if(ncb && !d.i_flagged) ncb.onclick=function(){ ncb.disabled=true; SB.rpc('dr_request_context',{p_case_id:d.id}).then(function(r){ if(r&&r.data&&r.data.ok){ if(typeof toast==='function') toast('Flagged \u2014 the asker will be nudged for more context'); ncb.textContent='\u2713 Flagged'; } else { ncb.disabled=false; } }).catch(function(){ ncb.disabled=false; }); };
       }
@@ -4336,6 +4390,218 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       opts:drArr(p.p_options), free_asks:drArr(p.free_asks) });
     form.insertAdjacentHTML('afterbegin','<div class="edit-banner">This case was not published. <b>Why:</b> '+(note?escHtml(drStop(note)):'no reason was added.')+' Change it, then post it again.</div>');
     showStep(1); ov.classList.add('open'); document.body.style.overflow='hidden';
+  }
+
+  /* ---- M1 8b (2 Dec 2026): the AI moderator on DecisionRoom ----
+     Runs only while the moderator switch is on (pjl_mod_is_on, 809). With it off, posting, editing and My cases are
+     exactly as before. (Delete on your own case shows either way, decision 102.) Before a new case or an edit is saved, the ai function checks it (task moderate,
+     ai v4) under "Checking your case...". Approved: it is saved as today. Needs a fix: nothing is saved, and a note
+     shows beside each field to change. Not allowed: nothing is saved, a new case is kept as a private draft, and
+     "Ask a person to review" is offered. Confidential details: one tap replaces them with general words and checks
+     again, or the author keeps them and a person checks it first. Suspicious, or a check that cannot run (an error, or
+     no answer in 10 seconds): it is posted, the database keeps it waiting (808), and the author is told. The database
+     has the last word (pjl_mod_gate), so the page cannot skip a check. Also: posts waiting for a check in My cases,
+     with "Take it back" (pjl_mod_withdraw), and "Delete" on your own case (pjl_delete_my_post, 806), shown whether or
+     not the moderator is on (decision 102). */
+  var drModOn=false, drModBusy=false, drModCtx=null, drModReplaced=[], drModStep=1, myWaitData=[];
+  var DRM_FIELD={ title:['f-title','Title',1], situation:['f-situation','The situation',1], decision:['f-decision','Decision needed',1],
+    options:['f-options','The fork',1], biggest_risk:['f-risk','Biggest risk',1], help_types:['f-help','Your asks',1],
+    free_asks:['fa-list','Specific questions',1], categories:['f-cat','Problem category',1], product_context:['f-product','Product context',2],
+    stakeholders:['f-stk','Stakeholders',2], constraints:['f-cons','Constraints',2], constraints_note:['f-cons-note','Constraints',2],
+    current_recommendation:['f-rec','Current leaning',2], evidence:['f-evidence','Evidence available',2], tried:['f-tried','What you tried',2],
+    urgency:['f-urgency','Decision deadline',2] };
+  var DRM_CONF={ own_company:['your company','[our company]'], own_product:['your product','[our product]'], own_customer:['a customer','[a customer]'],
+    money:['an amount of money','[an amount]'], headcount:['a headcount','[a number of people]'], person_name:['a person\u2019s name','[a person]'] };
+  var DRM_AI='<div class="mc-ai">\u2728 AI moderator</div>', DRM_SPIN='<div class="mc-spin" aria-hidden="true"><i></i><i></i><i></i></div>';
+  /* the words the moderator checks, named as the ai function and pjl_mod_post name them (808 checks they match) */
+  function drModPost(p, fa){ var s=function(v){ return v==null?'':String(v); }, a=function(v){ return Array.isArray(v)?v.slice():[]; };
+    return { title:s(p.p_title), situation:s(p.p_situation), decision:s(p.p_decision), options:a(p.p_options), biggest_risk:s(p.p_biggest_risk),
+      help_types:a(p.p_help_types), product_context:s(p.p_product_context), categories:a(p.p_categories), stakeholders:a(p.p_stakeholders),
+      current_recommendation:s(p.p_current_rec), constraints:a(p.p_constraints), constraints_note:s(p.p_constraints_note),
+      evidence:s(p.p_evidence), tried:s(p.p_tried), urgency:s(p.p_urgency), free_asks:a(fa) }; }
+  function drModClose(){ var o=document.getElementById('mc-ov'); if(!o) return; o.removeAttribute('id'); o.classList.remove('open');
+    if(o._esc) document.removeEventListener('keydown', o._esc); setTimeout(function(){ if(o.parentNode) o.parentNode.removeChild(o); }, 200); }
+  function drModPanel(state, html, closable){
+    var o=document.getElementById('mc-ov');
+    if(!o){ o=document.createElement('div'); o.id='mc-ov'; o.className='dr-confirm-ov';
+      o.innerHTML='<div class="share-modal mc-modal" role="dialog" aria-modal="true" aria-live="polite"></div>';
+      document.body.appendChild(o); requestAnimationFrame(function(){ o.classList.add('open'); });
+      o.addEventListener('click', function(e){ if(e.target===o && o.getAttribute('data-closable')==='1') drModClose(); });
+      o._esc=function(e){ if(e.key==='Escape' && o.getAttribute('data-closable')==='1') drModClose(); }; document.addEventListener('keydown', o._esc); }
+    o.setAttribute('data-state', state); o.setAttribute('data-closable', closable?'1':'0');
+    o.querySelector('.mc-modal').innerHTML=html;
+    return o;
+  }
+  function drModBtn(id, label, primary){ return '<button type="button" class="'+(primary?'btn-primary':'btn-ghost')+'" id="'+id+'">'+label+'</button>'; }
+  function drModOnClick(id, f){ var b=document.getElementById(id); if(b) b.onclick=f; }
+  function drModChecking(isEdit){
+    var rep=drModReplaced.length?('<div class="mc-box"><div class="mr-why-l">Replaced before this check</div><ul class="mc-list">'+drModReplaced.map(function(r){ return '<li><b>'+escHtml(r.label)+':</b> \u201C'+escHtml(r.from)+'\u201D \u2192 '+escHtml(r.to)+'</li>'; }).join('')+'</ul></div>'):'';
+    drModPanel('checking', DRM_AI+DRM_SPIN+'<div class="share-h">'+(isEdit?'Checking your edit\u2026':'Checking your case\u2026')+'</div>'
+      +'<p class="share-sub">Making sure it\u2019s a clear, specific decision peers can help with. This usually takes 2\u20135 seconds.</p>'+rep, false);
+  }
+  function drModPosting(note){ drModPanel('posting', DRM_AI+DRM_SPIN+'<div class="share-h">Posting it for a quick check\u2026</div>'+(note?'<p class="share-sub">'+escHtml(note)+'</p>':''), false); }
+  function drModAsk(isEdit, caseId, post){
+    var call=SB.functions.invoke('ai', { body:{ task:'moderate', input:{ kind:'case', is_edit:!!isEdit, case_id:(isEdit&&caseId)?String(caseId):null, post:post } } })
+      .then(function(r){ return (r&&!r.error&&r.data)||null; }, function(){ return null; });
+    var late=new Promise(function(res){ setTimeout(function(){ res(null); }, 10000); });   /* requirements 5.4: no answer in 10 seconds */
+    return Promise.race([call, late]);
+  }
+  /* go() is the page's own posting call, unchanged. With the moderator off it runs at once. */
+  function drModCheck(isEdit, payload, fa, go){
+    if(drModBusy) return;
+    if(!SB || !SB.functions || !currentUser){ go(); return; }
+    drModBusy=true;
+    SB.rpc('pjl_mod_is_on').then(function(r){ drModOn=!!(r&&!r.error&&r.data===true); if(drModOn) run(); else { drModBusy=false; go(); } },
+                                 function(){ drModBusy=false; go(); });
+    function run(){
+      drModClearMarks(); drModCtx={ isEdit:!!isEdit, go:go, result:null };
+      drModChecking(isEdit); drModReplaced=[];
+      drModAsk(isEdit, payload.p_case_id, drModPost(payload, fa)).then(function(d){
+        drModBusy=false;
+        var m=(d&&d.ok===true&&d.result&&d.result.verdict)?d.result:null;
+        if(!m){ drModPosting('We couldn\u2019t run the check just now, so it will wait for a quick check instead.'); go(); return; }
+        drModCtx.result=m;
+        var conf=Array.isArray(m.confidential)?m.confidential:[];
+        if(m.verdict==='approved' && conf.length){ drModConfidential(m); return; }
+        if(m.verdict==='approved' || m.verdict==='suspicious'){ go(); return; }   /* the database saves it, or keeps it for a person */
+        drModAnswer(m);
+      });
+    }
+  }
+  function drModLive(isEdit){ if(!document.getElementById('mc-ov')) return;
+    drModPanel('live', DRM_AI+'<div class="mc-ico">\u2705</div><div class="share-h">'+(isEdit?'Looks great \u2014 your edit is live.':'Looks great \u2014 it\u2019s live.')+'</div>', true);
+    drModCtx=null;
+    setTimeout(function(){ var p=document.getElementById('mc-ov'); if(p && p.getAttribute('data-state')==='live') drModClose(); }, 1600);
+  }
+  function drModWaiting(o, isEdit){
+    var pend=o.status==='pending', m=(drModCtx&&drModCtx.result)||null, lab=(m&&m.verdict==='suspicious'&&m.reason_label)?m.reason_label:'';
+    drModPanel('waiting', DRM_AI+'<div class="mc-ico">\u23F3</div><div class="share-h">'+escHtml(o.label||(pend?'Pending a quick check':'Waiting for a quick check'))+'</div>'
+      +(lab?'<div class="mc-lab wait">'+escHtml(lab)+'</div>':'')
+      +'<p class="share-sub">'+escHtml(o.message||'')+'</p>'
+      +'<p class="mr-next">'+(isEdit?'Your case stays live as it was until then.':'Nothing is public until then.')+' You can see it, or take it back, under Your cases.</p>'
+      +'<div class="share-act">'+drModBtn('mc-x','OK',true)+'</div>', true);
+    drModOnClick('mc-x', drModClose); drModCtx=null;
+  }
+  function drModClearMarks(){ if(!form) return;
+    [].slice.call(form.querySelectorAll('.mod-fnote, .mod-banner')).forEach(function(e){ if(e.parentNode) e.parentNode.removeChild(e); });
+    [].slice.call(form.querySelectorAll('.mod-flag')).forEach(function(e){ e.classList.remove('mod-flag'); }); }
+  function drModMarkFields(notes, conf, lab, msg){
+    drModClearMarks(); if(!form) return; var first=0;
+    function mark(field, label, html){ var f=DRM_FIELD[field], el=f&&document.getElementById(f[0]), fld=el&&el.closest('.fld'); if(!fld) return;
+      fld.classList.add('mod-flag'); fld.insertAdjacentHTML('beforeend','<div class="mod-fnote"><span class="mod-fnote-l">'+label+'</span>'+html+'</div>'); if(!first||f[2]<first) first=f[2]; }
+    (notes||[]).forEach(function(n){ if(n&&n.note) mark(n.field, '\u2728 AI moderator', escHtml(n.note)); });
+    (conf||[]).forEach(function(x){ var k=DRM_CONF[x&&x.kind]; if(x&&x.text) mark(x.field, '\u2728 Confidential?', '\u201C'+escHtml(x.text)+'\u201D looks like '+escHtml(k?k[0]:'a confidential detail')+'. Use a general word instead.'); });
+    form.insertAdjacentHTML('afterbegin','<div class="mod-banner"><b>'+escHtml(lab||'Not posted yet')+':</b> '+(msg?escHtml(drStop(msg))+' ':'')+'The notes below show what to change. It is checked again when you post.</div>');
+    drModStep=first||1;
+  }
+  function drModToForm(){ drModClose(); showStep(drModStep||1);
+    setTimeout(function(){ var f=form&&form.querySelector('.fstep.active .mod-flag'); if(f){ try{ f.scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){} } }, 150); }
+  function drModConfList(conf){ return (conf||[]).map(function(x){ var f=DRM_FIELD[x.field], k=DRM_CONF[x.kind]; return '<li><b>'+escHtml(f?f[1]:x.field)+':</b> \u201C'+escHtml(x.text)+'\u201D <span class="mc-kind">'+escHtml(k?k[0]:'a confidential detail')+'</span></li>'; }); }
+  /* needs a fix, not allowed, or "check it again" (the specific questions changed after the check) */
+  function drModAnswer(m){
+    var c=drModCtx||{ isEdit:!!editCaseId, go:null, result:null }, isEdit=!!c.isEdit, v=m.verdict, code=m.reason_code||m.reason||'';
+    if(!c.result) c.result=m; drModCtx=c;
+    var notes=Array.isArray(m.field_notes)?m.field_notes:[], conf=Array.isArray(m.confidential)?m.confidential:[], lab=m.reason_label||m.label||'';
+    if(v!=='needs_fix' && v!=='not_allowed'){
+      drModPanel('again', DRM_AI+'<div class="share-h">Check it again</div><p class="share-sub">'+escHtml(m.message||'Something changed after the check.')+'</p>'
+        +'<div class="share-act">'+drModBtn('mc-again','Check again',true)+drModBtn('mc-x','Close',false)+'</div>', true);
+      drModOnClick('mc-again', function(){ drModClose(); doSubmit(); }); drModOnClick('mc-x', drModClose); return;
+    }
+    var na=v==='not_allowed', canAsk=(m.can_ask_a_person!=null)?!!m.can_ask_a_person:(na || code==='same_options' || code==='unclear');
+    drModMarkFields(notes, conf, lab, m.message);
+    var list=notes.map(function(n){ var f=DRM_FIELD[n.field]; return '<li><b>'+escHtml(f?f[1]:n.field)+':</b> '+escHtml(n.note)+'</li>'; }).concat(drModConfList(conf));
+    var dup=(code==='duplicate' && m.duplicate_of && /^dr/.test(String(m.duplicate_of)))?String(m.duplicate_of):'';
+    var next=na?(isEdit?'Your case is still live as it was. Nothing in it changed.':'Nothing was posted. Saving it as a private draft\u2026')
+               :(isEdit?'Your case is still live as it was. Your edit is still in the form, with a note beside each part to change.':'Nothing was posted yet. Your text is still in the form, with a note beside each part to change.');
+    drModPanel(na?'not_allowed':'needs_fix', DRM_AI
+      +'<div class="share-h">'+(na?(isEdit?'We can\u2019t publish this edit':'We can\u2019t publish this case'):'Needs a fix before it goes live')+'</div>'
+      +(lab?'<div class="mc-lab">'+escHtml(lab)+'</div>':'')
+      +'<div class="mr-why"><div class="mr-why-l">Why</div><div class="mr-why-t">'+escHtml(m.message||'')+'</div></div>'
+      +(m.detail?'<p class="mc-detail"><b>The moderator\u2019s note:</b> '+escHtml(m.detail)+'</p>':'')
+      +(list.length?'<div class="mc-box"><div class="mr-why-l">'+(na?'What it noticed':'What to change')+'</div><ul class="mc-list">'+list.join('')+'</ul></div>':'')
+      +'<p class="mr-next" id="mc-next">'+next+'</p>'
+      +'<div class="share-act">'
+        +(na?(drModBtn('mc-ask','Ask a person to review',true)+drModBtn('mc-fix','Edit it',false))
+            :(drModBtn('mc-fix','Fix and resubmit',true)+(canAsk?drModBtn('mc-ask','I think it\u2019s fine, ask a person',false):'')))
+        +(dup?drModBtn('mc-dup','See the live case',false):'')
+        +(na?drModBtn('mc-x','Close',false):'')
+      +'</div><p class="cd-form-err" id="mc-err"></p>', true);
+    drModOnClick('mc-fix', drModToForm); drModOnClick('mc-x', drModClose);
+    drModOnClick('mc-ask', function(){ drModAskPerson(m.ticket_id); });
+    if(dup) drModOnClick('mc-dup', function(){ drModClose(); drDeepOpenCase(dup); });
+    if(na && !isEdit) drModKeepDraft(function(ok){ var e=document.getElementById('mc-next'); if(e) e.textContent=ok?'Nothing was posted. It is kept as a private draft that only you can see, under Your drafts.':'Nothing was posted. Your text is still in the form.'; });
+  }
+  function drModConfidential(m){
+    var conf=m.confidential||[], isEdit=!!(drModCtx&&drModCtx.isEdit);
+    drModMarkFields([], conf, 'Check these details', 'They look like details that could identify your company, your customers or people');
+    drModPanel('confidential', DRM_AI+'<div class="share-h">Check these details first</div>'
+      +'<p class="share-sub">These look like details that could identify your company, your customers or people. '+(isEdit?'Your edit':'Your case')+' is otherwise ready to go live.</p>'
+      +'<div class="mc-box"><div class="mr-why-l">Confidential details</div><ul class="mc-list">'+drModConfList(conf).join('')+'</ul></div>'
+      +'<p class="mr-next"><b>Remove them:</b> each one is replaced with a general word, then it is checked again. <b>Keep them:</b> a person checks it first, usually within 24 hours.</p>'
+      +'<div class="share-act">'+drModBtn('mc-rm','Remove them and check again',true)+drModBtn('mc-keep','Keep them, a person checks it',false)+drModBtn('mc-fix','Edit them myself',false)+'</div>', true);
+    drModOnClick('mc-rm', function(){ var done=drModRedact(conf); if(!done.length){ drModToForm(); return; } drModReplaced=done; drModClose(); doSubmit(); });
+    drModOnClick('mc-keep', function(){ var g=drModCtx&&drModCtx.go; if(!g) return; drModPosting(''); g(); });
+    drModOnClick('mc-fix', drModToForm);
+  }
+  /* one tap: each flagged detail is replaced with a general word in the form, where the author sees it */
+  function drModRedact(conf){ var done=[];
+    (conf||[]).forEach(function(x){ var f=DRM_FIELD[x.field], k=DRM_CONF[x.kind], to=k?k[1]:'[removed]', t=String(x.text||''), hit=false; if(!f||!t) return;
+      if(x.field==='options'){ [].slice.call(document.querySelectorAll('#f-options .optinput')).forEach(function(i){ if(i.value.indexOf(t)>=0){ i.value=i.value.split(t).join(to); hit=true; } }); }
+      else if(x.field==='free_asks'){ FREE_ASKS=FREE_ASKS.map(function(q){ if(String(q).indexOf(t)>=0){ hit=true; return String(q).split(t).join(to); } return q; }); if(hit) renderFreeAsks(); }
+      else { var el=document.getElementById(f[0]); if(el && (el.tagName==='INPUT'||el.tagName==='TEXTAREA') && el.value.indexOf(t)>=0){ el.value=el.value.split(t).join(to); hit=true; } }
+      if(hit) done.push({ label:f[1], from:t, to:to }); });
+    return done; }
+  function drModAskPerson(ticket){
+    var err=document.getElementById('mc-err'), b=document.getElementById('mc-ask'), g=drModCtx&&drModCtx.go;
+    var fail=function(t){ if(b){ b.disabled=false; b.textContent=b._t||b.textContent; } if(err) err.textContent=t||'We couldn\u2019t send it to a person just now. Try again in a moment, or change it and post again.'; };
+    if(!ticket || !g || !SB){ fail(); return; }
+    if(b){ b._t=b.textContent; b.disabled=true; b.textContent='Sending\u2026'; }
+    SB.rpc('pjl_mod_appeal',{ p_ticket:ticket }).then(function(r){ var o=(r&&r.data)||{};
+      if(o.ok){ drModPosting(''); g(); } else fail(o.message); }, function(){ fail(); });
+  }
+  function drModKeepDraft(cb){ if(!SB||!currentUser){ cb(false); return; }
+    var t=((document.getElementById('f-title')||{}).value||'').trim();
+    SB.rpc('dr_draft_save',{ p_id:caseDraftId, p_kind:'case', p_case_id:null, p_title:(t||'Untitled case'), p_data:gatherCaseDraft() }).then(function(r){ var o=(r&&r.data)||{};
+      if(o.ok){ caseDraftId=o.id; loadDrafts(); } cb(!!o.ok); }, function(){ cb(false); }); }
+  /* My cases: your posts waiting for a quick check, with "Take it back" */
+  function drLoadWait(){
+    if(!SB||!currentUser) return;
+    var had=(myWaitData||[]).length>0;
+    SB.rpc('pjl_mod_is_on').then(function(r){ drModOn=!!(r&&!r.error&&r.data===true);
+      if(!drModOn){ myWaitData=[]; if(had) renderMyCases(); return; }
+      SB.rpc('pjl_mod_my_queue').then(function(q){ var rows=(q&&!q.error&&Array.isArray(q.data))?q.data:[];
+        myWaitData=rows.filter(function(x){ return x && (x.kind==='case'||x.kind==='edit') && ['pending','held','appeal'].indexOf(x.status)>=0; });
+        if(had || myWaitData.length) renderMyCases(); }, function(){}); }, function(){});
+  }
+  function drRenderWait(){
+    var host=document.getElementById('myc-wait'), rows=myWaitData||[]; if(!host) return;
+    if(!rows.length){ host.innerHTML=''; return; }
+    host.innerHTML='<div class="myc-wait-h">Waiting for a quick check</div><div class="myc-wait-list">'+rows.map(function(x){ var pend=x.status==='pending';
+      return '<div class="myc-wcard" data-q="'+escHtml(x.id)+'"><div class="myc-wtop"><span class="myc-wst">'+escHtml(x.label||(pend?'Pending a quick check':'Waiting for a quick check'))+'</span>'
+        +'<span class="myc-wkind">'+(x.kind==='edit'?'An edit to your live case':'A new case')+'</span>'+fcDate(x.created_at,'Sent')+'</div>'
+        +'<div class="myc-wt">'+escHtml(x.title||'Untitled')+'</div>'
+        +'<div class="myc-wn">'+(pend?'We\u2019ll publish it automatically in a few minutes.':'A person checks it first, usually within 24 hours. We\u2019ll let you know.')+(x.kind==='edit'?' Your case stays live as it was until then.':'')+'</div>'
+        +'<button type="button" class="btn-ghost myc-wback" data-q="'+escHtml(x.id)+'" data-kind="'+escHtml(x.kind)+'">Take it back</button></div>'; }).join('')+'</div>';
+    [].slice.call(host.querySelectorAll('.myc-wback')).forEach(function(b){ b.onclick=function(){ drTakeBack(b); }; });
+  }
+  function drTakeBack(b){
+    if(!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent='Tap again to take it back'; clearTimeout(b._t); b._t=setTimeout(function(){ b.classList.remove('armed'); b.textContent='Take it back'; }, 4000); return; }
+    clearTimeout(b._t); b.disabled=true; b.textContent='Taking it back\u2026';
+    var isEdit=b.getAttribute('data-kind')==='edit';
+    SB.rpc('pjl_mod_withdraw',{ p_id:b.getAttribute('data-q') }).then(function(r){ var o=(r&&r.data)||{};
+      toast(o.ok?(isEdit?'Your edit was taken back. Your case stays as it is.':'Taken back. It was not posted.'):'It could not be taken back. It may already have been checked.');
+      loadMyCases(); }, function(){ toast('It could not be taken back just now.'); b.disabled=false; b.classList.remove('armed'); b.textContent='Take it back'; });
+  }
+  /* Delete on your own case (806, decisions 80 and 102): removed for good if nobody else replied, otherwise it leaves
+     the site. It shows whether or not the moderator is on. */
+  function drDeleteCase(d){
+    drConfirm({ title:'Delete this case?', confirm:'Delete case', cancel:'Keep it',
+      body:'If nobody else has replied, it is removed for good. If others have replied, it leaves the site for everyone, and their replies keep counting for them. <b>This can\u2019t be undone.</b>',
+      onConfirm:function(){ if(!SB) return;
+        SB.rpc('pjl_delete_my_post',{ p_kind:'case', p_id:d.id }).then(function(r){ var o=(r&&r.data)||{};
+          if(!o.ok){ toast('It could not be deleted right now.'); return; }
+          toast(o.removed==='for_good'?'Your case was deleted.':'Your case was removed from the site.');
+          closeCase(); loadFeed(true); loadMyCases(); if(typeof loadLibrary==='function') loadLibrary(true); }, function(){ toast('It could not be deleted right now.'); }); } });
   }
 
   /* ---- Slice 4: self-attested profile onboarding ---- */
