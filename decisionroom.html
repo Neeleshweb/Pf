@@ -3046,7 +3046,12 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   function saveCaseDraftAndClose(){
     var t=((document.getElementById('f-title')||{}).value||'').trim(), sit=((document.getElementById('f-situation')||{}).value||'').trim();
     if(SB && currentUser && (t.length>2 || sit.length>10)){
-      SB.rpc('dr_draft_save',{p_id:caseDraftId,p_kind:'case',p_case_id:null,p_title:(t||'Untitled case'),p_data:gatherCaseDraft()}).then(function(r){ var o=(r&&r.data)||{}; if(o.ok){ caseDraftId=o.id; if(typeof toast==='function') toast('Saved to drafts'); loadDrafts(); } }, function(){});
+      var tEl=document.getElementById('f-title');   /* M1 8b-1: the form this save belongs to */
+      SB.rpc('dr_draft_save',{p_id:caseDraftId,p_kind:'case',p_case_id:null,p_title:(t||'Untitled case'),p_data:gatherCaseDraft()}).then(function(r){ var o=(r&&r.data)||{}; if(o.ok){
+        /* M1 8b-1: kept in Your drafts and the form is closed, so the next "Submit a decision" opens a fresh form (Resume brings the draft back).
+           A save that returns after the form was rebuilt (another draft resumed) leaves that form alone. */
+        if(document.getElementById('f-title')===tEl){ if(ov && ov.classList.contains('open')) caseDraftId=o.id; else { caseDraftId=null; if(form) form.innerHTML=''; } }
+        if(typeof toast==='function') toast('Saved to drafts'); loadDrafts(); } }, function(){});
     }
     closeSubmit();
   }
@@ -3111,8 +3116,11 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   }
   function drOpenSubmit(){ if(!ov||!form) return; editCaseId=null; if(!form.innerHTML){ caseDraftId=null; buildForm(); } showStep(1); ov.classList.add('open'); document.body.style.overflow='hidden'; }
   function closeSubmit(){ if(!ov) return; if(editCaseId){ editCaseId=null; if(form) form.innerHTML=''; } ov.classList.remove('open'); document.body.style.overflow=''; }
+  /* M1 8b-1: the close button or a tap outside. A new case already kept in Your drafts is saved there again (as Cancel does),
+     so nothing typed since is lost and the next "Submit a decision" opens a fresh form. Anything else closes as before. */
+  function drCloseSubmitKeep(){ if(!editCaseId && caseDraftId && form && form.innerHTML) saveCaseDraftAndClose(); else closeSubmit(); }
   window.drOpenSubmit=drOpenSubmit;
-  if(ov) ov.addEventListener('click', function(e){ if(e.target===ov) closeSubmit(); });
+  if(ov) ov.addEventListener('click', function(e){ if(e.target===ov) drCloseSubmitKeep(); });   /* M1 8b-1 */
 
   /* ===================== D6-4: CASE EDITING (owner, open cases) ===================== */
   var editCaseId=null;
@@ -4278,7 +4286,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     };
   }
 
-  var sc=document.getElementById('submit-close'); if(sc) sc.onclick=closeSubmit;
+  var sc=document.getElementById('submit-close'); if(sc) sc.onclick=drCloseSubmitKeep;   /* M1 8b-1 */
   var cc=document.getElementById('case-close'); if(cc) cc.onclick=closeCase;
   var fmore=document.getElementById('feed-more'); if(fmore) fmore.onclick=function(){ loadFeed(false); };
   var fcat=document.getElementById('feed-cat'); if(fcat) fcat.onchange=function(){ loadFeed(true); };
