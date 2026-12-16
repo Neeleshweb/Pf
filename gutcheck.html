@@ -900,6 +900,58 @@
 .feed-card-foot{font-size:.76rem;color:var(--muted);margin-top:auto}
 .feed-voted{color:var(--green);font-weight:600}
 .sm-err{background:rgba(229,90,43,.12);border:1px solid var(--accent);color:var(--accent2);font-size:.84rem;line-height:1.5;padding:.7rem .85rem;border-radius:8px;margin-bottom:.9rem}
+/* M1 8c: the AI moderator on GutCheck (the checking panel, notes beside the fields, waiting posts, drafts, delete) */
+.gcm-ov{z-index:620}
+.gcm-modal{text-align:left;max-width:520px;max-height:88vh;overflow-y:auto}
+.gcm-ai{display:inline-flex;align-items:center;gap:.3rem;font-size:.6rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--accent);background:rgba(var(--accent-rgb),.1);border:1px solid rgba(var(--accent-rgb),.28);border-radius:100px;padding:.18rem .6rem;margin-bottom:.75rem}
+.gcm-spin{display:flex;gap:.45rem;margin:.15rem 0 .85rem}
+.gcm-spin i{width:.7rem;height:.7rem;border-radius:50%;background:var(--accent);opacity:.25;animation:gcmPulse 1.2s ease-in-out infinite}
+.gcm-spin i:nth-child(2){animation-delay:.2s}
+.gcm-spin i:nth-child(3){animation-delay:.4s}
+@keyframes gcmPulse{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.gcm-spin i{animation:none;opacity:.6}}
+.gcm-ico{font-size:2rem;line-height:1;margin:.1rem 0 .6rem}
+.gcm-h{font-size:1.12rem;font-weight:700;color:var(--white);line-height:1.35;margin-bottom:.4rem}
+.gcm-modal p.gcm-sub{font-size:.86rem;color:var(--muted);line-height:1.55;margin:0 0 .9rem}
+.gcm-sub b{color:var(--white);font-weight:600}
+.gcm-lab{display:inline-block;font-size:.74rem;font-weight:800;color:var(--red);background:rgba(var(--red-rgb),.1);border:1px solid rgba(var(--red-rgb),.32);border-radius:100px;padding:.22rem .7rem;margin:0 0 .75rem}
+.gcm-lab.wait{color:var(--accent2);background:rgba(var(--accent2-rgb),.1);border-color:rgba(var(--accent2-rgb),.36)}
+.gcm-why{border:1px solid var(--border2);background:var(--surface);border-radius:11px;padding:.65rem .85rem;margin:0 0 .85rem}
+.gcm-why-l{font-size:.6rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted2);margin-bottom:.2rem}
+.gcm-why-t{font-size:.88rem;color:var(--white);line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.gcm-modal p.gcm-detail{font-size:.8rem;color:var(--muted);line-height:1.5;margin:-.3rem 0 .85rem}
+.gcm-detail b{color:var(--white);font-weight:600}
+.gcm-list{margin:.15rem 0 0;padding-left:1.1rem;font-size:.84rem;line-height:1.5;color:var(--white)}
+.gcm-list li+li{margin-top:.3rem}
+.gcm-kind{color:var(--muted2);font-size:.76rem}
+.gcm-modal p.gcm-next{font-size:.82rem;color:var(--muted);line-height:1.5;margin:0 0 1rem}
+.gcm-next b{color:var(--white);font-weight:600}
+.gcm-act{display:flex;flex-wrap:wrap;gap:.55rem}
+.gcm-act .btn-primary,.gcm-act .btn-ghost{padding:.6rem 1.05rem;font-size:.84rem}
+.gcm-act .btn-primary.gcm-danger{background:var(--red);color:#fff}
+.gcm-modal p.gcm-err{color:var(--red);font-size:.8rem;margin:.6rem 0 0;min-height:1em}
+.gcm-banner{background:rgba(var(--red-rgb),.08);border:1px solid rgba(var(--red-rgb),.32);border-radius:11px;padding:.65rem .85rem;margin-bottom:1rem;font-size:.82rem;line-height:1.5;color:var(--white);text-align:left}
+.gcm-banner b{color:var(--red)}
+.sm-field.gcm-flag{border-left:3px solid rgba(var(--red-rgb),.55);padding-left:.65rem}
+.gcm-fnote{margin-top:.45rem;font-size:.78rem;line-height:1.45;color:var(--white);background:rgba(var(--red-rgb),.07);border:1px solid rgba(var(--red-rgb),.26);border-radius:9px;padding:.45rem .6rem;text-align:left}
+.gcm-fnote-l{display:block;font-size:.58rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--red);margin-bottom:.15rem}
+.gcm-mine{margin-bottom:1rem}
+.gcm-mine-h{font-size:.66rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted2);margin:.2rem 0 .55rem}
+.gcm-mine-list{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.1rem}
+.gcm-card{background:var(--card);border:1px dashed rgba(var(--accent2-rgb),.6);border-radius:14px;padding:.85rem 1rem}
+.gcm-card.draft{border:1px solid var(--border2)}
+.gcm-ctop{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .7rem;margin-bottom:.4rem}
+.gcm-cst{font-size:.66rem;font-weight:800;color:var(--accent2);background:rgba(var(--accent2-rgb),.1);border:1px solid rgba(var(--accent2-rgb),.36);border-radius:100px;padding:.18rem .6rem}
+.gcm-card.draft .gcm-cst{color:var(--muted);background:transparent;border-color:var(--border2)}
+.gcm-cdate{font-size:.72rem;color:var(--muted2)}
+.gcm-ct{font-size:.96rem;font-weight:700;color:var(--white);line-height:1.35}
+.gcm-cn{font-size:.8rem;color:var(--muted);line-height:1.45;margin:.3rem 0 .6rem}
+.gcm-cbtns{display:flex;flex-wrap:wrap;gap:.5rem}
+.gcm-cbtns .btn-ghost,.gcm-cbtns .btn-primary{font-size:.78rem;padding:.4rem .85rem}
+.gcm-cbtns .btn-ghost.armed{color:var(--red);border-color:rgba(var(--red-rgb),.55)}
+.myd-del{display:inline-block;background:transparent;border:1px solid rgba(var(--red-rgb),.4);color:var(--red);font-size:.74rem;font-weight:600;border-radius:8px;padding:.3rem .75rem;margin-top:.55rem;cursor:pointer}
+.myd-del:hover{background:rgba(var(--red-rgb),.12)}
+.notif-txt .notif-cta{display:block;font-size:.72rem;font-weight:700;color:var(--accent);margin-top:.2rem}
 .myd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.9rem;margin-top:1rem}
 .myd-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.6rem}
 .myd-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
@@ -1520,6 +1572,7 @@
   <div class="sec-eyebrow">Your dilemmas</div>
   <div class="sec-title">Calls You <span>Opened</span></div>
   <p class="sec-sub">The dilemmas you've put to the room. Track how PMs are voting and watch each verdict form. There is no countdown — a dilemma stays open until the room settles it, then stops taking votes and moves to the archive.</p>
+  <div id="gcm-mine" class="gcm-mine" style="display:none"></div>
   <div id="myq-wrap" class="myq-wrap"></div>
 </section>
 
@@ -3802,6 +3855,7 @@ function renderMyDilemmas(){
       + '<div class="myd-scn">'+escHtml(scn)+'</div>'
       + (closed ? '<div class="myd-verdict rvv-mount" id="mydver-'+escHtml(r.dilemma_id)+'"><div class="rv-break">Reading the room\u2026</div></div>' : '')
       + '<button type="button" class="myd-open" data-open="'+escHtml(r.dilemma_id)+'">'+(closed?'Study it in the archive \u2193':'Open it \u2192')+'</button>'
+      + '<button type="button" class="myd-del" data-del="'+escHtml(r.dilemma_id)+'">Delete</button>'
       + '</div>';
   });
   h += '</div>';
@@ -3813,6 +3867,7 @@ function renderMyDilemmas(){
     var d = scheduleRowToDilemma(r); if(!d) return;
     var box = document.getElementById('mydver-'+r.dilemma_id); if(box) injectRoomVerdict(d, box, false);
   });
+  [].slice.call(wrap.querySelectorAll('.myd-del')).forEach(function(b){ b.onclick = function(){ gcmDeleteDilemma(b.getAttribute('data-del')); }; });   /* M1 8c */
   [].slice.call(wrap.querySelectorAll('.myd-open')).forEach(function(b){
     b.onclick = function(){ var r = mydRowsById[b.getAttribute('data-open')]; if(!r) return;
       if(mydIsClosed(r)){ var a = document.getElementById('archive'); if(a && a.scrollIntoView) a.scrollIntoView({behavior:'smooth',block:'start'}); }
@@ -3824,6 +3879,7 @@ function loadMyQueue(){
   var sec=document.getElementById('my-submissions'), wrap=document.getElementById('myq-wrap');
   if(!wrap) return Promise.resolve();
   function showSec(on){ if(sec) sec.style.display = on?'':'none'; }
+  gcmLoadMine();   /* M1 8c: posts waiting for a quick check, and private drafts */
   if(!SB){ showSec(false); return Promise.resolve(); }
   if(!currentUser){
     showSec(true); wrap.style.display=''; wrap.innerHTML=myqTeaserHTML();
@@ -3841,6 +3897,115 @@ function loadMyQueue(){
       renderMyDilemmas();
     }).catch(function(){ mydCounts = {}; renderMyDilemmas(); });
   }).catch(function(e){ console.warn('[GutCheck] my-dilemmas failed:', e); showSec(false); });
+}
+
+/* ---- M1 8c (16 Dec 2026): the AI moderator on GutCheck, outside the posting form ----
+   Your dilemmas: posts waiting for a quick check (pjl_mod_my_queue, only while the moderator is on) with "Take it
+   back" (pjl_mod_withdraw), private drafts (gc_drafts_list, 807: a dilemma the moderator did not allow is kept as
+   one) with Resume and Delete, and "Delete" on your own dilemma (pjl_delete_my_post, 806), shown whether or not the
+   moderator is on (decision 109). The bell: a refused dilemma ("mod_refused", its ref is the waiting post's id)
+   opens a "could not publish" window (pjl_mod_my_post, 810) with "Edit and post again". */
+var GCM_AI='<div class="gcm-ai">\u2728 AI moderator</div>', GCM_SPIN='<div class="gcm-spin" aria-hidden="true"><i></i><i></i><i></i></div>';
+var gcmWait=[], gcmDrafts=[];
+function gcmClose(){ var o=document.getElementById('gcm-ov'); if(!o) return; o.removeAttribute('id'); o.classList.remove('open');
+  if(o._esc) document.removeEventListener('keydown', o._esc); setTimeout(function(){ if(o.parentNode) o.parentNode.removeChild(o); }, 250); }
+function gcmPanel(state, html, closable){
+  var o=document.getElementById('gcm-ov');
+  if(!o){ o=document.createElement('div'); o.id='gcm-ov'; o.className='aud-overlay gcm-ov';
+    o.innerHTML='<div class="aud-modal gcm-modal" role="dialog" aria-modal="true" aria-live="polite"></div>';
+    document.body.appendChild(o); requestAnimationFrame(function(){ o.classList.add('open'); });
+    o.addEventListener('click', function(e){ if(e.target===o && o.getAttribute('data-closable')==='1') gcmClose(); });
+    o._esc=function(e){ if(e.key==='Escape' && o.getAttribute('data-closable')==='1') gcmClose(); }; document.addEventListener('keydown', o._esc); }
+  o.setAttribute('data-state', state); o.setAttribute('data-closable', closable?'1':'0');
+  o.querySelector('.gcm-modal').innerHTML=html;
+  return o;
+}
+function gcmBtn(id, label, primary){ return '<button type="button" class="'+(primary?'btn-primary':'btn-ghost')+'" id="'+id+'">'+label+'</button>'; }
+function gcmOn(id, f){ var el=document.getElementById(id); if(el) el.onclick=f; }
+function gcmLoadMine(){
+  var box=document.getElementById('gcm-mine'); if(!box) return;
+  if(!SB || !currentUser){ gcmWait=[]; gcmDrafts=[]; gcmRenderMine(); return; }
+  SB.rpc('gc_drafts_list').then(function(r){ gcmDrafts=(r&&!r.error&&Array.isArray(r.data))?r.data:[]; gcmRenderMine(); }, function(){});
+  SB.rpc('pjl_mod_is_on').then(function(r){ var on=!!(r&&!r.error&&r.data===true);
+    if(!on){ gcmWait=[]; gcmRenderMine(); return; }
+    SB.rpc('pjl_mod_my_queue').then(function(q){ var rows=(q&&!q.error&&Array.isArray(q.data))?q.data:[];
+      gcmWait=rows.filter(function(x){ return x && x.kind==='dilemma' && ['pending','held','appeal'].indexOf(x.status)>=0; }); gcmRenderMine(); }, function(){}); }, function(){});
+}
+function gcmWhen(t, verb){ if(!t) return ''; try{ return verb+' '+(typeof rsnTimeAgo==='function'?rsnTimeAgo(t):new Date(t).toLocaleDateString()); }catch(e){ return ''; } }
+function gcmRenderMine(){
+  var box=document.getElementById('gcm-mine'); if(!box) return;
+  var w=gcmWait||[], d=gcmDrafts||[];
+  if(!w.length && !d.length){ box.innerHTML=''; box.style.display='none'; return; }
+  var h='';
+  if(w.length) h+='<div class="gcm-mine-h">Waiting for a quick check</div><div class="gcm-mine-list">'+w.map(function(x){ var pend=x.status==='pending';
+    return '<div class="gcm-card" data-q="'+escHtml(x.id)+'"><div class="gcm-ctop"><span class="gcm-cst">'+escHtml(x.label||(pend?'Pending a quick check':'Waiting for a quick check'))+'</span><span class="gcm-cdate">'+escHtml(gcmWhen(x.created_at,'Sent'))+'</span></div>'
+      +'<div class="gcm-ct">'+escHtml(x.title||'Untitled dilemma')+'</div>'
+      +'<div class="gcm-cn">'+(pend?'We\u2019ll publish it automatically in a few minutes.':'A person checks it first, usually within 24 hours. We\u2019ll let you know.')+' Nothing is public until then.</div>'
+      +'<div class="gcm-cbtns"><button type="button" class="btn-ghost gcm-back" data-q="'+escHtml(x.id)+'">Take it back</button></div></div>'; }).join('')+'</div>';
+  if(d.length) h+='<div class="gcm-mine-h">Your drafts</div><div class="gcm-mine-list">'+d.map(function(x){
+    return '<div class="gcm-card draft" data-d="'+escHtml(x.id)+'"><div class="gcm-ctop"><span class="gcm-cst">Private draft</span><span class="gcm-cdate">'+escHtml(gcmWhen(x.updated_at,'Saved'))+'</span></div>'
+      +'<div class="gcm-ct">'+escHtml(x.question||'Untitled dilemma')+'</div>'
+      +'<div class="gcm-cn">Only you can see it. It was not posted.</div>'
+      +'<div class="gcm-cbtns"><button type="button" class="btn-primary gcm-resume" data-d="'+escHtml(x.id)+'">Resume</button><button type="button" class="btn-ghost gcm-ddel" data-d="'+escHtml(x.id)+'">Delete draft</button></div></div>'; }).join('')+'</div>';
+  box.innerHTML=h; box.style.display='';
+  [].slice.call(box.querySelectorAll('.gcm-back')).forEach(function(el){ el.onclick=function(){ gcmTakeBack(el); }; });
+  [].slice.call(box.querySelectorAll('.gcm-resume')).forEach(function(el){ el.onclick=function(){ gcmResume(el.getAttribute('data-d')); }; });
+  [].slice.call(box.querySelectorAll('.gcm-ddel')).forEach(function(el){ el.onclick=function(){ gcmDraftDelete(el); }; });
+}
+function gcmTakeBack(el){
+  if(!el.classList.contains('armed')){ el.classList.add('armed'); el.textContent='Tap again to take it back'; clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('armed'); el.textContent='Take it back'; }, 4000); return; }
+  clearTimeout(el._t); el.disabled=true; el.textContent='Taking it back\u2026';
+  SB.rpc('pjl_mod_withdraw',{ p_id:el.getAttribute('data-q') }).then(function(r){ var o=(r&&r.data)||{};
+    toast(o.ok?'Taken back. It was not posted.':'It could not be taken back. It may already have been checked.');
+    gcmLoadMine(); }, function(){ toast('It could not be taken back just now.'); el.disabled=false; el.classList.remove('armed'); el.textContent='Take it back'; });
+}
+function gcmResume(id){
+  if(!SB) return;
+  SB.rpc('gc_draft_get',{ p_id:id }).then(function(r){ var o=(r&&r.data)||{};
+    if(!o.ok || !o.data){ toast('That draft could not be opened.'); gcmLoadMine(); return; }
+    if(typeof window.gcmOpenWith==='function') window.gcmOpenWith(o.data, id, ''); }, function(){ toast('That draft could not be opened just now.'); });
+}
+function gcmDraftDelete(el){
+  if(!el.classList.contains('armed')){ el.classList.add('armed'); el.textContent='Tap again to delete'; clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('armed'); el.textContent='Delete draft'; }, 4000); return; }
+  clearTimeout(el._t); el.disabled=true;
+  SB.rpc('gc_draft_delete',{ p_id:el.getAttribute('data-d') }).then(function(){ toast('Draft deleted.'); gcmLoadMine(); }, function(){ toast('It could not be deleted just now.'); el.disabled=false; });
+}
+function gcmDeleteDilemma(id){
+  if(!SB || !id) return;
+  gcmPanel('delete', '<div class="gcm-h">Delete this dilemma?</div>'
+    +'<p class="gcm-sub">If nobody else has voted on it, it is removed for good. If others have voted, it leaves the site for everyone, and their votes keep counting for them. <b>This can\u2019t be undone.</b></p>'
+    +'<div class="gcm-act"><button type="button" class="btn-primary gcm-danger" id="gcm-del-go">Delete dilemma</button>'+gcmBtn('gcm-x','Keep it',false)+'</div><p class="gcm-err" id="gcm-err"></p>', true);
+  gcmOn('gcm-x', gcmClose);
+  gcmOn('gcm-del-go', function(){
+    var go=document.getElementById('gcm-del-go'), fail=function(){ var e=document.getElementById('gcm-err'); if(e) e.textContent='It could not be deleted right now. Try again in a moment.'; if(go){ go.disabled=false; go.textContent='Delete dilemma'; } };
+    if(go){ go.disabled=true; go.textContent='Deleting\u2026'; }
+    SB.rpc('pjl_delete_my_post',{ p_kind:'dilemma', p_id:id }).then(function(r){ var o=(r&&r.data)||{};
+      if(!o.ok){ fail(); return; }
+      gcmClose(); toast(o.removed==='for_good'?'Your dilemma was deleted.':'Your dilemma was removed from the site.');
+      if(typeof loadMyQueue==='function') loadMyQueue(); if(typeof loadFeed==='function') loadFeed(); }, fail);
+  });
+}
+function gcmOpenRefused(n){
+  var d=(n&&n.data)||{}, ref=String((n&&(n.ref_id||n.ref))||'');   /* gc_notif_list names it ref_id (D76) */
+  gcmPanel('refused', '<div class="gcm-h">We could not publish your dilemma</div><div id="gcm-rb"><p class="gcm-sub">Loading\u2026</p></div>', true);
+  function show(r){
+    var box=document.getElementById('gcm-rb'); if(!box) return;
+    var ok=!!(r&&r.ok&&r.post), p=ok?r.post:{}, why=(ok&&r.note)?r.note:(d.note||d.label||'');
+    var html=ok
+      ?('<p class="gcm-sub">\u201C'+escHtml(r.title||p.p_question||'')+'\u201D</p>'
+        +'<div class="gcm-why"><div class="gcm-why-l">Why</div><div class="gcm-why-t">'+(why?escHtml(why):'No reason was added.')+'</div></div>'
+        +'<p class="gcm-next">Nothing was posted. Change what the reason asks for, then post it again. It is checked again before it goes live.</p>')
+      :('<div class="gcm-why"><div class="gcm-why-l">The notice</div><div class="gcm-why-t">'+escHtml(d.question||'Your dilemma')+(why?'<br>'+escHtml(why):'')+'</div></div>'
+        +'<p class="gcm-next">We could not load what you wrote just now. You can start the dilemma again.</p>');
+    box.innerHTML=html+'<div class="gcm-act">'+gcmBtn('gcm-go', ok?'Edit and post again':'Start a new dilemma', true)+gcmBtn('gcm-x','Close',false)+'</div>';
+    gcmOn('gcm-x', gcmClose);
+    gcmOn('gcm-go', function(){ gcmClose();
+      if(!ok || typeof window.gcmOpenWith!=='function'){ var o=document.getElementById('open-submit'); if(o) o.click(); return; }
+      var opts=String(p.p_options||'').split(String.fromCharCode(10)).filter(function(x){ return x.trim(); }).map(function(x){ var i=x.indexOf(' \u2014 '); return i>0?{ t:x.slice(0,i).trim(), d:x.slice(i+3).trim() }:{ t:x.trim(), d:'' }; });
+      window.gcmOpenWith({ category:p.p_category||null, scenario:p.p_scenario||'', question:p.p_question||'', options:opts, outcome:p.p_outcome||'' }, null, why||'No reason was added.'); });
+  }
+  if(!ref || !SB){ show(null); return; }
+  SB.rpc('pjl_mod_my_post',{ p_ref:ref }).then(function(r){ show(r&&!r.error?r.data:null); }, function(){ show(null); });
 }
 
 /* ---------- SUBMIT A DILEMMA (stepped wizard) ---------- */
@@ -3899,7 +4064,7 @@ function loadMyQueue(){
 
   function open(){
     if(SB && !currentUser){ openSignIn('Sign in to submit a dilemma — it lets us credit you and keeps out spam.'); return; }
-    S=freshState(); step=0; if(okEl) okEl.style.display='none'; nextB.disabled=false;
+    S=freshState(); step=0; gcmReset(); if(okEl) okEl.style.display='none'; nextB.disabled=false;
     ov.classList.add('open'); render();
   }
   function close(){ ov.classList.remove('open'); }
@@ -3917,6 +4082,7 @@ function loadMyQueue(){
     else renderOutcome();
     backB.textContent = step===0 ? 'Cancel' : '← Back';
     nextB.textContent = step===TOTAL-1 ? 'Post it live \u2192' : 'Next \u2192';
+    gcmShowNotes();   /* M1 8c: the moderator's notes beside the fields */
   }
 
   function renderCat(){
@@ -4056,6 +4222,7 @@ function loadMyQueue(){
     var optList=S.options.filter(function(o){ return val(o.t); }).map(function(o,i){ return keys[i]+'. '+esc(val(o.t)); }).join('<br>');
     document.getElementById('sm-review').innerHTML='<b>'+(c?esc(c.label):'Dilemma')+'</b><br>'+esc(val(S.question)||'(no question yet)')+'<br><br>'+(optList||'(no options yet)');
     renderDimsDraft();
+    gcmShowNotes();   /* M1 8c */
   }
 
   function validStep(){
@@ -4079,15 +4246,26 @@ function loadMyQueue(){
     var opts=S.options.filter(function(o){ return val(o.t); }).map(function(o){ var t=val(o.t), d=val(o.d); return d ? (t+' — '+d) : t; }).join('\n');
     if(!SB){ if(okEl) okEl.style.display='block'; nextB.disabled=true; setTimeout(function(){ close(); nextB.disabled=false; nextB.textContent='Post it live \u2192'; }, 1200); return; }
     var rvEl=document.getElementById('sm-review'); var smErr=document.querySelector('#sm-steps .sm-err'); if(smErr&&smErr.parentNode) smErr.parentNode.removeChild(smErr);
+    var payload={ p_scenario:val(S.scenario), p_question:val(S.question), p_options:opts, p_dims:buildConfirmedDims(), p_outcome:val(S.outcome)||null, p_device_id:DEVICE_ID, p_category:(S.category||null) };
+    /* M1 8c: while the moderator is on, the dilemma is checked first (gcmCheck); otherwise this runs at once, as before */
+    gcmCheck(payload, function(){
     nextB.disabled=true; nextB.textContent='Posting\u2026';
-    SB.rpc('gc_submit_dilemma', { p_scenario:val(S.scenario), p_question:val(S.question), p_options:opts, p_dims:buildConfirmedDims(), p_outcome:val(S.outcome)||null, p_device_id:DEVICE_ID, p_category:(S.category||null) }).then(function(res){
+    SB.rpc('gc_submit_dilemma', payload).then(function(res){
       var r = res && res.data;
-      if(res && res.error){ say('Couldn\u2019t post right now \u2014 please try again.'); nextB.disabled=false; nextB.textContent='Post it live \u2192'; return; }
+      if(res && res.error){ gcmClose(); say('Couldn\u2019t post right now \u2014 please try again.'); nextB.disabled=false; nextB.textContent='Post it live \u2192'; return; }
       if(r && r.ok===false){
-        if(r.error==='auth'){ close(); openSignIn('Sign in to post a dilemma.'); nextB.disabled=false; nextB.textContent='Post it live \u2192'; return; }
-        if(rvEl) rvEl.insertAdjacentHTML('beforebegin','<div class="sm-err">'+esc(r.message||'This couldn\u2019t be posted.')+'</div>');
+        if(r.error==='auth'){ gcmClose(); close(); openSignIn('Sign in to post a dilemma.'); nextB.disabled=false; nextB.textContent='Post it live \u2192'; return; }
+        if(r.error==='moderation' && r.verdict){ nextB.disabled=false; nextB.textContent='Post it live \u2192'; gcmAnswer(r); return; }   /* M1 8c: the moderator's answer, from the database */
+        gcmClose(); if(rvEl) rvEl.insertAdjacentHTML('beforebegin','<div class="sm-err">'+esc(r.message||'This couldn\u2019t be posted.')+'</div>');
         say(r.message||'This couldn\u2019t be posted.'); nextB.disabled=false; nextB.textContent='Post it live \u2192'; return;
       }
+      if(r && r.queued){   /* M1 8c: it waits for a quick check (808); its details wait with it */
+        gcmWaiting(r); gcmDoneDraft();
+        var __qlvl=(GCP&&GCP.role)?gcRoleLabel(GCP.role):null;
+        if((S.domain||S.difficulty||__qlvl) && SB && currentUser){ try{ SB.rpc('gc_set_last_submission_meta',{p_domain:S.domain||null,p_difficulty:S.difficulty||null,p_level:__qlvl}).then(function(){}, function(){}); }catch(e){} }
+        if(typeof loadMyQueue==='function') loadMyQueue(); close(); nextB.disabled=false; nextB.textContent='Post it live \u2192'; return;
+      }
+      gcmLive(); gcmDoneDraft();   /* M1 8c */
       if(okEl){ okEl.style.display='block'; okEl.textContent='\u2713 It\u2019s live \u2014 PMs can vote on it now'+((r&&r.remaining!=null)?(' \u00B7 '+r.remaining+' more today'):'')+'.'; }
       nextB.textContent='Live \u2713';
       subStats.total=(subStats.total||0)+1; subStats.week=(subStats.week||0)+1; applySubStatus(); loadSubStats();
@@ -4095,8 +4273,182 @@ function loadMyQueue(){
       if((S.domain||S.difficulty||__sublvl) && SB && currentUser){ try{ SB.rpc('gc_set_last_submission_meta',{p_domain:S.domain||null,p_difficulty:S.difficulty||null,p_level:__sublvl}).then(function(){ if(typeof loadFeed==='function') loadFeed(); }).catch(function(){}); }catch(e){} }
       if(typeof loadMyQueue==='function') loadMyQueue(); if(typeof loadFeed==='function') loadFeed();
       setTimeout(function(){ close(); nextB.disabled=false; nextB.textContent='Post it live \u2192'; }, 1900);
-    }).catch(function(){ say('Couldn\u2019t post right now \u2014 please try again.'); nextB.disabled=false; nextB.textContent='Post it live \u2192'; });
+    }).catch(function(){ gcmClose(); say('Couldn\u2019t post right now \u2014 please try again.'); nextB.disabled=false; nextB.textContent='Post it live \u2192'; });
+    });
   }
+
+  /* ---- M1 8c (16 Dec 2026): the AI moderator on the posting form ----
+     Runs only while the moderator switch is on (pjl_mod_is_on, 809). With it off, posting a dilemma is exactly as
+     before. Before a dilemma is posted, the ai function checks exactly the words gc_submit_dilemma will save (the
+     scenario, question, options, category and outcome: what 808's fingerprint covers; never the domain, which the page
+     sends separately) under "Checking your dilemma...". Approved: posted as today. Needs a fix: nothing is posted, and
+     a note shows beside each field to change. Not allowed: nothing is posted, the dilemma is kept as a private draft
+     (gc_draft_save, 807) and "Ask a person to review" is offered. Confidential details: one tap replaces them with
+     general words and checks again, or the author keeps them and a person checks it first. Suspicious, or a check
+     that cannot run (an error, or no answer in 10 seconds): it is posted, the database keeps it waiting (808), and
+     the author is told. The database has the last word (pjl_mod_gate), so the page cannot skip a check. */
+  var gcmBusy=false, gcmCtx=null, gcmReplaced=[], gcmMarks=null, gcmDraftId=null, gcmNote='';
+  var GCM_FIELD={ category:[0,null,'Category'], scenario:[1,'sm-scenario','The situation'], question:[2,'sm-q','The question'],
+    options:[2,'sm-opts','The options'], outcome:[3,'sm-outcome','What happened / your take'], lesson:[3,'sm-outcome','What happened / your take'] };
+  var GCM_CONF={ own_company:['your company','[our company]'], own_product:['your product','[our product]'], own_customer:['a customer','[a customer]'],
+    money:['an amount of money','[an amount]'], headcount:['a headcount','[a number of people]'], person_name:['a person\u2019s name','[a person]'] };
+  function gcmReset(){ gcmMarks=null; gcmDraftId=null; gcmNote=''; gcmReplaced=[]; gcmCtx=null; }
+  /* the words the moderator checks, named as the ai function and pjl_mod_post name them (808 checks they match) */
+  function gcmPost(p){ return { scenario:p.p_scenario||'', question:p.p_question||'', options:p.p_options||'', category:p.p_category||'', outcome:p.p_outcome||'' }; }
+  function gcmChecking(){
+    var rep=gcmReplaced.length?('<div class="gcm-why"><div class="gcm-why-l">Replaced before this check</div><ul class="gcm-list">'+gcmReplaced.map(function(r){ return '<li><b>'+esc(r.label)+':</b> \u201C'+esc(r.from)+'\u201D \u2192 '+esc(r.to)+'</li>'; }).join('')+'</ul></div>'):'';
+    gcmPanel('checking', GCM_AI+GCM_SPIN+'<div class="gcm-h">Checking your dilemma\u2026</div>'
+      +'<p class="gcm-sub">Making sure it\u2019s a clear, specific decision peers can help with. This usually takes 2\u20135 seconds.</p>'+rep, false);
+  }
+  function gcmPosting(note){ gcmPanel('posting', GCM_AI+GCM_SPIN+'<div class="gcm-h">Posting it for a quick check\u2026</div>'+(note?'<p class="gcm-sub">'+esc(note)+'</p>':''), false); }
+  function gcmAsk(post){
+    var call=SB.functions.invoke('ai', { body:{ task:'moderate', input:{ kind:'dilemma', post:post } } })
+      .then(function(r){ return (r&&!r.error&&r.data)||null; }, function(){ return null; });
+    var late=new Promise(function(res){ setTimeout(function(){ res(null); }, 10000); });   /* requirements 5.4: no answer in 10 seconds */
+    return Promise.race([call, late]);
+  }
+  /* go() is the page's own posting call, unchanged. With the moderator off it runs at once. */
+  function gcmCheck(payload, go){
+    if(gcmBusy) return;
+    if(!SB || !SB.functions || !currentUser){ go(); return; }
+    gcmBusy=true;
+    SB.rpc('pjl_mod_is_on').then(function(r){ if(r&&!r.error&&r.data===true) run(); else { gcmBusy=false; go(); } },
+                                 function(){ gcmBusy=false; go(); });
+    function run(){
+      gcmMarks=null; gcmCtx={ go:go, result:null };
+      gcmChecking(); gcmReplaced=[];
+      gcmAsk(gcmPost(payload)).then(function(d){
+        gcmBusy=false;
+        var m=(d&&d.ok===true&&d.result&&d.result.verdict)?d.result:null;
+        if(!m){ gcmPosting('We couldn\u2019t run the check just now, so it will wait for a quick check instead.'); go(); return; }
+        gcmCtx.result=m;
+        var conf=Array.isArray(m.confidential)?m.confidential:[];
+        if(m.verdict==='approved' && conf.length){ gcmConfidential(m); return; }
+        if(m.verdict==='approved' || m.verdict==='suspicious'){ go(); return; }   /* the database saves it, or keeps it for a person */
+        gcmAnswer(m);
+      });
+    }
+  }
+  function gcmLive(){ gcmMarks=null; if(!document.getElementById('gcm-ov')){ gcmCtx=null; return; }
+    gcmPanel('live', GCM_AI+'<div class="gcm-ico">\u2705</div><div class="gcm-h">Looks great \u2014 it\u2019s live.</div>', true);
+    gcmCtx=null;
+    setTimeout(function(){ var p=document.getElementById('gcm-ov'); if(p && p.getAttribute('data-state')==='live') gcmClose(); }, 1600);
+  }
+  function gcmWaiting(o){
+    var pend=o.status==='pending', m=(gcmCtx&&gcmCtx.result)||null, lab=(m&&m.verdict==='suspicious'&&m.reason_label)?m.reason_label:'';
+    gcmPanel('waiting', GCM_AI+'<div class="gcm-ico">\u23F3</div><div class="gcm-h">'+esc(o.label||(pend?'Pending a quick check':'Waiting for a quick check'))+'</div>'
+      +(lab?'<div class="gcm-lab wait">'+esc(lab)+'</div>':'')
+      +'<p class="gcm-sub">'+esc(o.message||'')+'</p>'
+      +'<p class="gcm-next">Nothing is public until then. You can see it, or take it back, under Your dilemmas.</p>'
+      +'<div class="gcm-act">'+gcmBtn('gcm-x','OK',true)+'</div>', true);
+    gcmOn('gcm-x', gcmClose); gcmCtx=null; gcmMarks=null;
+  }
+  /* the notes beside the fields of the step on screen (called after every render, so they survive Back and Next) */
+  function gcmShowNotes(){
+    [].slice.call(stepsEl.querySelectorAll('.gcm-banner, .gcm-fnote')).forEach(function(e){ if(e.parentNode) e.parentNode.removeChild(e); });
+    [].slice.call(stepsEl.querySelectorAll('.gcm-flag')).forEach(function(e){ e.classList.remove('gcm-flag'); });
+    if(!gcmMarks && !gcmNote) return;
+    var html='';
+    if(gcmNote) html+='<div class="gcm-banner"><b>Why it was not published:</b> '+esc(gcmNote)+' It is checked again when you post.</div>';
+    if(gcmMarks) html+='<div class="gcm-banner"><b>'+esc(gcmMarks.lab||'Not posted yet')+':</b> '+(gcmMarks.msg?esc(gcmMarks.msg)+' ':'')+'The notes show what to change. It is checked again when you post.</div>';
+    stepsEl.insertAdjacentHTML('afterbegin', html);
+    if(!gcmMarks) return;
+    function mark(field, label, text){ var f=GCM_FIELD[field]; if(!f || f[0]!==step) return;
+      var el=f[1]&&document.getElementById(f[1]), fld=el&&el.closest('.sm-field');
+      var note='<div class="gcm-fnote"><span class="gcm-fnote-l">'+label+'</span>'+text+'</div>';
+      if(fld){ fld.classList.add('gcm-flag'); fld.insertAdjacentHTML('beforeend', note); }
+      else { var bs=stepsEl.querySelectorAll('.gcm-banner'); if(bs.length) bs[bs.length-1].insertAdjacentHTML('afterend', note); } }
+    (gcmMarks.notes||[]).forEach(function(n){ if(n&&n.note) mark(n.field, '\u2728 AI moderator', esc(n.note)); });
+    (gcmMarks.conf||[]).forEach(function(x){ var k=GCM_CONF[x&&x.kind]; if(x&&x.text) mark(x.field, '\u2728 Confidential?', '\u201C'+esc(x.text)+'\u201D looks like '+esc(k?k[0]:'a confidential detail')+'. Use a general word instead.'); });
+  }
+  function gcmToForm(){ gcmClose(); var first=TOTAL;
+    if(gcmMarks) (gcmMarks.notes||[]).concat(gcmMarks.conf||[]).forEach(function(n){ var f=n&&GCM_FIELD[n.field]; if(f && f[0]<first) first=f[0]; });
+    if(first<TOTAL) step=first; render();
+    setTimeout(function(){ var f=stepsEl.querySelector('.gcm-flag')||stepsEl.querySelector('.gcm-fnote'); if(f){ try{ f.scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){} } }, 150); }
+  function gcmConfList(conf){ return (conf||[]).map(function(x){ var f=GCM_FIELD[x.field], k=GCM_CONF[x.kind]; return '<li><b>'+esc(f?f[2]:x.field)+':</b> \u201C'+esc(x.text)+'\u201D <span class="gcm-kind">'+esc(k?k[0]:'a confidential detail')+'</span></li>'; }); }
+  /* needs a fix, or not allowed (from the check, or from the database) */
+  function gcmAnswer(m){
+    var c=gcmCtx||{ go:null, result:null }, v=m.verdict, code=m.reason_code||m.reason||'';
+    if(!c.result) c.result=m; gcmCtx=c;
+    if(v!=='needs_fix' && v!=='not_allowed'){ gcmClose(); say(m.message||'This couldn\u2019t be posted.'); return; }
+    var notes=Array.isArray(m.field_notes)?m.field_notes:[], conf=Array.isArray(m.confidential)?m.confidential:[], lab=m.reason_label||m.label||'';
+    var na=v==='not_allowed', canAsk=(m.can_ask_a_person!=null)?!!m.can_ask_a_person:(na || code==='same_options' || code==='unclear');
+    gcmMarks={ notes:notes, conf:conf, lab:lab, msg:m.message||'' };
+    var list=notes.map(function(n){ var f=GCM_FIELD[n.field]; return '<li><b>'+esc(f?f[2]:n.field)+':</b> '+esc(n.note)+'</li>'; }).concat(gcmConfList(conf));
+    var dup=(code==='duplicate' && m.duplicate_of)?String(m.duplicate_of):'';
+    gcmPanel(na?'not_allowed':'needs_fix', GCM_AI
+      +'<div class="gcm-h">'+(na?'We can\u2019t publish this dilemma':'Needs a fix before it goes live')+'</div>'
+      +(lab?'<div class="gcm-lab">'+esc(lab)+'</div>':'')
+      +'<div class="gcm-why"><div class="gcm-why-l">Why</div><div class="gcm-why-t">'+esc(m.message||'')+'</div></div>'
+      +(m.detail?'<p class="gcm-detail"><b>The moderator\u2019s note:</b> '+esc(m.detail)+'</p>':'')
+      +(list.length?'<div class="gcm-why"><div class="gcm-why-l">'+(na?'What it noticed':'What to change')+'</div><ul class="gcm-list">'+list.join('')+'</ul></div>':'')
+      +'<p class="gcm-next" id="gcm-next">'+(na?'Nothing was posted. Saving it as a private draft\u2026':'Nothing was posted yet. Your text is still in the form, with a note beside each part to change.')+'</p>'
+      +'<div class="gcm-act">'
+        +(na?(gcmBtn('gcm-ask','Ask a person to review',true)+gcmBtn('gcm-fix','Edit it',false))
+            :(gcmBtn('gcm-fix','Fix and resubmit',true)+(canAsk?gcmBtn('gcm-ask','I think it\u2019s fine, ask a person',false):'')))
+        +(dup?gcmBtn('gcm-dup','See the live dilemma',false):'')
+        +(na?gcmBtn('gcm-x','Close',false):'')
+      +'</div><p class="gcm-err" id="gcm-err"></p>', true);
+    gcmOn('gcm-fix', gcmToForm); gcmOn('gcm-x', gcmClose);
+    gcmOn('gcm-ask', function(){ gcmAskPerson(m.ticket_id); });
+    if(dup) gcmOn('gcm-dup', function(){ gcmClose(); close(); gcmOpenDilemma(dup); });
+    if(na) gcmKeepDraft(function(ok){ var e=document.getElementById('gcm-next'); if(e) e.textContent=ok?'Nothing was posted. It is kept as a private draft that only you can see, under Your dilemmas.':'Nothing was posted. Your text is still in the form.'; });
+    render();
+  }
+  function gcmConfidential(m){
+    var conf=m.confidential||[];
+    gcmMarks={ notes:[], conf:conf, lab:'Check these details', msg:'They look like details that could identify your company, your customers or people.' };
+    render();
+    gcmPanel('confidential', GCM_AI+'<div class="gcm-h">Check these details first</div>'
+      +'<p class="gcm-sub">These look like details that could identify your company, your customers or people. Your dilemma is otherwise ready to go live.</p>'
+      +'<div class="gcm-why"><div class="gcm-why-l">Confidential details</div><ul class="gcm-list">'+gcmConfList(conf).join('')+'</ul></div>'
+      +'<p class="gcm-next"><b>Remove them:</b> each one is replaced with a general word, then it is checked again. <b>Keep them:</b> a person checks it first, usually within 24 hours.</p>'
+      +'<div class="gcm-act">'+gcmBtn('gcm-rm','Remove them and check again',true)+gcmBtn('gcm-keep','Keep them, a person checks it',false)+gcmBtn('gcm-fix','Edit them myself',false)+'</div>', true);
+    gcmOn('gcm-rm', function(){ var done=gcmRedact(conf); if(!done.length){ gcmToForm(); return; } gcmMarks=null; gcmClose(); render(); gcmReplaced=done; submit(); });
+    gcmOn('gcm-keep', function(){ var g=gcmCtx&&gcmCtx.go; if(!g) return; gcmPosting(''); g(); });
+    gcmOn('gcm-fix', gcmToForm);
+  }
+  /* one tap: each flagged detail is replaced with a general word in the form, where the author sees it */
+  function gcmRedact(conf){ var done=[];
+    (conf||[]).forEach(function(x){ var f=GCM_FIELD[x.field], k=GCM_CONF[x.kind], to=k?k[1]:'[removed]', t=String(x.text||''), hit=false; if(!f||!t) return;
+      var sw=function(s){ s=String(s==null?'':s); if(s.indexOf(t)>=0){ hit=true; return s.split(t).join(to); } return s; };
+      if(x.field==='options'){ S.options.forEach(function(o){ o.t=sw(o.t); o.d=sw(o.d); }); }
+      else if(x.field==='scenario'){ S.scenario=sw(S.scenario); }
+      else if(x.field==='question'){ S.question=sw(S.question); }
+      else if(x.field==='outcome' || x.field==='lesson'){ S.outcome=sw(S.outcome); }
+      if(hit) done.push({ label:f[2], from:t, to:to }); });
+    return done; }
+  function gcmAskPerson(ticket){
+    var err=document.getElementById('gcm-err'), bt=document.getElementById('gcm-ask'), g=gcmCtx&&gcmCtx.go;
+    var fail=function(t){ if(bt){ bt.disabled=false; bt.textContent=bt._t||bt.textContent; } if(err) err.textContent=t||'We couldn\u2019t send it to a person just now. Try again in a moment, or change it and post again.'; };
+    if(!ticket || !g || !SB){ fail(); return; }
+    if(bt){ bt._t=bt.textContent; bt.disabled=true; bt.textContent='Sending\u2026'; }
+    SB.rpc('pjl_mod_appeal',{ p_ticket:ticket }).then(function(r){ var o=(r&&r.data)||{};
+      if(o.ok){ gcmPosting(''); g(); } else fail(o.message); }, function(){ fail(); });
+  }
+  function gcmDraftData(){ return { category:S.category||null, scenario:S.scenario||'', question:S.question||'',
+    options:(S.options||[]).map(function(o){ return { t:o.t||'', d:o.d||'' }; }), outcome:S.outcome||'', domain:S.domain||'', difficulty:S.difficulty||'' }; }
+  function gcmKeepDraft(cb){ if(!SB||!currentUser){ cb(false); return; }
+    SB.rpc('gc_draft_save',{ p_id:gcmDraftId, p_data:gcmDraftData() }).then(function(r){ var o=(r&&r.data)||{};
+      if(o.ok){ gcmDraftId=o.id; gcmLoadMine(); } cb(!!o.ok); }, function(){ cb(false); }); }
+  /* posted (live or waiting): a draft it came from is no longer needed */
+  function gcmDoneDraft(){ var id=gcmDraftId; gcmDraftId=null; gcmNote='';
+    if(id && SB){ SB.rpc('gc_draft_delete',{ p_id:id }).then(function(){ gcmLoadMine(); }, function(){ gcmLoadMine(); }); } }
+  function gcmOpenDilemma(did){ if(typeof resolveDilemmaForModal!=='function') return;
+    resolveDilemmaForModal(did).then(function(d){ if(!d) return; practiceMode=false; todaysDilemma=d; ocSetMode('picked'); renderToday();
+      var cm=document.getElementById('call-mount'); if(cm&&cm.scrollIntoView) cm.scrollIntoView({behavior:'smooth',block:'start'}); }); }
+  /* the form, filled in: a private draft (Resume) or a refused dilemma (Edit and post again, with the reason on top) */
+  function gcmOpenWith(pre, draftId, note){
+    open(); if(!ov.classList.contains('open')) return;
+    pre=pre||{};
+    S.category=pre.category||null; S.scenario=String(pre.scenario||''); S.scenarioTouched=true; S.question=String(pre.question||'');
+    S.options=(Array.isArray(pre.options)?pre.options:[]).map(function(o){ return { t:String((o&&o.t)||''), d:String((o&&o.d)||'') }; }).slice(0,4);
+    while(S.options.length<2) S.options.push({t:'',d:''});
+    S.optsFromCat=false; S.outcome=String(pre.outcome||''); S.domain=pre.domain||''; S.difficulty=pre.difficulty||'';
+    gcmDraftId=draftId||null; gcmNote=note||'';
+    step=S.category?1:0; render();
+  }
+  window.gcmOpenWith=gcmOpenWith;
 })();
 
 /* ---------- JOURNEY WALKTHROUGH ---------- */
@@ -4243,7 +4595,7 @@ function closeSignIn(){ document.getElementById('signin-overlay').classList.remo
 function signOutUser(){ if(!SB) return; SB.auth.signOut().then(function(){ currentUser=null; GC=freshGC(); gcSave(GC); updateAuthUI(); renderToday(); loadFeed(); renderArchive(); refreshRecord(); loadMyQueue(); toast('You’ve been signed out. Your progress is saved to your account — sign back in anytime.'); }); }
 /* ===================== NOTIFICATIONS (Phase 1b, in-app) ===================== */
 var NOTIF = { items:[], unread:0, open:false, poll:null };
-function notifIcon(t){ return ({live:'\uD83D\uDE80', vote:'\uD83D\uDDF3\uFE0F', milestone:'\uD83C\uDF89', like_dilemma:'\u2764\uFE0F', like_reason:'\uD83D\uDC4D', verdict:'\u2696\uFE0F', closing_soon:'\u23F3', closed:'\uD83D\uDCCA', voted_closed:'\uD83D\uDCCA', voted_verdict:'\u2696\uFE0F', voted_reasons:'\uD83D\uDCDD'})[t] || '\uD83D\uDD14'; }
+function notifIcon(t){ return ({live:'\uD83D\uDE80', vote:'\uD83D\uDDF3\uFE0F', milestone:'\uD83C\uDF89', like_dilemma:'\u2764\uFE0F', like_reason:'\uD83D\uDC4D', verdict:'\u2696\uFE0F', closing_soon:'\u23F3', closed:'\uD83D\uDCCA', voted_closed:'\uD83D\uDCCA', voted_verdict:'\u2696\uFE0F', voted_reasons:'\uD83D\uDCDD', mod_refused:'\u26A0\uFE0F'})[t] || '\uD83D\uDD14'; }
 function notifText(n){
   var d=n.data||{}; var ttl='<span class="notif-hl">'+escHtml(d.title||'your dilemma')+'</span>'; var c=n.cnt||1; var t=n.type;
   if(t==='live') return 'Your dilemma is <b>live</b> \u2014 open for votes until the room settles. '+ttl;
@@ -4257,6 +4609,7 @@ function notifText(n){
   if(t==='voted_closed'){ if(d.sp){ return d.matched ? ('A dilemma you called closed \u2014 <b>you matched the room</b> \u2705 '+ttl) : ('A dilemma you called closed \u2014 the room went a different way \uD83E\uDD14 '+ttl); } return 'A dilemma you called has closed \u2014 '+ttl; }
   if(t==='voted_verdict') return 'The room reached a verdict on a dilemma you called \u2014 '+ttl;
   if(t==='voted_reasons') return '<b>'+c+'</b> new '+(c===1?'take':'takes')+' on a dilemma you called '+ttl;
+  if(t==='mod_refused') return 'We couldn\u2019t publish your dilemma <span class="notif-hl">'+escHtml(d.question||d.title||'')+'</span><span class="notif-cta">See why and fix it \u2192</span>';   /* M1 8c */
   return 'Activity on '+ttl;
 }
 function setNotifBadge(n){ var b=document.getElementById('notif-badge'); if(!b) return; if(n>0){ b.textContent=(n>99?'99+':String(n)); b.classList.add('show'); } else { b.classList.remove('show'); } }
@@ -4279,7 +4632,7 @@ function renderNotifPanel(){
 }
 function markAllNotifRead(){ if(!SB||!currentUser) return; SB.rpc('gc_notif_mark_all').then(function(){ (NOTIF.items||[]).forEach(function(n){ if(!n.read_at) n.read_at=new Date().toISOString(); }); NOTIF.unread=0; setNotifBadge(0); renderNotifPanel(); }).catch(function(){}); }
 function markNotifRead(id){ if(!SB||!currentUser||!id) return; var it=(NOTIF.items||[]).filter(function(n){ return n.id===id; })[0]; if(it && !it.read_at){ it.read_at=new Date().toISOString(); NOTIF.unread=Math.max(0,NOTIF.unread-1); setNotifBadge(NOTIF.unread); renderNotifPanel(); } SB.rpc('gc_notif_mark_read',{p_ids:[id]}).then(function(){ refreshNotifCount(); }, function(){ refreshNotifCount(); }); }
-function onNotifClick(id){ var n=(NOTIF.items||[]).filter(function(x){ return x.id===id; })[0]; toggleNotifPanel(false); if(n && n.dilemma_id) openNotifModal(n); markNotifRead(id); }
+function onNotifClick(id){ var n=(NOTIF.items||[]).filter(function(x){ return x.id===id; })[0]; toggleNotifPanel(false); if(n && n.dilemma_id) openNotifModal(n); else if(n && n.type==='mod_refused') gcmOpenRefused(n); markNotifRead(id); }
 function positionNotifPanel(){ var panel=document.getElementById('notif-panel'), bell=document.getElementById('notif-bell'); if(!panel||!bell) return; var r=bell.getBoundingClientRect(); var w=Math.min(360, window.innerWidth-24); panel.style.width=w+'px'; var left=Math.min(r.right-w, window.innerWidth-w-12); panel.style.left=Math.max(12,left)+'px'; panel.style.top=(r.bottom+8)+'px'; }
 function toggleNotifPanel(force){ var panel=document.getElementById('notif-panel'); if(!panel) return; var open=(force===undefined)?!panel.classList.contains('open'):!!force; if(open){ positionNotifPanel(); panel.classList.add('open'); NOTIF.open=true; loadNotifList(); } else { panel.classList.remove('open'); NOTIF.open=false; } }
 function resolveDilemmaForModal(did){ for(var i=0;i<BANK.length;i++){ if(BANK[i].id===did) return Promise.resolve(BANK[i]); } if(!SB) return Promise.resolve(null); return SB.rpc('gc_dilemmas_by_ids',{p_ids:[did]}).then(function(res){ var row=(res&&res.data&&res.data[0])?res.data[0]:null; return row?scheduleRowToDilemma(row):null; }).catch(function(){ return null; }); }
