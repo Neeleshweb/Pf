@@ -3073,12 +3073,12 @@ function renderJournal(){
            a reviewer should be certified on. The >=3 test is gone; gc_room_sp
            already applies the real gate. */
         if(rEl){ var tot=0,mat=0; ents.forEach(function(e){ if(e.d && verdictSourceOf(e.d)==='room'){ var rr=roomSP[e.d.id]; if(rr && rr.sp){ tot++; if(e.choice && e.choice===rr.sp) mat++; } } });
-          if(tot>0){ rEl.textContent=Math.round(mat/tot*100)+'%'; rEl.title='You matched the room on '+mat+' of '+tot+' community dilemmas (with \u2265'+MIN+' votes).'; }
+          if(tot>0){ rEl.textContent=Math.round(mat/tot*100)+'%'; rEl.title='You matched the room on '+mat+' of '+tot+' community dilemmas where the room has formed a consensus.'; }
           else { rEl.textContent='\u2014'; rEl.title='Shows once your community dilemmas have enough votes to form a consensus.'; }
         }
       });
     });
-  }).catch(function(){ if(token!==renderJournal._t) return; mountEl.innerHTML='<div class="jr-empty">Couldn\u2019t load your journal right now \u2014 please refresh.</div>'; });
+  }).catch(function(e){ console.warn('[GutCheck] journal failed:', e); if(token!==renderJournal._t) return; mountEl.innerHTML='<div class="jr-empty">Couldn\u2019t load your journal right now \u2014 please refresh.</div>'; });
 }
 
 /* ---------- RENDER TODAY ---------- */
