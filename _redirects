@@ -1,0 +1,8 @@
+# Decision 98 (17 Dec 2026): files that are not part of the site are not served.
+# Cloudflare Pages reads this file; it is never served itself.
+/CLAUDE.md / 302
+/.gitignore / 302
+/wrangler.jsonc / 302
+/.assetsignore / 302
+/debug.log / 302
+/sql/pjl-phase2-step1-taxonomy.sql / 302
