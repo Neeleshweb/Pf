@@ -1281,6 +1281,7 @@
     /* D6-4 deep-link: reveal the case overlay ONLY for deep links (dl-open),
        overriding the inline-mode hide. .dr-modal handles centering + close. */
     #case-overlay.dl-open{ display:flex !important; }
+    #submit-overlay.over{ z-index:201; }   /* M1 8b-3: Edit tapped in the case window: the form opens on top of it */
 .dr-modal{background:var(--surface);border:1px solid var(--border2);border-radius:18px;max-width:640px;width:100%;padding:1.6rem;position:relative;margin:auto}
 .dr-modal .modal-t{font-family:var(--font-display);font-size:1.7rem;letter-spacing:.5px;margin-bottom:.2rem}
 .dr-modal .modal-sub{font-size:.83rem;color:var(--muted);margin-bottom:1.1rem}
@@ -3115,7 +3116,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     }, function(){});
   }
   function drOpenSubmit(){ if(!ov||!form) return; editCaseId=null; if(!form.innerHTML){ caseDraftId=null; buildForm(); } showStep(1); ov.classList.add('open'); document.body.style.overflow='hidden'; }
-  function closeSubmit(){ if(!ov) return; if(editCaseId){ editCaseId=null; if(form) form.innerHTML=''; } ov.classList.remove('open'); document.body.style.overflow=''; }
+  function closeSubmit(){ if(!ov) return; if(editCaseId){ editCaseId=null; if(form) form.innerHTML=''; } ov.classList.remove('open','over'); document.body.style.overflow=(cov&&cov.classList.contains('dl-open'))?'hidden':''; }   /* M1 8b-3: back to the case window, if it is open */
   /* M1 8b-1: the close button or a tap outside. A new case already kept in Your drafts is saved there again (as Cancel does),
      so nothing typed since is lost and the next "Submit a decision" opens a fresh form. Anything else closes as before. */
   function drCloseSubmitKeep(){ if(!editCaseId && caseDraftId && form && form.innerHTML) saveCaseDraftAndClose(); else closeSubmit(); }
@@ -3170,6 +3171,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       var cx=document.getElementById('f-cancel'); if(cx) cx.onclick=function(){ editCaseId=null; if(form) form.innerHTML=''; closeSubmit(); };
       form.insertAdjacentHTML('afterbegin','<div class="edit-banner">\u270E You\u2019re editing a live case. '+(answered?'PMs have already answered the earlier version \u2014 your <b>asks are locked</b>, but everything else is editable.':'No responses yet \u2014 edit freely.')+' Anonymity can\u2019t be changed after posting.</div>'
         +(mine?'<div class="edit-banner">Your last edit was not published. <b>Why:</b> '+(again.note?escHtml(drStop(again.note)):'no reason was added.')+' It is filled in below. Change it, then save again.</div>':''));
+      ov.classList.toggle('over', !!(cov && cov.classList.contains('dl-open')));   /* M1 8b-3 */
       showStep(1); ov.classList.add('open'); document.body.style.overflow='hidden';
     }, function(){});
   }
@@ -3367,7 +3369,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   }
 
   var feedReqId=0, feedRetry=0;
-  function loadFeed(reset){ detachExp();
+  function loadFeed(reset){
     if(!SB||feedLoading) return; feedLoading=true;
     if(reset){ feedCursor=null; feedDone=false; }
     var myReq=reset?(++feedReqId):feedReqId;
@@ -3384,7 +3386,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       var rows=(res&&res.data)||[];
       var closedish=(status==='closed'||status==='outcome'||status==='resolved'||status==='partial');
       var html=''; rows.forEach(function(r){ try{ html+=(closedish?libCardHtml(r):feedCardHtml(r)); }catch(e){ if(window.console) console.warn('[DR] feed card failed:', (r&&r.id), e); } });
-      if(reset){ list.innerHTML = rows.length ? html : '<div class="feed-empty">'+(status==='live'?'No open cases match these filters yet.':'No resolved cases match these filters yet.')+'</div>'; }
+      if(reset){ detachFrom(list); list.innerHTML = rows.length ? html : '<div class="feed-empty">'+(status==='live'?'No open cases match these filters yet.':'No resolved cases match these filters yet.')+'</div>'; }
       else { list.insertAdjacentHTML('beforeend', html); }
       if(rows.length) feedCursor=closedish?(rows[rows.length-1].closed_at||rows[rows.length-1].created_at):rows[rows.length-1].created_at;
       if(rows.length<12) feedDone=true;
@@ -3536,7 +3538,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     var more=document.getElementById('lib-more'); if(more) more.style.display='none';
     renderExStrip(false);                       /* no strip: the list IS the strip */
     if(myReq!==libReqId) return;
-    libLoading=false; libDone=true;
+    libLoading=false; libDone=true; detachFrom(list);
     if(!EX_ROWS.length){
       list.innerHTML='<div class="feed-empty">No exemplary decisions yet \u2014 the medal goes to a closed case with 90%+ of its asks met, a brief rated 4.5+ for clarity, and at least one reply a reader marked helpful.</div>';
       return;
@@ -3556,7 +3558,6 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   }
 
   function loadLibrary(reset){
-    detachExp();
     if(!SB) return;
     var stEl=document.getElementById('lib-status');
     var st=stEl?stEl.value:'closed';
@@ -3584,7 +3585,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
            partial  -> an exemplary case can't be partial anyway  => nothing to hide */
       var hideEx=(st==='resolved');   /* 7.9b: only "Resolved -- excluding exemplary" hides them; "All decisions" shows them in date order */
       var shown=hideEx ? rows.filter(function(r){ return !EX_IDS[r.id]; }) : rows;
-      if(reset) list.innerHTML='';
+      if(reset){ detachFrom(list); list.innerHTML=''; }
       shown.forEach(function(r){ list.insertAdjacentHTML('beforeend', libDecorate(libCardHtml(r), r)); });
       /* cursor/paging must follow the RAW rows, not the filtered view */
       if(rows.length){ libCursor=rows[rows.length-1].closed_at||rows[rows.length-1].created_at; }
@@ -3615,8 +3616,9 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       + '<div class="fc-foot"><span class="fc-ctx mine">Your case</span><span class="fc-foot-r">'+shareBtnHtml(r.id)+reopen+foot+'</span></div>'
       + '</div>';
   }
-  function renderMyCases(){ detachExp();
+  function renderMyCases(){
     var w=document.getElementById('mycases-wrap'), list=document.getElementById('mycases-list'); if(!w||!list) return;
+    detachFrom(list);
     var rows=myCasesData||[];
     drRenderWait();   /* M1 8b: posts waiting for a quick check (only while the moderator is on) */
     if(!rows.length && !(myWaitData||[]).length){ w.style.display='none'; return; }
@@ -3643,9 +3645,12 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   /* M1 8b-2: the case's home is the window box, as in the page's markup, and a case already there is not moved again. So a case
      open in its window stays in it, and the cursor stays in the reply box, when the feed, the Library or Your cases refresh. */
   function detachExp(){ var m=document.getElementById('case-detail'), home=document.querySelector('#case-overlay .dr-modal'); if(m&&home&&m.parentNode!==home) home.appendChild(m); var ex; while((ex=document.querySelector('.fc-exp'))){ if(ex.parentNode) ex.parentNode.removeChild(ex); } var pe=document.querySelector('.feed-card.expanded'); if(pe) pe.classList.remove('expanded'); }
+  /* M1 8b-3: a list calls this right before it redraws. It puts away only a case that is open in that list (wireCards opens it again under its
+     new card). A case open in another list stays open, and a card opened while its list was loading is not thrown away with the old cards. */
+  function detachFrom(list){ var m=document.getElementById('case-detail'); if(m && list && list.contains(m)) detachExp(); }
   function collapseCard(){ detachExp(); expandedId=null; }
-  function reattachDetail(scope){ if(!expandedId) return; var card=(scope||document).querySelector('.feed-card[data-id="'+String(expandedId).replace(/["\\]/g,'')+'"]'); if(!card || card.classList.contains('expanded')) return; var exp=document.createElement('div'); exp.className='fc-exp'; card.parentNode.insertBefore(exp, card.nextSibling); var m=document.getElementById('case-detail'); if(m) exp.appendChild(m); card.classList.add('expanded'); }
-  function toggleCard(card, id){ saveRespDraft(true); if(expandedId===id){ collapseCard(); return; } detachExp(); expandedId=id; var exp=document.createElement('div'); exp.className='fc-exp'; card.parentNode.insertBefore(exp, card.nextSibling); var m=document.getElementById('case-detail'); if(m) exp.appendChild(m); card.classList.add('expanded'); openCase(id); try{ card.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){} }
+  function reattachDetail(scope){ if(!expandedId) return; var card=(scope||document).querySelector('.feed-card[data-id="'+String(expandedId).replace(/["\\]/g,'')+'"]'); if(!card || card.classList.contains('expanded')) return; detachExp(); var exp=document.createElement('div'); exp.className='fc-exp'; card.parentNode.insertBefore(exp, card.nextSibling); var m=document.getElementById('case-detail'); if(m) exp.appendChild(m); card.classList.add('expanded'); }
+  function toggleCard(card, id){ saveRespDraft(true); if(expandedId===id && document.querySelector('.fc-exp')){ collapseCard(); return; } detachExp(); expandedId=id; var exp=document.createElement('div'); exp.className='fc-exp'; card.parentNode.insertBefore(exp, card.nextSibling); var m=document.getElementById('case-detail'); if(m) exp.appendChild(m); card.classList.add('expanded'); openCase(id); try{ card.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){} }
   function wireCards(scope){
     [].slice.call(scope.querySelectorAll('.feed-card')).forEach(function(c){ if(c._w) return; c._w=1; c.onclick=function(){ toggleCard(c, c.getAttribute('data-id')); }; });
     [].slice.call(scope.querySelectorAll('.fc-share')).forEach(function(b){ if(b._w) return; b._w=1; b.onclick=function(e){ e.stopPropagation(); openShare(b.getAttribute('data-share')); }; });
@@ -3661,7 +3666,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     collapseCard(); document.body.style.overflow='';
   }
   if(cov) cov.addEventListener('click', function(e){ if(e.target===cov) closeCase(); });
-  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ var c=document.getElementById('case-overlay'); if(c && c.classList.contains('dl-open')) closeCase(); } });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ var c=document.getElementById('case-overlay'); if(c && c.classList.contains('dl-open') && !(ov && ov.classList.contains('over'))) closeCase(); } });   /* M1 8b-3: not while the edit form is on top */
   /* D6-4 deep-link open: render a case into the real modal container (.dr-modal,
      which is centered and has its own close button) and force the overlay visible
      via dl-open. Used by ?case= deep links, which have no feed card to expand.
@@ -3675,6 +3680,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     if(modal && det && det.parentNode!==modal){ modal.appendChild(det); }  /* put detail BACK inside the modal */
     if(det) det.innerHTML='<p class="cd-miss">Loading\u2026</p>';
     openCase(id);                                  /* renders into #case-detail */
+    if(ov) ov.classList.remove('over');            /* M1 8b-3: a case opened now shows in front ("See the live case") */
     if(cov) cov.classList.add('dl-open');
     document.body.style.overflow='hidden';
   }
