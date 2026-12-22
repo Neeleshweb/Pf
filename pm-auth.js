@@ -170,6 +170,7 @@
       +'<label class="prof-l">Industry <span class="prof-opt">optional</span></label><input id="pf-ind" type="text" maxlength="40" value="'+escHtml(ind)+'" placeholder="e.g. Fintech, Healthcare"/>'
       +'<label class="prof-l">LinkedIn URL <span class="prof-opt">optional</span></label><input id="pf-li" type="url" maxlength="200" value="'+escHtml(d.linkedin_url||'')+'" placeholder="https://linkedin.com/in/\u2026"/>'
       +'<div class="prof-act"><button type="button" class="pm-btn-primary" id="pf-save">Save profile</button><button type="button" class="pm-btn-ghost" id="pf-later">'+(isOnboarding?'Maybe later':'Cancel')+'</button><span class="prof-err" id="pf-err"></span></div>'
+      +(isOnboarding?'':'<a href="/account.html" style="display:block;box-sizing:border-box;width:100%;margin-top:1.1rem;padding:.65rem 1rem;border:1px solid var(--border,#d3d9ec);border-radius:9px;text-align:center;text-decoration:none;font-size:.86rem;font-weight:600;color:var(--muted,#616a80)">Download or delete my account</a>')
       +'</div>';
     document.body.appendChild(ov);
     requestAnimationFrame(function(){ ov.classList.add('open'); });

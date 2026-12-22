@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- build:account-v1 2026-12-22 (M1 7d) -->
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your account — Product Judgment Labs</title>
+  <meta name="description" content="Download everything you made on Product Judgment Labs, or delete your account."/>
+  <meta name="robots" content="noindex"/>
+  <link rel="canonical" href="https://productjudgmentlabs.com/account"/>
+  <script>(function(){try{var t=localStorage.getItem('dr-theme');var ok={signal:1,editorial:1,warm:1,classic:1};if(t==='indigo')t='signal';if(!ok[t])t='signal';document.documentElement.setAttribute('data-dr-theme',t);}catch(e){document.documentElement.setAttribute('data-dr-theme','signal');}})();</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    /* the four themes, the same values as the Performance Center */
+    :root{
+      --black:#080808; --surface:#0f0f0f; --card:#141414; --card2:#191919; --border:#242424; --border2:#2e2e2e; --white:#f0ece4; --muted:#9d968c; --muted2:#8c867c;
+      --accent-rgb:232,84,10; --accent2-rgb:240,165,0; --green-rgb:74,222,128; --red-rgb:255,107,107; --accent:rgb(var(--accent-rgb)); --green:rgb(var(--green-rgb)); --red:rgb(var(--red-rgb));
+      --nav-bg:rgba(8,8,8,0.92); --popover:rgba(18,18,18,0.97); --field-bg:rgba(255,255,255,0.045); --modal-bg:#141414; --text2:#c9c4bb; --text3:#a9a39a; --card-shadow:none; --btn-ink:#140d07;
+      --danger:#c83434; --danger-ink:#fff; --font-body:'DM Sans',sans-serif;
+      --ink:var(--white); --tint:var(--card2);   /* the shared sign-in, menu and profile windows (pm-auth.js) read these: without them they are dark on dark */
+    }
+    html[data-dr-theme="signal"]{
+      --black:#eef2fc; --surface:#f4f7ff; --card:#ffffff; --card2:#eef2fb; --border:#e4e8f4; --border2:#d3d9ec; --white:#101424; --muted:#41495e; --muted2:#616a80;
+      --accent-rgb:79,67,216; --accent2-rgb:0,168,140; --green-rgb:22,140,100; --red-rgb:200,60,60; --nav-bg:rgba(255,255,255,0.92); --popover:rgba(255,255,255,0.98); --field-bg:#ffffff; --modal-bg:#ffffff;
+      --text2:#39415a; --text3:#5c6479; --card-shadow:0 2px 12px rgba(16,20,36,.07); --btn-ink:#fff; --danger:#c22f2f; --font-body:'Inter',sans-serif;
+    }
+    html[data-dr-theme="editorial"]{
+      --black:#f2ebdf; --surface:#faf7f2; --card:#ffffff; --card2:#f4ecdf; --border:#e7ddce; --border2:#dccfb8; --white:#1a1714; --muted:#4a4034; --muted2:#6b6154;
+      --accent-rgb:124,45,45; --accent2-rgb:150,105,0; --green-rgb:58,90,58; --red-rgb:178,34,34; --nav-bg:rgba(250,247,242,0.94); --popover:rgba(255,255,255,0.98); --field-bg:#fffdf9; --modal-bg:#fffdf9;
+      --text2:#463c30; --text3:#6b6154; --card-shadow:0 2px 12px rgba(26,23,20,.07); --btn-ink:#fff; --danger:#b22222; --font-body:'Inter',sans-serif;
+    }
+    html[data-dr-theme="warm"]{
+      --black:#0f0c09; --surface:#17130f; --card:#201a14; --card2:#261f18; --border:#33291f; --border2:#3f3327; --white:#ece3d6; --muted:#b3a593; --muted2:#94866f;
+      --accent-rgb:216,155,74; --accent2-rgb:224,168,90; --green-rgb:122,180,120; --red-rgb:224,122,110; --nav-bg:rgba(15,12,9,0.94); --popover:rgba(26,21,16,0.97); --field-bg:rgba(255,255,255,0.05); --modal-bg:#201a14; --btn-ink:#241a0f; --danger:#c0432f;
+    }
+    body{background:var(--black);color:var(--white);font-family:var(--font-body);font-size:16px;line-height:1.6;display:flex;flex-direction:column;min-height:100vh;overflow-x:hidden}
+    a{color:inherit} button{font-family:inherit;cursor:pointer}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+    .nav{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.8rem 2rem;background:var(--nav-bg);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+    .nav-logo{display:flex;align-items:center;gap:.55rem;text-decoration:none;font-weight:800;font-size:1.02rem;letter-spacing:-.3px;margin-right:auto}
+    .logo-box{width:32px;height:32px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--btn-ink)}
+    .logo-box svg{width:18px;height:18px} .ac{color:var(--accent)}
+    .nav-links{list-style:none;display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap}
+    .nav-links a{font-size:.82rem;font-weight:600;text-decoration:none;color:var(--text2)} .nav-links a:hover{color:var(--accent)}
+    .nav-account{display:flex;align-items:center;min-height:34px;position:relative}
+    .container{max-width:760px;margin:0 auto;padding:3rem 2rem 4rem;flex:1;width:100%}
+    h1{font-size:2rem;font-weight:800;letter-spacing:-.6px;line-height:1.15;margin-bottom:.35rem}
+    .ac-sub{font-size:.95rem;color:var(--muted);margin-bottom:1.8rem;overflow-wrap:anywhere}
+    .ac-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.6rem 1.7rem;box-shadow:var(--card-shadow);margin-bottom:1.4rem}
+    .ac-card h2{font-size:1.15rem;font-weight:800;letter-spacing:-.2px;margin-bottom:.45rem}
+    .ac-card p,.ac-pop p{font-size:.94rem;color:var(--text2);margin-bottom:1rem}
+    .ac-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:10px;padding:.7rem 1.2rem;font-size:.93rem;font-weight:700;border:1px solid var(--border2);background:var(--field-bg);color:var(--white);text-decoration:none;min-height:44px}
+    .ac-btn:hover{border-color:var(--accent)} .ac-btn[disabled]{opacity:.6;cursor:default}
+    .ac-btn.main{background:var(--accent);border-color:var(--accent);color:var(--btn-ink)}
+    .ac-btn.danger{background:var(--danger);border-color:var(--danger);color:var(--danger-ink)} .ac-btn.danger:hover{filter:brightness(1.1)}
+    .ac-note{font-size:.86rem;color:var(--muted);margin-top:.8rem;min-height:1.4em;overflow-wrap:anywhere} .ac-note.ok{color:var(--green);font-weight:600} .ac-note.bad{color:var(--red);font-weight:600}
+    .ac-card .ac-note,.ac-pop .ac-note{margin-bottom:0} .ac-note:empty{margin:0 !important;min-height:0}
+    .ac-danger{border:2px solid var(--danger);background:linear-gradient(rgba(var(--red-rgb),.07),rgba(var(--red-rgb),.07)),var(--card)}
+    .ac-tag{display:inline-block;background:var(--danger);color:var(--danger-ink);font-size:.7rem;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;border-radius:6px;padding:.22rem .6rem;margin-bottom:.8rem}
+    .ac-danger h2{color:var(--red)}
+    .ac-ov{position:fixed;inset:0;background:rgba(5,7,14,.62);display:none;align-items:flex-start;justify-content:center;padding:4vh 1rem;overflow-y:auto;z-index:300}
+    .ac-ov.open{display:flex}
+    .ac-pop{background:var(--modal-bg);border:1px solid var(--border2);border-top:5px solid var(--danger);border-radius:16px;max-width:560px;width:100%;padding:1.6rem 1.7rem;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+    .ac-pop h2{font-size:1.3rem;font-weight:800;letter-spacing:-.3px;margin-bottom:.4rem}
+    .ac-pop h3{font-size:.92rem;font-weight:800;margin:1.1rem 0 .35rem}
+    .ac-pop ul{margin:0 0 .3rem 1.15rem} .ac-pop li{font-size:.92rem;color:var(--text2);margin-bottom:.28rem}
+    .ac-first{border:1px solid var(--border2);background:var(--card2);border-radius:12px;padding:1rem 1.1rem;margin:.9rem 0 .4rem} .ac-first b{display:block;margin-bottom:.15rem} .ac-first p{margin-bottom:.7rem} .ac-first .ac-note{margin-top:.5rem;min-height:0}
+    .ac-extra{border-left:4px solid var(--danger);padding:.2rem 0 .2rem .9rem;margin:1rem 0 0;font-size:.9rem;color:var(--text2)}
+    .ac-acts{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.3rem}
+    footer{border-top:1px solid var(--border);padding:1.4rem 2rem;text-align:center;font-size:.8rem;color:var(--muted2)} footer a{color:var(--muted);margin:0 .5rem}
+    [hidden]{display:none !important}
+    @media(max-width:640px){ .nav{padding:.7rem 1.1rem} .nav-links{order:3;width:100%;gap:.9rem} .nav-links a{padding:.3rem 0} .container{padding:2rem 1.1rem 3rem} h1{font-size:1.65rem} .ac-card,.ac-pop{padding:1.3rem 1.15rem} .ac-acts .ac-btn,.ac-card .ac-btn{width:100%} }
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="/" class="nav-logo">
+    <span class="logo-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m8.6 11.6 2.4 2.4 4.4-4.6"/></svg></span>
+    <span>productjudgment<span class="ac">labs</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/gutcheck.html">GutCheck</a></li>
+    <li><a href="/decisionroom.html">DecisionRoom</a></li>
+    <li><a href="/performance-center.html">Performance Center</a></li>
+  </ul>
+  <div class="nav-account" id="nav-account"></div>
+</nav>
+
+<main class="container">
+  <h1 id="ac-title">Your account</h1>
+  <p class="ac-sub" id="ac-sub">Loading your account…</p>
+
+  <section id="ac-out" class="ac-card" hidden>
+    <h2>Sign in first</h2>
+    <p>Here you can download everything you made on Product Judgment Labs, or delete your account.</p>
+    <button type="button" class="ac-btn main" id="ac-signin">Sign in</button>
+    <p class="ac-note">You cannot sign in any more? Write to <a href="mailto:privacy@productjudgmentlabs.com">privacy@productjudgmentlabs.com</a> from the address of your account.</p>
+  </section>
+
+  <div id="ac-in" hidden>
+    <section class="ac-card" aria-labelledby="ac-h-data">
+      <h2 id="ac-h-data">Download my data</h2>
+      <p>Everything you made or earned here, in one file: your GutCheck journal, every case, reply, dilemma and call, your rankings over time as reviewer and author, and your Performance Vault. It opens in any browser. You can do this at any time, without deleting anything.</p>
+      <button type="button" class="ac-btn main" data-ac="download">Download my data</button>
+      <p class="ac-note" data-ac="note" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="ac-card ac-danger" aria-labelledby="ac-h-del">
+      <span class="ac-tag">Danger zone</span>
+      <h2 id="ac-h-del">Delete my account</h2>
+      <p id="ac-del-text">This removes your account for good, here and on neeleshpmtoolkit.com. Nobody can bring it back, not even us.</p>
+      <button type="button" class="ac-btn danger" id="ac-del">Delete my account</button>
+    </section>
+  </div>
+
+  <section id="ac-done" class="ac-card" hidden>
+    <h2>Your account is deleted</h2>
+    <p>You are signed out here. On your other devices you are signed out within an hour.</p>
+    <p>If you signed in with Google, you can also remove Product Judgment Labs from the list of connected apps in your Google account.</p>
+    <a class="ac-btn main" href="/">Go to the home page</a>
+  </section>
+</main>
+
+<div class="ac-ov" id="ac-ov">
+  <div class="ac-pop" role="dialog" aria-modal="true" aria-labelledby="ac-pop-h" id="ac-pop">
+    <h2 id="ac-pop-h">Delete your account for good?</h2>
+    <p>This happens at once and cannot be undone.</p>
+    <div class="ac-first">
+      <b>Take your data with you first</b>
+      <p>After the deletion nobody has it any more. You can also go on without it.</p>
+      <button type="button" class="ac-btn" data-ac="download">Download my data</button>
+      <p class="ac-note" data-ac="note" role="status" aria-live="polite"></p>
+    </div>
+    <h3>Goes for good</h3>
+    <ul id="ac-goes"></ul>
+    <h3>Stays, without your name</h3>
+    <ul id="ac-stays"></ul>
+    <p class="ac-extra" id="ac-extra" hidden></p>
+    <div class="ac-acts">
+      <button type="button" class="ac-btn" id="ac-keep">Keep my account</button>
+      <button type="button" class="ac-btn danger" id="ac-go">Delete for good</button>
+    </div>
+    <p class="ac-note bad" id="ac-err" role="alert"></p>
+  </div>
+</div>
+
+<footer><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms.html">Terms</a></footer>
+
+<script src="/pm-auth.js?v=8"></script>
+<script src="/pjl-password-auth.js?v=3"></script>
+<script>
+/* M1 7d (decisions 207-225): download my data, delete my account. The database does the work: pjl_my_account (what would go and
+   stay), pjl_my_data (the member's own data) and pjl_delete_my_account (815). Sign-in and the menu come from pm-auth.js. */
+(function(){
+  var HOSTS=['neeleshpmtoolkit.com','www.neeleshpmtoolkit.com','productjudgmentlabs.com','www.productjudgmentlabs.com','pm-gut-check.pages.dev'];
+  var PROD=HOSTS.indexOf(location.hostname)!==-1;
+  var URL_=PROD?'https://oxxzygbfgmlnvavjmhct.supabase.co':'https://wdfttdakwygkdgfakavc.supabase.co';
+  var ANON=PROD?'sb_publishable_Io0ZEanu7FS8fM1MFsrSGQ_7xJh2Mws':'sb_publishable_AdDfyGxBX0TCj1FCNj8Q7w_WVC2GMnE';
+  var KEY='sb-'+URL_.split('//')[1].split('.')[0]+'-auth-token';
+  var $=function(id){ return document.getElementById(id); };
+  var ACC=null, busy=false, lastFocus=null, asked=false;
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function session(){ try{ var t=JSON.parse(localStorage.getItem(KEY)); return t?(t.currentSession||t):null; }catch(e){ return null; } }
+  function rpc(fn, body){
+    var s=session(), h={'apikey':ANON,'Content-Type':'application/json'}; if(s&&s.access_token) h.Authorization='Bearer '+s.access_token;
+    return fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(body||{})}).then(function(r){ if(!r.ok) throw new Error(fn+' '+r.status); return r.json(); });
+  }
+  function show(what){ ['ac-out','ac-in','ac-done'].forEach(function(id){ $(id).hidden=(id!==what); }); }
+  function n(v, one, many){ return v+' '+(v===1?one:many); }
+
+  /* ---------- who is here ---------- */
+  function start(signedIn){
+    if($('ac-done').hidden===false) return;
+    if(!signedIn){ ACC=null; asked=false; $('ac-sub').textContent='Sign in to see it.'; show('ac-out'); return; }
+    if(asked) return; asked=true;
+    var s=session(); $('ac-sub').textContent='Signed in as '+((s&&s.user&&s.user.email)||'a member')+'.';
+    rpc('pjl_my_account').then(function(a){
+      if(!a||!a.ok) throw new Error('no answer');
+      ACC=a; show('ac-in');
+      if(!a.can_delete){ $('ac-del').hidden=true; $('ac-del-text').textContent='This account cannot be deleted here.'; }
+    }).catch(function(){ asked=false; $('ac-sub').textContent='Couldn\u2019t load your account right now \u2014 please refresh.'; });
+  }
+  window.pmOnAuth=start;                                   /* pm-auth.js calls this whenever it knows who is signed in */
+  $('ac-signin').onclick=function(){ var b=$('nav-signin'); if(b) b.click(); };
+
+  /* ---------- the pop-up ---------- */
+  function openPop(){
+    if(!ACC) return;
+    var w=ACC.would||{}, goes=['Your sign-in, email address, name, photo and profile','Your journal, statistics, rankings and finished weeks','Your drafts, your notices and posts still waiting for a check'], stays=[];
+    var alone=[]; if(w.cases_removed) alone.push(n(w.cases_removed,'case','cases')); if(w.dilemmas_removed) alone.push(n(w.dilemmas_removed,'dilemma','dilemmas'));
+    if(alone.length) goes.push(alone.join(' and ')+' nobody else answered');
+    if(w.marks_removed) goes.push(n(w.marks_removed,'like, helpful mark or reaction','likes, helpful marks and reactions')+' you gave, so those numbers go down');
+    if(ACC.pro) goes.push('Your Pro plan, which ends now');
+    var kept=[]; if(w.cases_stay) kept.push(n(w.cases_stay,'case','cases')); if(w.replies_stay) kept.push(n(w.replies_stay,'reply','replies')); if(w.dilemmas_stay) kept.push(n(w.dilemmas_stay,'dilemma','dilemmas'));
+    if(kept.length) stays.push((kept.length>1?kept.slice(0,-1).join(', ')+' and ':'')+kept[kept.length-1]+' that other members answered or use, as \u201cFormer member\u201d');
+    if(w.cases_locked) stays.push(n(w.cases_locked,'open case is','open cases are')+' locked and says \u201cThe author left\u201d'.replace('says',w.cases_locked===1?'says':'say'));
+    if(w.calls_stay_as_numbers) stays.push(n(w.calls_stay_as_numbers,'GutCheck call','GutCheck calls')+', only as a number in each result');
+    if(!stays.length) stays.push('Nothing');
+    $('ac-goes').innerHTML=goes.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('');
+    $('ac-stays').innerHTML=stays.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('');
+    var extra=ACC.code_stays==='ban'
+        ?'Because this account can only read, we keep a scrambled code of your email address and browser for 24 months, and of your network address for 12, only to recognise a new account. We cannot read the originals from it.'
+      :ACC.code_stays==='pause'
+        ?'A strike or a pause does not end this way. We keep a scrambled code of your email address until it has run out, so a new account with the same address carries on there. We cannot read the address from it.':'';
+    $('ac-extra').textContent=extra; $('ac-extra').hidden=!extra;
+    $('ac-err').textContent=''; $('ac-go').disabled=$('ac-keep').disabled=false; $('ac-go').textContent='Delete for good';
+    lastFocus=document.activeElement; $('ac-ov').classList.add('open'); $('ac-ov').scrollTop=0; document.body.style.overflow='hidden'; $('ac-keep').focus({preventScroll:true});
+  }
+  function closePop(){ if(busy) return; $('ac-ov').classList.remove('open'); document.body.style.overflow=''; if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
+  $('ac-del').onclick=openPop; $('ac-keep').onclick=closePop;
+  $('ac-ov').addEventListener('click',function(e){ if(e.target===$('ac-ov')) closePop(); });
+  document.addEventListener('keydown',function(e){
+    if(!$('ac-ov').classList.contains('open')) return;
+    if(e.key==='Escape'){ closePop(); return; }
+    if(e.key!=='Tab') return;
+    var f=$('ac-pop').querySelectorAll('button:not([disabled])'); if(!f.length) return;
+    if(e.shiftKey&&document.activeElement===f[0]){ e.preventDefault(); f[f.length-1].focus(); }
+    else if(!e.shiftKey&&document.activeElement===f[f.length-1]){ e.preventDefault(); f[0].focus(); }
+  });
+  $('ac-go').onclick=function(){
+    if(busy) return; busy=true;
+    $('ac-go').disabled=$('ac-keep').disabled=true; $('ac-go').textContent='Deleting\u2026'; $('ac-err').textContent='';
+    rpc('pjl_delete_my_account',{p_confirm:'DELETE'}).then(function(r){
+      if(!r||!r.ok||!r.deleted) throw new Error((r&&r.message)||'');
+      /* nothing of the account stays in this browser either. The colours stay */
+      try{ Object.keys(localStorage).forEach(function(k){ if(k===KEY||k.indexOf(KEY)===0||/^pmgutcheck/.test(k)) localStorage.removeItem(k); }); }catch(e){}
+      location.replace(location.pathname+'?deleted=1');
+    }).catch(function(e){
+      busy=false; $('ac-go').disabled=$('ac-keep').disabled=false; $('ac-go').textContent='Delete for good';
+      $('ac-err').textContent=/^Nothing was deleted/.test(e&&e.message||'')?e.message:'Nothing was deleted. Please try again, or write to privacy@productjudgmentlabs.com.';
+    });
+  };
+
+  /* ---------- the download: one file that opens in any browser, with the exact data inside it for other programs ---------- */
+  var NAMES={my_call:'Your call',my_reason:'Your reason',my_prediction:'Your prediction for the room',my_confidence:'Your confidence',called_as:'You called as',the_room:'The room\u2019s answer',the_experts:'The curated answer',at:'When',
+    want_answers:'Your answers',want_outcomes:'How each ask was met',free_asks:'Your questions',free_ask_answers:'Your answers to the questions',free_ask_outcomes:'How the questions were answered',help_types:'What you asked for',acted_on:'The author acted on it',
+    watch_out:'Risks or assumptions',questions_to_ask_next:'Would ask next',helpful_count:'Found helpful',responder_context:'Shown with your reply',author_context:'Shown with your case',rename_count:'Times renamed',jbonus:'Judgment bonus',out_of:'Out of',
+    rev_rank:'Reviewer place',rev_score:'Reviewer points',aut_rank:'Author place',aut_score:'Author points',saw:'What we saw',dr_total:'Replies in all',alias:'Display name',win:'You expected the room to pick',linkedin_url:'LinkedIn',track:'Working as',years_experience:'Years of experience'};
+  /* the database answers in an order of its own: these come first, in this order, the rest after them */
+  var ORDER=['at','created_at','week_start','name','email','alias','title','case_title','dilemma','question','situation','decision','options','my_call','my_reason','my_prediction','my_confidence','the_room','the_experts','chosen_option','body','rank','out_of','score'];
+  var SKIP={ok:1,signed_in:1,id:1,case_id:1,response_id:1,link:1,calls_map:1,dims:1,made_at:1};
+  function label(k){ return NAMES[k]||(k.charAt(0).toUpperCase()+k.slice(1)).replace(/_/g,' '); }
+  function empty(v){ return v==null||v===''||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).some(function(k){ return !SKIP[k]&&!empty(v[k]); })); }
+  function val(k,v){
+    if(k==='my_confidence') return ['','Hunch','Fairly sure','Confident'][v]||esc(v);
+    if(typeof v==='boolean') return v?'Yes':'No';
+    if(typeof v==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(v)) return '<img src="'+v+'" alt="" width="96"/>';
+    if(typeof v==='string'&&/^\d{4}-\d\d-\d\dT/.test(v)){ var d=new Date(v); return isNaN(d)?esc(v):esc(d.toLocaleString()); }
+    return esc(v).replace(/\n/g,'<br>');
+  }
+  function html(k,v){
+    if(Array.isArray(v)){
+      if(v.every(function(x){ return x===null||typeof x!=='object'; })) return v.map(function(x){ return val(k,x); }).join(', ');
+      return v.map(function(x){ return '<div class="it">'+html('',x)+'</div>'; }).join('');
+    }
+    if(v&&typeof v==='object') return '<dl>'+Object.keys(v).filter(function(x){ return !SKIP[x]&&!empty(v[x]); }).sort(function(x,y){ var a=ORDER.indexOf(x), c=ORDER.indexOf(y); return (a<0?99:a)-(c<0?99:c); }).map(function(x){ return '<dt>'+esc(label(x))+'</dt><dd>'+html(x,v[x])+'</dd>'; }).join('')+'</dl>';
+    return val(k,v);
+  }
+  function part(title,v,none){ var c=Array.isArray(v)&&v.length&&typeof v[0]==='object'?' <span>'+v.length+'</span>':''; return '<h3>'+esc(title)+c+'</h3>'+(empty(v)?'<p class="none">'+esc(none||'Nothing here.')+'</p>':html('',v)); }
+  function fileText(d,v){
+    var g=d.gutcheck||{}, r=d.decisionroom||{}, p=d.performance||{}, saved=Object.assign({},g.saved_settings||{}); delete saved.calls;
+    var body='<h1>Your data from Product Judgment Labs</h1><p>Made on '+val('',d.made_at)+'. Only your own words, numbers and settings. Of other people\u2019s posts it holds the title or question you answered, nothing else.</p>'
+      +'<h2>Your account</h2>'+part('Account',d.account)+part('Profile',d.profile)
+      +'<h2>GutCheck</h2>'+part('Your journal: every call',g.calls)+part('Your judgment profile',g.judgment)+part('By category',g.categories)+part('Dilemmas you posted',g.my_dilemmas)+part('Dilemmas you liked',g.likes)+part('Dilemmas you skipped',g.skipped)+part('Drafts',g.drafts)+part('Saved in GutCheck',saved)
+      +'<h2>DecisionRoom</h2>'+part('Your cases',r.my_cases)+part('Your replies',r.my_replies)+part('Helpful marks you gave',r.helpful_marks_given)+part('Reports you made',r.reports_made)+part('Where you asked for more context',r.asked_for_context)+part('Drafts',r.drafts)
+      +'<h2>Performance Center</h2>'+part('Your standing, all time',v.standing,'Could not be read this time.')+part('Trajectory, week by week',v.trajectory&&v.trajectory.weeks,'Could not be read this time.')+part('Best results',v.trajectory&&v.trajectory.bests)+part('Diagnosis',v.diagnosis,'Could not be read this time.')+part('Your work, scored',v.work,'Could not be read this time.')
+        +part('Finished weeks as a reviewer',p.weeks_as_reviewer)+part('Finished weeks as an author',p.weeks_as_author)
+      +'<h2>Notices</h2>'+part('DecisionRoom',d.notices&&d.notices.decisionroom)+part('GutCheck',d.notices&&d.notices.gutcheck)
+      +'<h2>Rules and technical data</h2>'+part('Posts that waited or were refused',d.rules&&d.rules.waiting_or_refused_posts)+part('Strikes',d.rules&&d.rules.strikes)+part('Pauses',d.rules&&d.rules.pauses)+part('Technical',d.technical);
+    var css='body{font:16px/1.6 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1.2rem;color:#16233f}h1{font-size:1.8rem}h2{margin-top:2.6rem;border-bottom:2px solid #5B4BD4;padding-bottom:.3rem}h3{margin-top:1.6rem}h3 span{color:#6b7280;font-weight:400}.it{border:1px solid #dfe3f0;border-radius:10px;padding:.7rem 1rem;margin:.6rem 0;break-inside:avoid}dl{display:grid;grid-template-columns:minmax(120px,210px) 1fr;gap:.25rem 1rem;margin:0}dt{color:#6b7280;font-size:.88rem}dd{margin:0;overflow-wrap:anywhere}.none{color:#8a91a0}@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:.4rem}}';
+    var raw=JSON.stringify({data:d,performance_vault:v}).replace(/</g,'\\u003c');
+    return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My data from Product Judgment Labs</title><style>'+css+'</style></head><body>'+body
+      +'<script type="application/json" id="my-data">'+raw+'<\/script></body></html>';
+  }
+  function notes(t,cls){ document.querySelectorAll('[data-ac="note"]').forEach(function(x){ x.textContent=t; x.className='ac-note'+(cls?' '+cls:''); }); }
+  function buttons(off){ document.querySelectorAll('[data-ac="download"]').forEach(function(b){ b.disabled=off; b.textContent=off?'Preparing your file\u2026':'Download my data'; }); }
+  function download(){
+    buttons(true); notes('');
+    var from='2020-01-01T00:00:00.000Z', to=new Date().toISOString(), soft=function(p){ return p.catch(function(){ return null; }); };
+    /* half a year of the Trajectory takes about 2 seconds. Every finished week is in pjl_my_data anyway */
+    var weeks=function(k){ return soft(rpc('dr_my_trajectory',{p_weeks:k,p_since:from,p_until:to})); };
+    Promise.all([ rpc('pjl_my_data'), soft(rpc('dr_my_vault',{p_since:from,p_until:to,p_prev_since:null,p_prev_until:null})), weeks(26).then(function(x){ return x||weeks(8); }), soft(rpc('dr_my_diagnosis')), soft(rpc('dr_my_work',{p_since:from,p_until:to})) ]).then(function(r){
+      if(!r[0]||!r[0].ok) throw new Error('no data');
+      var name='product-judgment-labs-my-data-'+to.slice(0,10)+'.html', a=document.createElement('a');
+      a.href=window.URL.createObjectURL(new Blob([fileText(r[0],{standing:r[1],trajectory:r[2],diagnosis:r[3],work:r[4]})],{type:'text/html'})); a.download=name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ window.URL.revokeObjectURL(a.href); },60000);
+      buttons(false); notes('Saved as '+name,'ok');
+    }).catch(function(){ buttons(false); notes('Couldn\u2019t prepare your file right now. Nothing was changed. Please try again.','bad'); });
+  }
+  document.querySelectorAll('[data-ac="download"]').forEach(function(b){ b.onclick=download; });
+
+  if(/[?&]deleted=1/.test(location.search)&&!session()){ $('ac-title').textContent='Goodbye'; $('ac-sub').textContent='Thank you for the time you spent here.'; show('ac-done'); }
+})();
+</script>
+</body>
+</html>

@@ -1611,6 +1611,7 @@ html body .ex-pill .tip-i:hover{opacity:1}
 .prof-opt{text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted2)}
 .prof-modal select,.prof-modal input{width:100%;background:var(--card2);border:1px solid var(--border2);color:var(--white);border-radius:9px;padding:.6rem .7rem;font:inherit;font-size:.9rem}
 .prof-act{display:flex;align-items:center;gap:.6rem;margin-top:1.3rem;flex-wrap:wrap}
+.prof-acct{display:block;box-sizing:border-box;width:100%;margin-top:1.1rem;padding:.65rem 1rem;border:1px solid var(--border2);border-radius:9px;text-align:center;text-decoration:none;font-size:.86rem;font-weight:600;color:var(--muted)} .prof-acct:hover{border-color:var(--accent);color:var(--white)} /* M1 7d: a long button at the end */
 .prof-err{font-size:.8rem;color:var(--red)}
 .dr-confirm-h{font-family:var(--font-display);font-size:1.35rem;letter-spacing:.5px;color:var(--white);margin-bottom:.5rem}
 .dr-confirm-b{font-size:.88rem;line-height:1.6;color:var(--muted)}
@@ -1631,6 +1632,7 @@ html body .ex-pill .tip-i:hover{opacity:1}
 .cd-outcome-count.g{color:var(--green);background:rgba(var(--green-rgb),.14)} .cd-outcome-count.r{color:var(--red);background:rgba(var(--red-rgb),.14)}
 .cd-outcome.bad{background:rgba(var(--red-rgb),.06);border-color:rgba(var(--red-rgb),.3)}
 .cd-outcome.bad .cd-outcome-h{color:var(--red)}
+.cd-outcome.left{background:var(--card2);border-color:var(--border2)} .cd-outcome.left .cd-outcome-h{color:var(--muted)} /* M1 7d: neither good nor bad */
 .cd-outcome-warn{font-size:.8rem;color:var(--red);margin:.1rem 0 .6rem;font-weight:600}
 .wg.wg-out.wg-bad .wg-want{color:var(--red);background:rgba(var(--red-rgb),.05)}
 /* card met + outcome status */
@@ -2693,9 +2695,11 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   function helpLabel(h){ return LEGACY_HELP[h]||h; }
   function statusBadge(s){ return ({live:'Open',closed:'Closed',outcome:'Outcome added',submitted:'Submitted',review:'In review',draft:'Draft'})[s]||s; }
   function caseResolvedPct(r){ if(r&&r.resolution_pct!=null) return Number(r.resolution_pct); var g=caseWantsPct(r); return g?g.pct:100; }
+  /* M1 7d: its author deleted the account while it was open (815): locked, without an outcome */
+  function caseAuthorLeft(r){ return !!r && r.status==='closed' && r.resolved_option==='The author left' && /^(Former member|Anonymous PM)$/.test(r.author_context||''); }
   function caseIsResolved(r){ return r.status==='closed' && caseResolvedPct(r)>=70; }
   function caseIsPartial(r){ return r.status==='closed' && caseResolvedPct(r)<70; }
-  function caseStatusLabel(r){ if(r.status!=='closed') return statusBadge(r.status); return caseIsResolved(r)?'Resolved':'Partially resolved'; }
+  function caseStatusLabel(r){ if(caseAuthorLeft(r)) return 'The author left'; if(r.status!=='closed') return statusBadge(r.status); return caseIsResolved(r)?'Resolved':'Partially resolved'; }
   function caseStatusClass(r){ if(r.status!=='closed') return r.status; return caseIsResolved(r)?'resolved':'partial'; }
   function urgLabel(u){ return ({today:'Today',this_week:'This week',this_sprint:'This sprint',this_month:'This month',not_urgent:'No hard deadline'})[u]||u; }
   function fmtDate(ts){ try{ var d=new Date(ts); if(isNaN(d.getTime())) return ''; var now=new Date(); var opt=(d.getFullYear()===now.getFullYear())?{month:'short',day:'numeric'}:{month:'short',day:'numeric',year:'numeric'}; return d.toLocaleDateString(undefined,opt); }catch(e){ return ''; } }
@@ -3397,7 +3401,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   var libCursor=null, libDone=false, libLoading=false;
   function libCardHtml(r){
     var met=(function(){ var g=caseWantsPct(r); return g?('<span class="fc-met '+(pctGood(g.pct)?'g':'r')+'">'+g.sat+' of '+g.total+' met \u00b7 '+g.pct+'%</span>'):''; })();
-    var decided=r.resolved_option?('<div class="fc-decided">Decided: <b>'+escHtml(r.resolved_option)+'</b></div>'):'';
+    var decided=(r.resolved_option&&!caseAuthorLeft(r))?('<div class="fc-decided">Decided: <b>'+escHtml(r.resolved_option)+'</b></div>'):'';
     var attrs='<div class="fc-attrs">'
       + capOne('Status','<span class="fc-status s-'+escHtml(caseStatusClass(r))+'">'+escHtml(caseStatusLabel(r))+'</span>')
       + (r.product_context?capOne('Product','<span class="fc-prod">'+escHtml(r.product_context)+'</span>'):'')
@@ -3697,7 +3701,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       else {
         var opts=(d.options||[]).map(function(o,i){ return '<div class="cd-opt"><span>'+('ABCDE'.charAt(i)||'\u2022')+'</span>'+escHtml(o)+'</div>'; }).join('');
         var help=(d.help_types||[]).map(function(h){ return '<span class="cd-chip y">'+escHtml(helpLabel(h))+'</span>'; }).join('');
-        m.innerHTML='<div class="cd-head">'+(d.is_mine?'<span class="cd-ctx mine">Your case</span>':'<span class="cd-ctx">'+escHtml(d.author_context||d.alias||'PM')+'</span>')+'<span class="cd-head-r">'+(d.is_mine?'<button type="button" class="cd-share" id="cd-share-btn">\u2197 Share</button>':'')+((d.is_mine&&d.status!=='closed')?'<button type="button" class="cd-share cd-edit" id="cd-edit-btn">\u270E Edit</button>':'')+(d.is_mine?'<button type="button" class="cd-share cd-del" id="cd-del-btn">Delete</button>':'')+(d.needs_context?'<span class="cd-nc">\u2753 Needs more context</span>':'')+'<span class="cd-status s-'+escHtml(caseStatusClass(d))+'">'+escHtml(caseStatusLabel(d))+'</span>'+((!d.is_mine&&currentUser&&!caseIsResolved(d))?'<button type="button" class="cd-nc-btn" id="cd-nc-btn"'+(d.i_flagged?' disabled':'')+'>'+(d.i_flagged?'\u2713 Flagged':'Ask for more context')+'</button>':'')+'</span></div>'
+        m.innerHTML='<div class="cd-head">'+(d.is_mine?'<span class="cd-ctx mine">Your case</span>':'<span class="cd-ctx">'+escHtml(d.author_context||d.alias||'PM')+'</span>')+'<span class="cd-head-r">'+(d.is_mine?'<button type="button" class="cd-share" id="cd-share-btn">\u2197 Share</button>':'')+((d.is_mine&&d.status!=='closed')?'<button type="button" class="cd-share cd-edit" id="cd-edit-btn">\u270E Edit</button>':'')+(d.is_mine?'<button type="button" class="cd-share cd-del" id="cd-del-btn">Delete</button>':'')+(d.needs_context?'<span class="cd-nc">\u2753 Needs more context</span>':'')+'<span class="cd-status s-'+escHtml(caseStatusClass(d))+'">'+escHtml(caseStatusLabel(d))+'</span>'+((!d.is_mine&&currentUser&&!caseIsResolved(d)&&!caseAuthorLeft(d))?'<button type="button" class="cd-nc-btn" id="cd-nc-btn"'+(d.i_flagged?' disabled':'')+'>'+(d.i_flagged?'\u2713 Flagged':'Ask for more context')+'</button>':'')+'</span></div>'
           +(d.is_mine?'<div id="cb-host"></div>':'')
           +'<h2 class="cd-title">'+escHtml(d.title)+'</h2>'
           +row('The decision','<strong>'+escHtml(d.decision)+'</strong>')
@@ -3807,6 +3811,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   function caseWantsPct(d){ var ws=d.help_types||[]; var wo=d.want_outcomes||[]; if(!wo.length) return null; var src=ws.length?ws:wo.map(function(x){return x.want;}); var map={}; wo.forEach(function(x){ map[x.want]=x.outcome; }); return gateEntries(src.map(function(w){return {want:w, outcome:map[w]||''};}), src.length, 'outcome'); }
   function outcomeHtml(d){
     if(!d||d.status!=='closed') return '';
+    if(caseAuthorLeft(d)) return '<div class="cd-outcome left"><div class="cd-outcome-h">The author left</div><div class="cd-outcome-body">This case has no outcome and takes no new responses. Every response stays here to read.</div></div>';
     var g=caseWantsPct(d);
     var good=caseIsResolved(d);
     var count=g?('<span class="cd-outcome-count '+(good?'g':'r')+'">'+g.sat+' of '+g.total+' asks met \u00b7 '+g.pct+'%</span>'):'';
@@ -4642,6 +4647,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       +'<label class="prof-l">Industry <span class="prof-opt">optional</span></label><input id="pf-ind" type="text" maxlength="40" value="'+escHtml(ind)+'" placeholder="e.g. Fintech, Healthcare"/>'
       +'<label class="prof-l">LinkedIn URL <span class="prof-opt">optional</span></label><input id="pf-li" type="url" maxlength="200" value="'+escHtml(d.linkedin_url||'')+'" placeholder="https://linkedin.com/in/\u2026"/>'
       +'<div class="prof-act"><button type="button" class="btn-primary" id="pf-save">Save profile</button><button type="button" class="btn-ghost" id="pf-later">'+(isOnboarding?'Maybe later':'Cancel')+'</button><span class="prof-err" id="pf-err"></span></div>'
+      +(isOnboarding?'':'<a class="prof-acct" href="/account.html">Download or delete my account</a>')
       +'</div>';
     document.body.appendChild(ov);
     requestAnimationFrame(function(){ ov.classList.add('open'); });
