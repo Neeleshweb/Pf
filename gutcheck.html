@@ -555,7 +555,9 @@
     .gcp-l{display:block;font-size:.8rem;font-weight:600;color:var(--text2);margin:.85rem 0 .3rem}
     .gcp-opt{font-weight:400;color:var(--muted);font-size:.74rem}
     .gcp-modal select,.gcp-modal input{width:100%;background:var(--field-bg);border:1px solid var(--border2);border-radius:8px;padding:.6rem .7rem;color:var(--white);font-size:.9rem;font-family:inherit}
-    .gcp-act{display:flex;gap:.6rem;align-items:center;margin-top:1.3rem}
+    .gcp-acct{display:block;box-sizing:border-box;width:100%;margin-top:1.1rem;padding:.65rem 1rem;border:1px solid var(--border2);border-radius:9px;text-align:center;text-decoration:none;font-size:.86rem;font-weight:600;color:var(--muted)} .gcp-acct:hover{border-color:var(--accent);color:var(--white)} /* M1 7d: a long button at the end */
+    .gcp-act.three{gap:.5rem} .gcp-act.three button{padding:.6rem .65rem} .gcp-act.three .gcp-save{padding:.6rem 1rem} /* three buttons on one line */
+    .gcp-act{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1.3rem}
     .gcp-save{background:var(--accent);color:var(--btn-ink,#fff);border:none;border-radius:9px;padding:.6rem 1.2rem;font-weight:600;cursor:pointer}
     .gcp-later{background:transparent;border:1px solid var(--border2);color:var(--muted);border-radius:9px;padding:.6rem 1.1rem;cursor:pointer}
     .gcp-err{font-size:.8rem;color:var(--red)}
@@ -3497,7 +3499,7 @@ function openGcProfile(isPrompt){
     +'<label class="gcp-l">Years of PM experience</label><input id="gp-years" type="number" min="0" max="50" inputmode="numeric" value="'+escHtml(d.years_experience||'')+'" placeholder="e.g. 7"/>'
     +'<label class="gcp-l">Industry <span class="gcp-opt">optional</span></label><input id="gp-ind" type="text" maxlength="40" value="'+escHtml(ind)+'" placeholder="e.g. Fintech"/>'
     +'<label class="gcp-l">LinkedIn URL <span class="gcp-opt">optional</span></label><input id="gp-li" type="url" maxlength="200" value="'+escHtml(d.linkedin_url||'')+'" placeholder="https://linkedin.com/in/\u2026"/>'
-    +'<div class="gcp-act"><button type="button" class="gcp-save" id="gp-save">Save profile</button><button type="button" class="gcp-later" id="gp-later">'+(isPrompt?'Not now':'Cancel')+'</button><span class="gcp-err" id="gp-err"></span></div>'+(isPrompt?'':'<button type="button" class="gcp-namephoto" id="gp-namephoto">Edit display name &amp; photo \u2192</button>')
+    +'<div class="gcp-act'+(isPrompt?'':' three')+'"><button type="button" class="gcp-save" id="gp-save">Save profile</button><button type="button" class="gcp-later" id="gp-later">'+(isPrompt?'Not now':'Cancel')+'</button>'+(isPrompt?'':'<button type="button" class="gcp-later" id="gp-namephoto">Edit display name &amp; photo</button>')+'<span class="gcp-err" id="gp-err"></span></div>'+(isPrompt?'':'<a class="gcp-acct" href="/account.html">Download or delete my account</a>')
     +'</div>';
   document.body.appendChild(ov); requestAnimationFrame(function(){ ov.classList.add('open'); });
   function close(){ ov.classList.remove('open'); setTimeout(function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }, 200); }
