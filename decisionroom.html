@@ -3887,8 +3887,9 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     s += Math.min(Number(r.helpful_count)||0, 6) * 5;
     s += Math.round((respCombinedPct(d, r)||0) * 0.25);
     var cred = ({'Early signal':0,'Consistent pattern emerging':1.5,'Strong category signal':3,'Senior-PM-like pattern emerging':4.5,'High-calibration reviewer':6})[r.jp_level]||0;
-    if(r.jp_strongest && (d.categories||[]).some(function(c){ return jpNorm(c)===jpNorm(r.jp_strongest); })) cred += 2;   /* strong in THIS case's category */
-    if(r.jp_bestfit && d.product_context && jpNorm(r.jp_bestfit)===jpNorm(d.product_context)) cred += 2;                  /* best in THIS case's domain */
+    /* 229: these two never count for an anonymous reply, so its writer reads the same score as everybody else */
+    if(r.visibility!=='anon' && r.jp_strongest && (d.categories||[]).some(function(c){ return jpNorm(c)===jpNorm(r.jp_strongest); })) cred += 2;   /* strong in THIS case's category */
+    if(r.visibility!=='anon' && r.jp_bestfit && d.product_context && jpNorm(r.jp_bestfit)===jpNorm(d.product_context)) cred += 2;                  /* best in THIS case's domain */
     s += cred;                                                  /* credibility + relevance, max 10 */
     s -= Math.min(Number(r.report_count)||0, 4) * 12;
     return Math.max(0, Math.min(100, Math.round(s)));
@@ -3941,7 +3942,8 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   }
   function jpBadge(r){
     var crown=crownPill(r);
-    if(!r || !(Number(r.jp_calls)>=3) || !r.jp_level) return crown?('<div class="rsp-jp">'+crown+'</div>'):'';
+    /* 228: beside an anonymous reply the database gives the level only, without the number of calls (817) */
+    if(!r || !r.jp_level || (r.jp_calls!=null && !(Number(r.jp_calls)>=3))) return crown?('<div class="rsp-jp">'+crown+'</div>'):'';
     var tier={'Early signal':'\uD83C\uDF31','Consistent pattern emerging':'\uD83D\uDCCA','Strong category signal':'\u2B50','Senior-PM-like pattern emerging':'\uD83C\uDFC5','High-calibration reviewer':'\uD83C\uDFC6'}[r.jp_level]||'\uD83D\uDCCA';
     var cat=r.jp_strongest?drCatLabel(r.jp_strongest):'';
     var dom=r.jp_bestfit||'';
@@ -3950,7 +3952,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       +crown
       +'<span class="jp-pill jp-level '+tcls+'"><span class="jp-ic">'+tier+'</span>'+escHtml(r.jp_level)+tipI('level')+'</span>'
       +(r.jp_calib!=null?'<span class="jp-pill jp-calib"><span class="jp-lab">Calibration</span>'+r.jp_calib+'%'+tipI('calib')+'</span>':'')
-      +'<span class="jp-pill jp-calls"><span class="jp-lab">Calls</span>'+r.jp_calls+tipI('calls')+'</span>'
+      +(r.jp_calls!=null?'<span class="jp-pill jp-calls"><span class="jp-lab">Calls</span>'+r.jp_calls+tipI('calls')+'</span>':'')
       +(cat?'<span class="jp-pill jp-cat"><span class="jp-lab">Strong in</span>'+escHtml(cat)+tipI('cat')+'</span>':'')
       +(dom?'<span class="jp-pill jp-dom"><span class="jp-lab">Best domain</span>'+escHtml(dom)+tipI('dom')+'</span>':'')
       +'</div>';
