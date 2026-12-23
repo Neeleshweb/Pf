@@ -3074,9 +3074,10 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     });
   }
   var respDraftId=null, pendingRespDraft=null, curRespCaseId=null, curRespCaseTitle='';
-  function gatherResponseDraft(){ var g=function(id){ var el=document.getElementById(id); return el?(el.value||''):''; }; var wa=[]; [].slice.call(document.querySelectorAll('#cd-respond .cd-want-in')).forEach(function(t){ wa.push({want:t.getAttribute('data-want'), answer:t.value||''}); }); var fa=[]; [].slice.call(document.querySelectorAll('#cd-respond .cd-fa-ans')).forEach(function(t){ fa.push({q:t.getAttribute('data-fa'), answer:t.value||''}); }); return {opt:g('rf-opt'), body:g('rf-body'), wo:g('rf-wo'), asknext:g('rf-asknext'), nextstep:g('rf-nextstep'), conf:g('rf-conf'), want_answers:wa, free_ask_answers:fa}; }
-  /* all (M1 b6-2): the draft replaces what stands in the boxes, the empty ones too (the form of an update is never empty) */
-  function applyResponseDraft(data, all){ data=data||{}; var set=function(id,v){ var el=document.getElementById(id); if(el&&v!=null&&(all||v!=='')) el.value=v; }; set('rf-opt',data.opt); set('rf-body',data.body); set('rf-wo',data.wo); set('rf-asknext',data.asknext); set('rf-nextstep',data.nextstep); set('rf-conf',data.conf); var wm={}; (data.want_answers||[]).forEach(function(x){ wm[x.want]=x.answer; }); [].slice.call(document.querySelectorAll('#cd-respond .cd-want-in')).forEach(function(t){ var w=t.getAttribute('data-want'); if(wm[w]!=null&&(all||wm[w]!=='')) t.value=wm[w]; }); var fm={}; (data.free_ask_answers||[]).forEach(function(x){ fm[x.q]=x.answer; }); [].slice.call(document.querySelectorAll('#cd-respond .cd-fa-ans')).forEach(function(t){ var q=t.getAttribute('data-fa'); if(all||(fm[q]!=null&&fm[q]!=='')) t.value=fm[q]||''; }); }
+  function gatherResponseDraft(){ var g=function(id){ var el=document.getElementById(id); return el?(el.value||''):''; }; var wa=[]; [].slice.call(document.querySelectorAll('#cd-respond .cd-want-in')).forEach(function(t){ wa.push({want:t.getAttribute('data-want'), answer:t.value||''}); }); var fa=[]; [].slice.call(document.querySelectorAll('#cd-respond .cd-fa-ans')).forEach(function(t){ fa.push({q:t.getAttribute('data-fa'), answer:t.value||''}); }); return {opt:g('rf-opt'), body:g('rf-body'), wo:g('rf-wo'), asknext:g('rf-asknext'), nextstep:g('rf-nextstep'), conf:g('rf-conf'), vis:g('rf-vis'), want_answers:wa, free_ask_answers:fa}; }
+  /* vis (254): "Show me as" is part of every reply draft, so an anonymous reply stays one. Drafts from before do not have it.
+     all (M1 b6-2): the draft replaces what stands in the boxes, the empty ones too (the form of an update is never empty) */
+  function applyResponseDraft(data, all){ data=data||{}; var set=function(id,v){ var el=document.getElementById(id); if(el&&v!=null&&(all||v!=='')) el.value=v; }; set('rf-opt',data.opt); set('rf-body',data.body); set('rf-wo',data.wo); set('rf-asknext',data.asknext); set('rf-nextstep',data.nextstep); set('rf-conf',data.conf); if(data.vis) set('rf-vis',data.vis); var wm={}; (data.want_answers||[]).forEach(function(x){ wm[x.want]=x.answer; }); [].slice.call(document.querySelectorAll('#cd-respond .cd-want-in')).forEach(function(t){ var w=t.getAttribute('data-want'); if(wm[w]!=null&&(all||wm[w]!=='')) t.value=wm[w]; }); var fm={}; (data.free_ask_answers||[]).forEach(function(x){ fm[x.q]=x.answer; }); [].slice.call(document.querySelectorAll('#cd-respond .cd-fa-ans')).forEach(function(t){ var q=t.getAttribute('data-fa'); if(all||(fm[q]!=null&&fm[q]!=='')) t.value=fm[q]||''; }); }
   /* ---- M1 8b-0.2 (2 Dec 2026): reply drafts ----
      A reply in progress was saved only when the case WINDOW closed (and only if "Your take" had more than 10
      characters). Cases opened from the feed open in place, so collapsing the card, opening another case or leaving
@@ -3100,10 +3101,10 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     });
     return true;
   }
-  /* M1 b6-2: keep a reply, or an update of one, on purpose: a refusal, or a stop. "Show me as" is kept too, so an anonymous reply stays one */
+  /* M1 b6-2: keep a reply, or an update of one, on purpose: a refusal, or a stop */
   function drKeepReply(d, isUpdate, cb){
     if(!SB || !currentUser || !document.getElementById('rf-body') || respTyped()<10){ cb(false); return; }
-    var data=gatherResponseDraft(); data.vis=(document.getElementById('rf-vis')||{}).value||''; if(isUpdate) data.upd=true;
+    var data=gatherResponseDraft(); if(isUpdate) data.upd=true;
     respSaveQ=respSaveQ.then(function(){
       return SB.rpc('dr_draft_save',{p_id:respDraftFor[d.id]||null,p_kind:'response',p_case_id:d.id,p_title:('Re: '+(d.title||'a case')),p_data:data}).then(function(r){
         var o=(r&&r.data)||{}; if(o.ok){ respDraftFor[d.id]=o.id; if(curRespCaseId===d.id) respDraftId=o.id; loadDrafts(); } cb(!!o.ok); }, function(){ cb(false); });
@@ -3128,10 +3129,13 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     if(!id || !SB || !document.getElementById('rf-body') || respDraftId===id || respRestoring===id) return;
     if(respTyped()>0){ respDraftId=id; return; }
     respRestoring=id;
-    SB.rpc('dr_draft_get',{p_id:id}).then(function(r){ respRestoring=null; var o=(r&&r.data)||{};
-      if(curRespCaseId!==cid || !o.data || !document.getElementById('rf-body')) return;
-      if(respTyped()>0){ respDraftId=id; return; }
-      applyResponseDraft(o.data); respDraftId=id; if(typeof toast==='function') toast('Your draft reply is filled in');
+    SB.rpc('dr_draft_get',{p_id:id}).then(function(r){ var o=(r&&r.data)||{}, from=o.data&&!o.data.vis&&o.data.from_moderation;
+      var put=function(){ respRestoring=null;
+        if(curRespCaseId!==cid || !o.data || !document.getElementById('rf-body')) return;
+        if(respTyped()>0){ respDraftId=id; return; }
+        applyResponseDraft(o.data); respDraftId=id; if(typeof toast==='function') toast('Your draft reply is filled in'); };
+      if(!from){ put(); return; }   /* 254: the draft of a refused reply does not say it, the refused reply does */
+      SB.rpc('pjl_mod_my_post',{p_ref:String(from)}).then(function(q){ var m=(q&&!q.error&&q.data)||{}; if(m.ok&&m.post) o.data.vis=m.post.p_visibility||''; put(); }, put);
     }, function(){ respRestoring=null; });
   }
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') saveRespDraft(false, true); });
@@ -4204,7 +4208,6 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     if(back && !mine){ applyResponseDraft(back.data); if(back.id){ respDraftId=back.id; respDraftFor[d.id]=back.id; } pendingRespDraft=null; }
     /* M1 b6-2: an update that was not published, taken back or stopped goes back into "Update your response" (only drafts of these kinds) */
     else if(back && (back.data.upd || back.data.from_moderation)){ applyResponseDraft(back.data, true); if(back.id) respDraftFor[d.id]=back.id; pendingRespDraft=null; }
-    if(back && back.data.vis){ var rv=document.getElementById('rf-vis'); if(rv) rv.value=back.data.vis; }
     if(back && back.told) el.querySelector('.cd-form').insertAdjacentHTML('afterbegin', drWhyHtml(back.why));
     if(waits){ drWaitPut(el, waits, !!mine); drWaitFresh(); }
     var rsv=document.getElementById('rf-save'); if(rsv) rsv.onclick=function(){ var err=document.getElementById('rf-err'); if(respTyped()<10){ if(err) err.textContent='Write a little more before saving a draft.'; return; } if(err) err.textContent=''; saveRespDraft(false); };
