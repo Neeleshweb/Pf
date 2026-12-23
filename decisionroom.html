@@ -1864,6 +1864,7 @@ textarea.field-err,.cd-want-in.field-err{border-color:var(--red)!important;box-s
 .fc-title,.cd-title,.fc-dec,.ex-q,.cd-val{overflow-wrap:anywhere}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/pjl-standing.js?v=1"></script><!-- M1 b6-1: strikes, pauses and today's limits, silent while the moderator is off -->
 <style>
   /* ---- product-site nav buttons + leave-site modal ---- */
   .ca-flag{width:19px;height:10px;border-radius:2px;vertical-align:middle;box-shadow:0 0 0 1px rgba(0,0,0,.10)}
@@ -4481,6 +4482,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       drModChecking(isEdit); drModReplaced=[];
       drModAsk(isEdit, payload.p_case_id, drModPost(payload, fa)).then(function(d){
         drModBusy=false;
+        if(window.pjlStanding) pjlStanding.heard(true, SB, currentUser);   /* M1 b6-1: a check can be a strike, and it uses one of the day */
         var m=(d&&d.ok===true&&d.result&&d.result.verdict)?d.result:null;
         if(!m){ drModPosting('We couldn\u2019t run the check just now, so it will wait for a quick check instead.'); go(); return; }
         drModCtx.result=m;
@@ -4591,6 +4593,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     if(!SB||!currentUser) return;
     var had=(myWaitData||[]).length>0;
     SB.rpc('pjl_mod_is_on').then(function(r){ drModOn=!!(r&&!r.error&&r.data===true);
+      if(window.pjlStanding) pjlStanding.heard(drModOn, SB, currentUser);   /* M1 b6-1 */
       if(!drModOn){ myWaitData=[]; if(had) renderMyCases(); return; }
       SB.rpc('pjl_mod_my_queue').then(function(q){ var rows=(q&&!q.error&&Array.isArray(q.data))?q.data:[];
         myWaitData=rows.filter(function(x){ return x && (x.kind==='case'||x.kind==='edit') && ['pending','held','appeal'].indexOf(x.status)>=0; });
