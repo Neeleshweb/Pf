@@ -1,5 +1,5 @@
 /* ============================================================================
-   pjl-standing.js - where a member stands: strikes, pauses, today's limits (M1 b6-1)
+   pjl-standing.js - where a member stands: strikes, pauses, today's limits (M1 b6-1, v2: b6-2)
    Used by DecisionRoom and GutCheck, the two pages where a member can write.
    The page tells it the answer it already gets today, "is the moderator on?"
    (pjl_mod_is_on). While that is "no" this script asks the database nothing,
@@ -8,13 +8,15 @@
    12 hours, otherwise pjl_my_standing) and draws everything from that answer:
    - one line in each of the four forms (case, reply, call, dilemma)
    - "How strikes work", the paused, the read-only and the upgrade window.
+   - v2: at a stop the post buttons of DecisionRoom look grey (a tap still tells why), and a
+     read-only account sees its message instead of the reply form.
    No window opens by itself. The free plan's counts carry an offer to upgrade.
    A paused or read-only member never sees the upgrade.
    The database decides (812): this script only shows what it says.
 ============================================================================ */
 (function(){
   'use strict';
-  var SB=null, uid=null, on=false, ST=null, askedAt=0, busy=false, again=false, watch=null, timer=null, auth=null, styled=false;
+  var SB=null, uid=null, on=false, ST=null, askedAt=0, busy=false, again=false, watch=null, timer=null, auth=null, styled=false, waiting=[];
   var HELLO_KEY='pmgutcheck_hello', HELLO_EVERY=12*3600*1000, PRO_SHOWS_LAST=5;
   var KINDS={ 'case':['case','cases'], reply:['reply','replies'], vote:['call','calls'], dilemma:['dilemma','dilemmas'] };
 
@@ -45,15 +47,26 @@
     busy=true; again=false;
     var who=uid, z=zone(), h=store(HELLO_KEY), due=!h||h.u!==who||h.z!==z||!(Date.now()-h.t<HELLO_EVERY)||h.t>Date.now();
     (due?rpc('pjl_hello',{ p_time_zone:z, p_device:device(), p_traits:traits() }):rpc('pjl_my_standing')).then(function(d){
-      busy=false; if(!on||who!==uid) return;
+      busy=false; if(!on||who!==uid){ told(); return; }
       if(d&&d.ok===true){
         if(due) store(HELLO_KEY,{ u:who, z:z, t:Date.now() });
         if(!d.moderator_on&&!d.limits_on){ stop(); return; }   /* switched off meanwhile */
         ST=d; askedAt=Date.now(); plan(); draw();
       }
-      if(again) ask();
+      if(again) ask(); else told();
     });
   }
+  function told(){ var w=waiting; waiting=[]; w.forEach(function(f){ f(); }); }
+  /* v2: the moderator's answer does not say whether a refusal was a strike, the database counts them. So the page keeps
+     where the member stood before a check (mark) and asks what changed after it (since). A double tap, a duplicate or the
+     admin therefore never reads "registered just now". No answer within 2.5 seconds: nothing is claimed */
+  function mark(){ return ST?{ u:uid, n:ST.strikes, s:ST.state }:null; }
+  function since(was){ return new Promise(function(done){
+    var t=null, over=function(){ clearTimeout(t); var r={ strike:false, paused:false, readOnly:false };
+      if(ST&&was&&was.u===uid&&was.s==='ok'){ r.paused=ST.state==='paused'; r.readOnly=ST.state==='banned'; r.strike=r.paused||r.readOnly||(ST.state==='ok'&&ST.strikes>was.n); }
+      done(r); };
+    if(!on||!SB){ over(); return; }
+    t=setTimeout(over,2500); waiting.push(over); if(!busy) ask(); }); }
   /* ask once more when the day starts again or the pause ends */
   function plan(){ clearTimeout(timer); if(!ST) return;
     var t=[ST.resets_at, ST.paused_until].map(function(x){ return x?new Date(x).getTime()-Date.now():NaN; }).filter(function(x){ return x>-60000; });
@@ -69,7 +82,7 @@
     if(!on&&!watch) return;
     on=false; ST=null; uid=null; clearTimeout(timer); if(watch){ watch.disconnect(); watch=null; }
     document.removeEventListener('visibilitychange', seen); try{ if(auth) auth.unsubscribe(); }catch(e){} auth=null;
-    [].slice.call(document.querySelectorAll('.pjl-line')).forEach(function(e){ e.parentNode.removeChild(e); }); shut();
+    [].slice.call(document.querySelectorAll('.pjl-line')).forEach(function(e){ e.parentNode.removeChild(e); }); grey(); shut(); told();
   }
   /* the page calls this with the answer to its own question, "is the moderator on?" */
   function heard(isOn, client, user){
@@ -86,7 +99,11 @@
     if(ST.state==='paused'&&kind!=='vote') return 'paused';
     var l=limitOf(kind); return l&&l.left<=0?'limit':null; }
   function days(d){ return n(d,'day','days'); }
-    function moreToGo(){ var left=Math.max(ST.strikes_for_pause-ST.strikes,1);
+  /* how long the pause that just began is. null for one the admin set by hand */
+  function pauseLong(){ var d=ST&&ST.state==='paused'&&ST.step>0?(ST.pause_days||[])[ST.step-1]:null; return d?days(d):null; }
+  /* for the page's window after the check that used the last one of the day */
+  function lastOne(kind){ var l=limitOf(kind); return l&&l.left<=0&&ST.state==='ok'?'That was the last of today\u2019s '+n(l.limit,KINDS[l.kind][0],KINDS[l.kind][1])+'. '+comes(l):''; }
+  function moreToGo(){ var left=Math.max(ST.strikes_for_pause-ST.strikes,1);
     return left+' more within '+ST.strike_window_hours+' hours '+(ST.next_pause_days==null?(left===1?'makes':'make')+' this account read-only, for good':(left===1?'pauses':'pause')+' your posting for '+days(ST.next_pause_days))+'.'; }
   function ifAgain(){ return ST.next_pause_days==null?'If it happens again, the account can only read, for good.':'If it happens again, the next pause is '+days(ST.next_pause_days)+'.'; }
   function pauseText(){ return 'You can post again on '+when(ST.paused_until)+'. Until then you can still read, like, make GutCheck calls and close your own case. '+ifAgain(); }
@@ -104,7 +121,7 @@
     vote:'Text like \u201Cn/a\u201D or \u201Cok\u201D is refused and is a strike.', reply:'A whole reply like \u201Cn/a\u201D or \u201Cok\u201D is refused and is a strike. \u201CN/A\u201D to a single ask is fine.' };
   function lineHtml(kind){
     var l=limitOf(kind), stop=stopped(kind), p=[], top='', w=KINDS[kind];
-    if(stop==='read_only') return '<b class="pjl-red">'+esc(ST.message)+'</b>';
+    if(stop==='read_only') return '<b class="pjl-red">'+esc(ST.message)+'</b>'+(kind==='reply'?' You can still <a href="/account.html">download your data or delete your account</a>.':'');
     if(ST.state==='paused'){
       if(kind==='vote'&&l&&l.left>0&&shows(l)) top=count(l,w);
       p.push('<b class="pjl-red">Posting is paused until '+esc(when(ST.paused_until))+'.</b>');
@@ -125,8 +142,13 @@
   function count(l, w){ return '<b class="pjl-n">'+n(l.left,w[0],w[1])+' left today.</b> Resets at '+esc(back(l.resets_at))+'.'+offer(l); }
   /* the way to more, beside every count of the free plan (247). Never for a paused or read-only member */
   function offer(l){ return l.plan==='pro'||ST.state!=='ok'||!(l.pro_limit>l.limit)?'':' Don\u2019t want to wait? <button type="button" class="pjl-link" data-pjl="offer" data-kind="'+esc(l.kind)+'">Upgrade now and get '+l.pro_limit+' a day</button>'; }
+  /* v2: the buttons that post. They look grey at a stop, but a tap still opens the window that says why. A read-only account
+     cannot keep a draft either, so there the message stands in place of the reply form */
+  function grey(){ [['case','f-submit'],['reply','rf-submit']].forEach(function(x){ var b=document.getElementById(x[1]); if(!b) return; var s=on&&ST?stopped(x[0]):null;
+    if(b.classList.contains('pjl-off')!==!!s){ b.classList.toggle('pjl-off',!!s); if(s) b.setAttribute('aria-disabled','true'); else b.removeAttribute('aria-disabled'); }
+    var f=x[0]==='reply'&&b.closest('.cd-form'); if(f&&f.classList.contains('pjl-ro')!==(s==='read_only')) f.classList.toggle('pjl-ro',s==='read_only'); }); }
   function draw(){
-    if(!on||!ST) return; css();
+    if(!on||!ST) return; css(); grey();
     places().forEach(function(p){
       var html=lineHtml(p[0]), e=p[2]==='afterend'?p[1].nextElementSibling:p[1].previousElementSibling;
       if(!e||!e.classList.contains('pjl-line')){ if(!html) return; e=document.createElement('div'); e.className='pjl-line'; e.setAttribute('data-kind',p[0]); p[1].insertAdjacentElement(p[2],e); }
@@ -173,11 +195,11 @@
       +'<h4>What happens</h4><table><tr><th>'+n(N,'strike','strikes')+' in '+H+' hours</th><th>What follows</th></tr>'
       +rows.map(function(r,i){ var y=i===at&&ST.state!=='banned'&&ST.state!=='review'&&(ST.strikes>0||at>0);   /* not for somebody who never had one */ return '<tr'+(y?' class="you"':'')+'><td>'+r[0]+' time'+(y?' <span class="pjl-tag">next for you</span>':'')+'</td><td>'+r[1]+'</td></tr>'; }).join('')+'</table>'
       +'<p class="pjl-after">In a pause you can still read, like, make GutCheck calls and close your own case. Every '+n(ST.step_back_months,'month','months')+' without a strike takes you one step back up this table.</p>'
-      +'<div class="pjl-two"><div><h4>This is a strike</h4>'+li(['A whole post that says nothing: \u201Cn/a\u201D, \u201Cok\u201D, \u201Ctest\u201D, random letters','Adverts, or promoting your own course, newsletter or service','Insults, threats, or exposing somebody','The same refused text again'])+'</div>'
+      +'<div class="pjl-two"><div><h4>This is a strike</h4>'+li(['A whole post that says nothing: \u201Cn/a\u201D, \u201Cok\u201D, \u201Ctest\u201D, random letters','Adverts, or promoting your own course, newsletter or service, in any box','Insults, threats, or exposing somebody, in any box','The same refused text again'])+'</div>'
       +'<div><h4>This never is</h4>'+li(['A short, real opinion: \u201CCheaper to undo.\u201D','A post that needs a fix, or mild language','Company names or numbers left in by mistake','Honest questions about hard subjects'])+'</div></div>'
       +'<h4>How to avoid one</h4>'+li(['Write one full sentence with your reason. That is enough.','Criticise the plan, never the person.','Leave out links to your own offers.','Refused? Change the text before you post again.'])
       +'<div class="pjl-foot"><p><b>Think we got it wrong?</b> Tap \u201CAsk a person to review\u201D. If they approve your post, its strike is removed.</p></div></div>', btn('Got it',true)); }
-  function paused(){ return open('paused','Your posting is paused',card(ST.strikes_for_pause,'You can post again on '+when(ST.paused_until),'Until then you can still read, like, make GutCheck calls and close your own case. '+ifAgain(),'How strikes work'),btn('Got it',true)); }
+  function paused(saved){ return open('paused','Your posting is paused',(saved?'<p class="pjl-p">Your text is saved under Your drafts.</p>':'')+card(ST.strikes_for_pause,'You can post again on '+when(ST.paused_until),'Until then you can still read, like, make GutCheck calls and close your own case. '+ifAgain(),'How strikes work'),btn('Got it',true)); }
   function readOnly(){ return open('read_only','This account can only read','<p class="pjl-p">'+esc(String(ST.message||'').replace(/^This account can only read(\. | while )/,function(m,x){ return x==='. '?'':m; }))+'</p><p class="pjl-p">You can still <a href="/account.html">download your data or delete your account</a>.</p>',btn('Close',true)); }
   /* at a limit (232, 236, 239). The button is the one place where the payment page will be connected (M3) */
   function upgrade(kind, saved){
@@ -194,7 +216,7 @@
   }
   /* the page calls this when a member tries to post: it opens the window that fits, or returns false when nothing stops them */
   function tell(kind, o){ var s=stopped(kind); if(!s) return false;
-    if(s==='read_only') readOnly(); else if(s==='paused') paused(); else upgrade(kind, !!(o&&o.saved)); return true; }
+    if(s==='read_only') readOnly(); else if(s==='paused') paused(!!(o&&o.saved)); else upgrade(kind, !!(o&&o.saved)); return true; }
 
   /* ---------- the looks: the page's own colours, so every theme fits ---------- */
   function css(){ if(styled) return; styled=true;
@@ -213,8 +235,10 @@
       +'.pjl-tag{display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.3px;color:var(--red);border:1px solid rgba(var(--red-rgb),.4);border-radius:100px;padding:.05rem .45rem;margin-left:.2rem;white-space:nowrap}'
       +'.pjl-two{display:grid;grid-template-columns:1fr 1fr;gap:.2rem 1.1rem}.pjl-foot{border-top:1px solid var(--border2);margin-top:.95rem;padding-top:.75rem}.pjl-win .pjl-soon{font-size:.88rem;font-weight:700;color:var(--accent);margin:.9rem 0 0}.pjl-soon:empty{display:none}'
       +'.pjl-act{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.1rem}.pjl-b{font:inherit;font-size:.84rem;font-weight:600;padding:.6rem 1.05rem;border-radius:var(--radius,3px);border:1px solid var(--border2);background:transparent;color:var(--white);cursor:pointer}.pjl-b:hover{border-color:var(--accent)}.pjl-b.main{background:var(--accent);border-color:var(--accent);color:var(--btn-ink,#fff)}.pjl-b:focus-visible,.pjl-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}'
+      +'.pjl-line a{color:var(--accent);font-weight:700}.pjl-off,.pjl-off:hover{background:var(--border2)!important;color:var(--muted)!important;box-shadow:none!important;transform:none!important}.cd-form.pjl-ro>*:not(.pjl-line){display:none!important}.cd-form.pjl-ro .pjl-line{margin:0}'
+      +'.cd-form textarea.mod-flag,.cd-form select.mod-flag{border-color:rgba(var(--red-rgb),.6)}.cd-form .mod-fnote{margin:.45rem 0 .2rem}.mc-modal .pjl-link{font-size:.84rem}'
       +'@media(max-width:520px){.pjl-two{grid-template-columns:1fr}.pjl-ov{padding:.8rem}.pjl-win{padding:1.25rem 1.1rem 1.1rem}.pjl-b{min-height:44px}.pjl-link{padding:.2rem 0}}';
     document.head.appendChild(s); }
 
-  window.pjlStanding={ heard:heard, refresh:function(){ if(on) ask(); }, stopped:stopped, tell:tell, rules:rules, strikeBox:strikeBox, get:function(){ return ST; } };
+  window.pjlStanding={ heard:heard, refresh:function(){ if(on) ask(); }, stopped:stopped, tell:tell, rules:rules, strikeBox:strikeBox, mark:mark, since:since, pauseLong:pauseLong, lastOne:lastOne, get:function(){ return ST; } };
 })();
