@@ -1186,6 +1186,7 @@
 .arch-item.open::before{background:linear-gradient(90deg,#1f9c6f,#34d39a)}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/pjl-standing.js?v=1"></script><!-- M1 b6-1: strikes, pauses and today's limits, silent while the moderator is off -->
 <style>
   /* ---- product-site nav buttons + leave-site modal ---- */
   .ca-flag{width:19px;height:10px;border-radius:2px;vertical-align:middle;box-shadow:0 0 0 1px rgba(0,0,0,.10)}
@@ -3929,6 +3930,7 @@ function gcmLoadMine(){
   if(!SB || !currentUser){ gcmWait=[]; gcmDrafts=[]; gcmRenderMine(); return; }
   SB.rpc('gc_drafts_list').then(function(r){ gcmDrafts=(r&&!r.error&&Array.isArray(r.data))?r.data:[]; gcmRenderMine(); }, function(){});
   SB.rpc('pjl_mod_is_on').then(function(r){ var on=!!(r&&!r.error&&r.data===true);
+    if(window.pjlStanding) pjlStanding.heard(on, SB, currentUser);   /* M1 b6-1 */
     if(!on){ gcmWait=[]; gcmRenderMine(); return; }
     SB.rpc('pjl_mod_my_queue').then(function(q){ var rows=(q&&!q.error&&Array.isArray(q.data))?q.data:[];
       gcmWait=rows.filter(function(x){ return x && x.kind==='dilemma' && ['pending','held','appeal'].indexOf(x.status)>=0; }); gcmRenderMine(); }, function(){}); }, function(){});
@@ -4321,6 +4323,7 @@ function gcmOpenRefused(n){
       gcmChecking(); gcmReplaced=[];
       gcmAsk(gcmPost(payload)).then(function(d){
         gcmBusy=false;
+        if(window.pjlStanding) pjlStanding.heard(true, SB, currentUser);   /* M1 b6-1: a check can be a strike, and it uses one of the day */
         var m=(d&&d.ok===true&&d.result&&d.result.verdict)?d.result:null;
         if(!m){ gcmPosting('We couldn\u2019t run the check just now, so it will wait for a quick check instead.'); go(); return; }
         gcmCtx.result=m;
