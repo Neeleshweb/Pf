@@ -6,3 +6,6 @@
 /.assetsignore / 302
 /debug.log / 302
 /sql/pjl-phase2-step1-taxonomy.sql / 302
+# Decision 249 (23 Dec 2026): the old awards page is gone, old links lead to the home page.
+/awards / 302
+/awards.html / 302
