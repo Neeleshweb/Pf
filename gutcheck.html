@@ -2945,7 +2945,8 @@ function syncJudgment(entries, roomSP){
   var sc=computeCategoryScores(entries, roomSP); var prof=computeJudgmentProfile(sc); GC.judgment=prof;
   if(!SB||!currentUser) return;
   try{ SB.from('gc_judgment_profile').upsert({ user_id:currentUser.id, gutchecks_completed:prof.reps, calibration_score:prof.calibration, judgment_level:prof.level, strongest_category:prof.strongest, weakest_category:prof.needsPractice, best_fit_domains:prof.bestFit, updated_at:new Date().toISOString() }, {onConflict:'user_id'}).then(function(){},function(){}); }catch(e){}
-  var rows=[]; for(var c in sc.cats){ var cs=sc.cats[c]; rows.push({ user_id:currentUser.id, category:c, reps:cs.reps, alignment_score:cs.signal, calibration_score:catCalib(cs), confidence_trend:null, updated_at:new Date().toISOString() }); }
+  /* 264: the table holds whole numbers, a call scored by the room weighs 0.6. One such number made the database refuse every row */
+  var rows=[]; for(var c in sc.cats){ var cs=sc.cats[c]; rows.push({ user_id:currentUser.id, category:c, reps:Math.round(cs.reps), alignment_score:Math.round(cs.signal), calibration_score:catCalib(cs), confidence_trend:null, updated_at:new Date().toISOString() }); }
   if(rows.length){ try{ SB.from('gc_category_score').upsert(rows, {onConflict:'user_id,category'}).then(function(){},function(){}); }catch(e){} }
 }
 function judgmentCardHTML(entries, roomSP){
