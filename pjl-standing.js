@@ -1,5 +1,5 @@
 /* ============================================================================
-   pjl-standing.js - where a member stands: strikes, pauses, today's limits (M1 b6-1, v2: b6-2)
+   pjl-standing.js - where a member stands: strikes, pauses, today's limits (M1 b6-1, v2: b6-2, v3: b6-4)
    Used by DecisionRoom and GutCheck, the two pages where a member can write.
    The page tells it the answer it already gets today, "is the moderator on?"
    (pjl_mod_is_on). While that is "no" this script asks the database nothing,
@@ -10,6 +10,7 @@
    - "How strikes work", the paused, the read-only and the upgrade window.
    - v2: at a stop the post buttons of DecisionRoom look grey (a tap still tells why), and a
      read-only account sees its message instead of the reply form.
+   - v3: the same for GutCheck. With no call left, or read-only, the call card says it above the options, before anything is picked.
    No window opens by itself. The free plan's counts carry an offer to upgrade.
    A paused or read-only member never sees the upgrade.
    The database decides (812): this script only shows what it says.
@@ -51,12 +52,13 @@
       if(d&&d.ok===true){
         if(due) store(HELLO_KEY,{ u:who, z:z, t:Date.now() });
         if(!d.moderator_on&&!d.limits_on){ stop(); return; }   /* switched off meanwhile */
-        ST=d; askedAt=Date.now(); plan(); draw();
+        ST=d; askedAt=Date.now(); plan(); draw(); news();
       }
       if(again) ask(); else told();
     });
   }
   function told(){ var w=waiting; waiting=[]; w.forEach(function(f){ f(); }); }
+  function news(){ var f=window.pjlStanding&&pjlStanding.changed; if(f) try{ f(); }catch(e){} }   /* v3: the page draws its own boxes from the same answer */
   /* v2: the moderator's answer does not say whether a refusal was a strike, the database counts them. So the page keeps
      where the member stood before a check (mark) and asks what changed after it (since). A double tap, a duplicate or the
      admin therefore never reads "registered just now". No answer within 2.5 seconds: nothing is claimed */
@@ -82,7 +84,7 @@
     if(!on&&!watch) return;
     on=false; ST=null; uid=null; clearTimeout(timer); if(watch){ watch.disconnect(); watch=null; }
     document.removeEventListener('visibilitychange', seen); try{ if(auth) auth.unsubscribe(); }catch(e){} auth=null;
-    [].slice.call(document.querySelectorAll('.pjl-line')).forEach(function(e){ e.parentNode.removeChild(e); }); grey(); shut(); told();
+    [].slice.call(document.querySelectorAll('.pjl-line')).forEach(function(e){ e.parentNode.removeChild(e); }); grey(); shut(); told(); news();
   }
   /* the page calls this with the answer to its own question, "is the moderator on?" */
   function heard(isOn, client, user){
@@ -111,9 +113,12 @@
   function used(l){ return 'You\u2019ve used today\u2019s '+n(l.limit,KINDS[l.kind][0],KINDS[l.kind][1]); }
 
   /* ---------- the line in each form ---------- */
+  /* v3: no call left, or read-only. 'stop': only the dilemma and its options stay, and the line stands above them. 'late': a reason is
+     already written, so the form stays, its button is grey */
+  function cardStop(){ var v=document.getElementById('today-reason'), s=on&&ST&&v?stopped('vote'):null; return !s?'':s==='limit'&&String(v.value||'').trim()?'late':'stop'; }
   function places(){ var by=function(id){ return document.getElementById(id); }, up=function(id, sel){ var e=by(id); return e&&e.closest(sel); };
-    var f=up('f-submit','.form-actions'), r=up('rf-submit','.cd-form-act'), v=by('today-reason'), d=up('sm-next','.sm-foot');
-    return [ f&&['case',f,'beforebegin'], r&&['reply',r,'beforebegin'], v&&['vote',v,'afterend'], d&&['dilemma',d,'beforebegin'] ].filter(Boolean); }
+    var f=up('f-submit','.form-actions'), r=up('rf-submit','.cd-form-act'), v=by('today-reason'), d=up('sm-next','.sm-foot'), o=by('today-opts');
+    return [ f&&['case',f,'beforebegin'], r&&['reply',r,'beforebegin'], v&&(o&&cardStop()==='stop'?['vote',o,'beforebegin']:['vote',v,'afterend']), d&&['dilemma',d,'beforebegin'] ].filter(Boolean); }
   var HOW='<button type="button" class="pjl-link" data-pjl="rules">How strikes work</button>';
   /* a strike is for a post that is such text from top to bottom (246). One such box in a real post is corrected, without a strike.
      A reason has one box only. The reply form itself invites "N/A" for a single ask */
@@ -121,15 +126,15 @@
     vote:'Text like \u201Cn/a\u201D or \u201Cok\u201D is refused and is a strike.', reply:'A whole reply like \u201Cn/a\u201D or \u201Cok\u201D is refused and is a strike. \u201CN/A\u201D to a single ask is fine.' };
   function lineHtml(kind){
     var l=limitOf(kind), stop=stopped(kind), p=[], top='', w=KINDS[kind];
-    if(stop==='read_only') return '<b class="pjl-red">'+esc(ST.message)+'</b>'+(kind==='reply'?' You can still <a href="/account.html">download your data or delete your account</a>.':'');
+    if(stop==='read_only') return '<b class="pjl-red">'+esc(ST.message)+'</b>'+(kind==='reply'||kind==='vote'?' You can still <a href="/account.html">download your data or delete your account</a>.':'');
+    if(stop==='limit') return '<b class="pjl-red">'+esc(used(l))+'.</b> '+esc(comes(l))+offer(l);   /* v3: before the pause, for somebody who is paused and has no call left either. offer: never in a pause */
     if(ST.state==='paused'){
       if(kind==='vote'&&l&&l.left>0&&shows(l)) top=count(l,w);
       p.push('<b class="pjl-red">Posting is paused until '+esc(when(ST.paused_until))+'.</b>');
       if(kind==='vote') p.push('Your call still counts. Your reason stays hidden and is checked after the pause.');
-      else if(kind!=='dilemma') p.push('You can keep writing and save it as a draft.');
+      else p.push(kind==='dilemma'?'You can keep writing. \u201CPost it live\u201D keeps it under Your drafts.':'You can keep writing and save it as a draft.');
       p.push(HOW); return rows(top, p);
     }
-    if(stop==='limit') return '<b class="pjl-red">'+esc(used(l))+'.</b> '+esc(comes(l))+offer(l);
     if(l&&shows(l)) top=count(l,w);
     if(ST.moderator_on){
       if(ST.strikes>0) p.push('<b class="pjl-red">You have '+ST.strikes+' of '+n(ST.strikes_for_pause,'strike','strikes')+' in the last '+ST.strike_window_hours+' hours.</b>');
@@ -144,13 +149,16 @@
   function offer(l){ return l.plan==='pro'||ST.state!=='ok'||!(l.pro_limit>l.limit)?'':' Don\u2019t want to wait? <button type="button" class="pjl-link" data-pjl="offer" data-kind="'+esc(l.kind)+'">Upgrade now and get '+l.pro_limit+' a day</button>'; }
   /* v2: the buttons that post. They look grey at a stop, but a tap still opens the window that says why. A read-only account
      cannot keep a draft either, so there the message stands in place of the reply form */
-  function grey(){ [['case','f-submit'],['reply','rf-submit']].forEach(function(x){ var b=document.getElementById(x[1]); if(!b) return; var s=on&&ST?stopped(x[0]):null;
+  function grey(){ var c=document.getElementById('call-submit'), k=c&&c.closest('.call-card'), end=document.getElementById('sm-outcome');
+    if(k&&k.classList.contains('pjl-stop')!==(cardStop()==='stop')) k.classList.toggle('pjl-stop');
+    [['case','f-submit'],['reply','rf-submit'],['dilemma','sm-next'],['vote','call-submit']].forEach(function(x){ var b=document.getElementById(x[1]); if(!b) return; var s=on&&ST&&(x[0]!=='dilemma'||end)?stopped(x[0]):null;   /* the dilemma form posts on its last step only */
     if(b.classList.contains('pjl-off')!==!!s){ b.classList.toggle('pjl-off',!!s); if(s) b.setAttribute('aria-disabled','true'); else b.removeAttribute('aria-disabled'); }
     var f=x[0]==='reply'&&b.closest('.cd-form'); if(f&&f.classList.contains('pjl-ro')!==(s==='read_only')) f.classList.toggle('pjl-ro',s==='read_only'); }); }
   function draw(){
     if(!on||!ST) return; css(); grey();
     places().forEach(function(p){
       var html=lineHtml(p[0]), e=p[2]==='afterend'?p[1].nextElementSibling:p[1].previousElementSibling;
+      if(p[0]==='vote') [].slice.call(document.querySelectorAll('.pjl-line[data-kind="vote"]')).forEach(function(x){ if(x!==e) x.parentNode.removeChild(x); });   /* v3: it has two places */
       if(!e||!e.classList.contains('pjl-line')){ if(!html) return; e=document.createElement('div'); e.className='pjl-line'; e.setAttribute('data-kind',p[0]); p[1].insertAdjacentElement(p[2],e); }
       if(e._html!==html){ e._html=html; e.innerHTML=html; e.hidden=!html; }
     });
@@ -205,7 +213,7 @@
   function upgrade(kind, saved){
     var l=limitOf(kind); if(!l) return null;
     var some=l.left>0, title=some?'More every day with Pro':used(l);   /* some: the member tapped the offer in the line */
-    var t='<p class="pjl-p">'+(some?'You have '+l.left+' of today\u2019s '+n(l.limit,KINDS[l.kind][0],KINDS[l.kind][1])+' left. '+(l.limit===1?'It resets':'They reset')+' at '+esc(back(l.resets_at))+'.':esc(comes(l)))+(saved?' Your text is saved.':'')+'</p>';
+    var t='<p class="pjl-p">'+(some?'You have '+l.left+' of today\u2019s '+n(l.limit,KINDS[l.kind][0],KINDS[l.kind][1])+' left. '+(l.limit===1?'It resets':'They reset')+' at '+esc(back(l.resets_at))+'.':esc(comes(l)))+(saved?' '+(typeof saved==='string'?esc(saved):'Your text is saved.'):'')+'</p>';
     if(l.plan==='pro'||ST.state!=='ok') return open('limit',title,t,btn('Got it',true));   /* a paused member never sees the upgrade, not at the day's last call either */
     var NAMES=[['vote','GutCheck calls'],['reply','DecisionRoom replies'],['case','DecisionRoom cases'],['dilemma','GutCheck dilemmas']];
     var b=open('upgrade',title,t+'<div class="pjl-r"><table><tr><th>Every day</th><th>Free</th><th>Pro</th></tr>'+NAMES.map(function(x){ var y=ST.limits[x[0]]; return y?'<tr'+(x[0]===kind?' class="hit"':'')+'><td>'+x[1]+'</td><td>'+y.limit+'</td><td><b>'+y.pro_limit+'</b></td></tr>':''; }).join('')+'</table>'
@@ -216,7 +224,7 @@
   }
   /* the page calls this when a member tries to post: it opens the window that fits, or returns false when nothing stops them */
   function tell(kind, o){ var s=stopped(kind); if(!s) return false;
-    if(s==='read_only') readOnly(); else if(s==='paused') paused(!!(o&&o.saved)); else upgrade(kind, !!(o&&o.saved)); return true; }
+    if(s==='read_only') readOnly(); else if(s==='paused') paused(!!(o&&o.saved)); else upgrade(kind, (o&&o.saved)||false); return true; }
 
   /* ---------- the looks: the page's own colours, so every theme fits ---------- */
   function css(){ if(styled) return; styled=true;
@@ -236,9 +244,12 @@
       +'.pjl-two{display:grid;grid-template-columns:1fr 1fr;gap:.2rem 1.1rem}.pjl-foot{border-top:1px solid var(--border2);margin-top:.95rem;padding-top:.75rem}.pjl-win .pjl-soon{font-size:.88rem;font-weight:700;color:var(--accent);margin:.9rem 0 0}.pjl-soon:empty{display:none}'
       +'.pjl-act{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.1rem}.pjl-b{font:inherit;font-size:.84rem;font-weight:600;padding:.6rem 1.05rem;border-radius:var(--radius,3px);border:1px solid var(--border2);background:transparent;color:var(--white);cursor:pointer}.pjl-b:hover{border-color:var(--accent)}.pjl-b.main{background:var(--accent);border-color:var(--accent);color:var(--btn-ink,#fff)}.pjl-b:focus-visible,.pjl-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}'
       +'.pjl-line a{color:var(--accent);font-weight:700}.pjl-off,.pjl-off:hover{background:var(--border2)!important;color:var(--muted)!important;box-shadow:none!important;transform:none!important}.cd-form.pjl-ro>*:not(.pjl-line){display:none!important}.cd-form.pjl-ro .pjl-line{margin:0}'
-      +'.cd-form textarea.mod-flag,.cd-form select.mod-flag{border-color:rgba(var(--red-rgb),.6)}.cd-form .mod-fnote{margin:.45rem 0 .2rem}.mc-modal .pjl-link{font-size:.84rem}'
+      +'.cd-form textarea.mod-flag,.cd-form select.mod-flag{border-color:rgba(var(--red-rgb),.6)}.cd-form .mod-fnote{margin:.45rem 0 .2rem}.mc-modal .pjl-link,.gcm-modal .pjl-link{font-size:.84rem}'
+      +'.call-card.pjl-stop .call-howto,.call-card.pjl-stop .call-reason,.call-card.pjl-stop .call-predict,.call-card.pjl-stop .call-go{display:none}.call-card.pjl-stop .pjl-line{font-size:.86rem;margin:.2rem 0 .9rem}.call-btnrow:has(.pjl-off)+.call-missing{display:none}'
+      +'.call-card.pjl-stop .call-opt,.call-card.pjl-stop .call-opt:hover{background:var(--surface);border-color:var(--border);color:var(--muted);transform:none}.call-card.pjl-stop .call-opt b,.call-card.pjl-stop .call-opt .opt-k{color:var(--muted)}'
       +'@media(max-width:520px){.pjl-two{grid-template-columns:1fr}.pjl-ov{padding:.8rem}.pjl-win{padding:1.25rem 1.1rem 1.1rem}.pjl-b{min-height:44px}.pjl-link{padding:.2rem 0}}';
     document.head.appendChild(s); }
 
-  window.pjlStanding={ heard:heard, refresh:function(){ if(on) ask(); }, stopped:stopped, tell:tell, rules:rules, strikeBox:strikeBox, mark:mark, since:since, pauseLong:pauseLong, lastOne:lastOne, get:function(){ return ST; } };
+  window.pjlStanding={ heard:heard, refresh:function(){ if(on) ask(); }, stopped:stopped, tell:tell, rules:rules, strikeBox:strikeBox, mark:mark, since:since, pauseLong:pauseLong, lastOne:lastOne, get:function(){ return ST; },
+    until:function(){ return ST&&ST.paused_until?when(ST.paused_until):''; }, offer:function(kind){ var l=limitOf(kind); return l?offer(l):''; }, on:function(){ return on; }, changed:null };
 })();
