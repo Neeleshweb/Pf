@@ -284,4 +284,92 @@
     if (document.readyState === 'complete') boot();
     else window.addEventListener('load', boot);
   });
+
+  /* ------------------------------------------- the admin's red badge (M1 b6-3) --
+     "Admin · 1 waiting" in the account menu, and a red badge with the number on
+     the account picture (on the phone: on the menu button), like on an app icon.
+     Only for the site's admin (decisions 237, 257, 258). It lives here because
+     this is the one file that every page with an account menu loads.
+     Nobody else is asked about it: the admin page leaves a mark with the admin's
+     account number in that browser. Without the mark, or while another account is
+     signed in, this asks nothing, shows nothing and watches nothing. Whoever
+     writes the mark by hand gets "admin only" from the database, and it goes. */
+  function adminBadge() {
+    var KEY = 'pjl_admin', EVERY = 60000, known = false, asking = false, tries = 0, n = 0;
+    function read(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+    var m = read(KEY);
+    if (!m || !m.u) return;
+
+    var TOKEN = 'sb-' + URL.replace(/^https:\/\/([^.]+).*$/, '$1') + '-auth-token';
+    function me() {   /* the session, when it is the admin's own */
+      var s = read(TOKEN); s = s && (s.access_token ? s : s.currentSession); m = read(KEY);
+      return m && m.u && s && s.user && s.user.id === m.u ? s : null;
+    }
+    function call(fn, s) {
+      return fetch(URL + '/rest/v1/rpc/' + fn, { method: 'POST', body: '{}', headers: { apikey: ANON, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    }
+    /* when a page opens and when the admin comes back to the tab, at most once a minute */
+    function ask() {
+      var s = me(); draw();
+      if (!s || asking || document.visibilityState === 'hidden') return;
+      if (m.t <= Date.now() && Date.now() - m.t < EVERY) { known = true; return; }
+      if (!(s.expires_at * 1000 > Date.now() + 5000)) { if (tries++ < 4) setTimeout(ask, 2500); return; }   /* the page renews an old session itself */
+      asking = true;
+      Promise.all([call('pjl_mod_status', s), call('pjl_abuse_overview', s)]).then(function (r) {
+        asking = false;
+        if (!me()) { draw(); return; }
+        try {
+          if ((r[0] && r[0].ok === false) || (r[1] && r[1].ok === false)) localStorage.removeItem(KEY);
+          else if (r[0] && r[1]) {
+            var w = r[0].waiting || {};
+            known = true;
+            localStorage.setItem(KEY, JSON.stringify({ u: m.u, p: Number(w.held || 0) + Number(w.appeal || 0), f: (r[1].flags || []).length, t: Date.now() }));
+          }
+        } catch (e) {}
+        draw();
+      });
+    }
+    function line(box, head) {
+      if (!box) return;
+      var a = q('.pjl-adm', box), h = q(head, box), text = 'Admin · ' + n + ' waiting', to = '/admin.html' + (m && Number(m.p) ? '#queue' : '#accounts');
+      if (!n || !h) { if (a) a.parentNode.removeChild(a); return; }
+      if (!a) { a = document.createElement('a'); a.className = 'pjl-adm'; h.parentNode.insertBefore(a, h.nextSibling); }
+      if (a.textContent !== text) a.textContent = text;
+      if (a.getAttribute('href') !== to) a.setAttribute('href', to);
+    }
+    function dot(b) {
+      if (!b) return;
+      var d = q('.pjl-adot', b), text = n > 9 ? '9+' : String(n), name = b.getAttribute('data-pjl-name');
+      if (!n) { if (d) { b.removeChild(d); b.setAttribute('aria-label', name || ''); } return; }
+      if (!d) {
+        if (name === null) { name = b.getAttribute('aria-label') || 'Menu'; b.setAttribute('data-pjl-name', name); }
+        d = document.createElement('b'); d.className = 'pjl-adot'; d.setAttribute('aria-hidden', 'true'); b.classList.add('pjl-adh'); b.appendChild(d);
+      }
+      if (d.textContent !== text) d.textContent = text;
+      b.setAttribute('aria-label', name + ', ' + n + ' waiting for you as the admin');
+    }
+    function draw() {
+      var s = me();
+      n = s && (known || (m.t <= Date.now() && Date.now() - m.t < EVERY)) ? (Number(m.p) || 0) + (Number(m.f) || 0) : 0;
+      if (n && !document.getElementById('pjl-adm-styles')) {
+        var st = document.createElement('style'); st.id = 'pjl-adm-styles';
+        st.textContent = 'a.pjl-adm{display:block;margin:.1rem 0 .45rem;padding:.55rem .7rem;border-radius:9px;background:#DC2626!important;color:#fff!important;font-weight:700;font-size:.84rem;line-height:1.35;letter-spacing:normal;text-transform:none;text-decoration:none!important}'
+          + 'a.pjl-adm:hover{background:#B91C1C!important}a.pjl-adm:focus-visible{outline:2px solid #DC2626;outline-offset:2px}#mmd-acct a.pjl-adm{margin:.7rem 0;padding:.75rem .85rem;font-size:.9rem}'
+          + '.pjl-adh{position:relative}.pjl-adot{position:absolute;top:-5px;left:19px;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:9px;background:#DC2626;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;pointer-events:none;z-index:2}'
+          + '#hamburger .pjl-adot{top:-7px;left:auto;right:-7px}';
+        document.head.appendChild(st);
+      }
+      line(q('#acct-menu'), '.acct-head'); line(q('#gca-menu'), '.gca-head'); line(q('#mmd-acct'), '.mmd-acct-top');
+      dot(q('#acct-btn')); dot(q('#gca-btn')); dot(q('#hamburger'));
+    }
+    ['#nav-account', '#gc-auth-slot', '#mm-body'].forEach(function (sel) {   /* the pages build their menus again now and then */
+      var h = q(sel); if (h) new MutationObserver(draw).observe(h, { childList: true, subtree: true });
+    });
+    document.addEventListener('visibilitychange', ask);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) ask(); });
+    window.addEventListener('storage', function (e) { if (e.key === KEY) { known = true; draw(); } });
+    ask();
+  }
+  try { adminBadge(); } catch (e) { /* the page is as it was */ }
 })();
