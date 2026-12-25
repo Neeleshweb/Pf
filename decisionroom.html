@@ -1864,7 +1864,7 @@ textarea.field-err,.cd-want-in.field-err{border-color:var(--red)!important;box-s
 .fc-title,.cd-title,.fc-dec,.ex-q,.cd-val{overflow-wrap:anywhere}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/pjl-standing.js?v=3"></script><!-- M1 b6-1: strikes, pauses and today's limits, silent while the moderator is off -->
+  <script src="/pjl-standing.js?v=4"></script><!-- M1 b6-1: strikes, pauses and today's limits, silent while the moderator is off -->
 <style>
   /* ---- product-site nav buttons + leave-site modal ---- */
   .ca-flag{width:19px;height:10px;border-radius:2px;vertical-align:middle;box-shadow:0 0 0 1px rgba(0,0,0,.10)}
@@ -3119,7 +3119,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     var show=function(r, dr){ var ok=!!(r&&r.ok&&r.post), data=dr?(dr.data||{}):ok?drReplyFromPost(r.post):null;
       if(!data){ drDeepOpenCase(cid); return; }
       if(ok && !data.vis) data.vis=r.post.p_visibility||''; if(ok) data.upd=true;
-      drDeepOpenCase(cid); pendingRespDraft={ caseId:cid, id:dr?dr.id:null, data:data, told:ok&&r.status==='refused', why:ok?(r.note||''):'' }; };
+      drDeepOpenCase(cid); pendingRespDraft={ caseId:cid, id:dr?dr.id:null, data:data, told:ok&&r.status==='refused'&&!(r.taken_down&&!r.still_down), down:!!(ok&&r.taken_down&&r.still_down), why:ok?(r.note||''):'' }; if(ok&&r.still_down) drDownMark(true); };
     SB.rpc('pjl_mod_my_post',{p_ref:ref}).then(function(q){ var r=q&&!q.error?q.data:null; if(dft){ show(r, dft); return; }
       var id=respDraftFor[cid]; if(!id){ show(r, null); return; }
       SB.rpc('dr_draft_get',{p_id:id}).then(function(x){ var o=(x&&x.data)||{}; show(r, o.data?{ id:id, data:o.data }:null); }, function(){ show(r, null); }); }, function(){ show(null, dft||null); });
@@ -3207,7 +3207,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       if(!d){ if(typeof toast==='function') toast('Couldn\u2019t load that case.'); return; }
       if(!d.is_mine){ if(typeof toast==='function') toast('You can only edit your own case.'); return; }
       if(d.status==='closed'){ if(typeof toast==='function') toast('Reopen this case before editing it.'); return; }
-      editCaseId=caseId; caseDraftId=null; editDraftId=draft?draft.id:null;
+      editCaseId=caseId; caseDraftId=null; editDraftId=draft?draft.id:null; drEditDown=!!d.taken_down; if(drEditDown) drDownMark(true);
       form.innerHTML=''; buildForm();
       /* M1 8b-0.1: "Edit your case again" fills the form with the edit that was not published. Once the case has
          answers its asks stay as they are live (they are locked). */
@@ -3216,9 +3216,10 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       var answered=prefillFromCase(mine?Object.assign({}, d, mine):d);
       if(draft){ var dd=Object.assign({}, draft.data), ch=Object.assign({}, dd.chips); if(answered){ delete ch['f-help']; dd.free_asks=(d.free_asks||[]).slice(); }   /* M1 b6-2: the asks stay locked */
         dd.chips=ch; Object.keys(ch).forEach(function(k){ ensureChips(k, ch[k]); }); applyCaseDraft(dd); }
-      var sb=document.getElementById('f-submit'); if(sb) sb.textContent='Save changes';
+      var sb=document.getElementById('f-submit'); if(sb) sb.textContent=drEditDown?'Send the new version':'Save changes';
       var cx=document.getElementById('f-cancel'); if(cx) cx.onclick=function(){ if(editDraftId){ drEditKeepClose(); return; } editCaseId=null; if(form) form.innerHTML=''; closeSubmit(); };
-      form.insertAdjacentHTML('afterbegin','<div class="edit-banner">\u270E You\u2019re editing a live case. '+(answered?'PMs have already answered the earlier version \u2014 your <b>asks are locked</b>, but everything else is editable.':'No responses yet \u2014 edit freely.')+' Anonymity can\u2019t be changed after posting.</div>'
+      if(drEditDown) form.insertAdjacentHTML('afterbegin','<div class="edit-banner">A person took this case down, and nobody else can see it. <b>Why:</b> '+escHtml(drStop(d.taken_down))+' Change it, then send it again: a person looks at the new version, usually within 24 hours.'+(answered?' PMs have already answered it, so your <b>asks are locked</b>.':'')+'</div>'+(draft?'<div class="edit-banner">Your changes from Your drafts are filled in.</div>':''));   /* M1 b6-5 (279) */
+      else form.insertAdjacentHTML('afterbegin','<div class="edit-banner">\u270E You\u2019re editing a live case. '+(answered?'PMs have already answered the earlier version \u2014 your <b>asks are locked</b>, but everything else is editable.':'No responses yet \u2014 edit freely.')+' Anonymity can\u2019t be changed after posting.</div>'
         +(mine?'<div class="edit-banner">Your last edit was not published. <b>Why:</b> '+(again.note?escHtml(drStop(again.note)):'no reason was added.')+' It is filled in below. Change it, then save again.</div>':'')
         +(draft?'<div class="edit-banner">Your changes from Your drafts are filled in. The live case is as it was until you save them.</div>':''));
       ov.classList.toggle('over', !!(cov && cov.classList.contains('dl-open')));   /* M1 8b-3 */
@@ -3243,7 +3244,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       if(btn){ btn.disabled=false; btn.textContent='Save changes'; }
       var o=(res&&res.data)||{};
       if(o.ok) drEditSaved();   /* M1 b6-2 */
-      if(o.ok && o.queued){ editCaseId=null; if(form) form.innerHTML=''; closeSubmit(); drModWaiting(o, true); loadMyCases(); }   /* M1 8b: the edit waits for a quick check */
+      if(o.ok && o.queued){ if(drEditDown){ o._down=true; drDownMark(true); } editCaseId=null; if(form) form.innerHTML=''; closeSubmit(); drModWaiting(o, true); loadMyCases(); }   /* M1 8b: the edit waits for a quick check */
       else if(o.ok){ var cid=editCaseId; editCaseId=null; if(form) form.innerHTML=''; closeSubmit(); drModLive(true); if(typeof toast==='function') toast('Your case was updated.'); loadFeed(true); loadMyCases(); if(typeof loadLibrary==='function') loadLibrary(true); if(typeof openCase==='function') openCase(cid); }
       else if(o.error==='moderation'){ drModAnswer(o); }   /* M1 8b */
       else { drModClose(); err.textContent=(drModStop(o)&&o.message)||reasonMsg(o.reason||'error'); if(drModStop(o)&&window.pjlStanding) pjlStanding.refresh(); }
@@ -3673,7 +3674,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     detachFrom(list);
     var rows=myCasesData||[];
     drRenderWait();   /* M1 8b: posts waiting for a quick check (only while the moderator is on) */
-    if(!rows.length && !(myWaitData||[]).length){ w.style.display='none'; return; }
+    if(!rows.length && !(myWaitData||[]).length && !(myDownData||[]).length){ w.style.display='none'; return; }
     w.style.display='';
     var fbw=document.getElementById('myc-filter'); if(fbw) fbw.style.display=rows.length?'':'none';
     if(!rows.length){ list.innerHTML=''; return; }
@@ -3745,7 +3746,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     SB.rpc('dr_get_case',{p_id:id}).then(function(res){
       var m=document.getElementById('case-detail'); if(!m) return;
       var d=(res&&res.data&&res.data.ok)?res.data['case']:null;
-      if(!d){ m.innerHTML='<p class="cd-miss">This case isn\u2019t available.</p>'; if(pendingRespDraft && pendingRespDraft.caseId===id && pendingRespDraft.told){ m.insertAdjacentHTML('afterbegin', drWhyHtml(pendingRespDraft.why)); pendingRespDraft=null; } }
+      if(!d){ m.innerHTML='<p class="cd-miss">This case isn\u2019t available.</p>'; if(pendingRespDraft && pendingRespDraft.caseId===id && pendingRespDraft.told){ m.insertAdjacentHTML('afterbegin', drWhyHtml(pendingRespDraft.why, pendingRespDraft.down)); pendingRespDraft=null; } }
       else {
         var opts=(d.options||[]).map(function(o,i){ return '<div class="cd-opt"><span>'+('ABCDE'.charAt(i)||'\u2022')+'</span>'+escHtml(o)+'</div>'; }).join('');
         var help=(d.help_types||[]).map(function(h){ return '<span class="cd-chip y">'+escHtml(helpLabel(h))+'</span>'; }).join('');
@@ -4142,7 +4143,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     if(w){ if(v.mine || respTyped()>0) drWaitPut(v.el, w, !!v.mine); else renderRespondArea(v.el, v.d, v.mine); }
     else if(v.mine) c.parentNode.removeChild(c); else loadResponses(v.d); }
   /* why a reply was not published, above the form it goes back into */
-  function drWhyHtml(why){ return '<div class="mod-banner"><b>Your reply was not published.</b> '+(why?escHtml(drStop(why)):'No reason was added.')+'</div>'; }
+  function drWhyHtml(why, down){ return '<div class="mod-banner"><b>'+(down?'A person took your reply down.':'Your reply was not published.')+'</b> '+(why?escHtml(drStop(why)):'No reason was added.')+(down?' Nobody else can see it any more. Change it, then send it again: a person looks at the new version, usually within 24 hours.':'')+'</div>'; }
   function renderRespondArea(el, d, mine){
     respView={ el:el, d:d, mine:mine };
     var back=(pendingRespDraft && pendingRespDraft.caseId===(d&&d.id))?pendingRespDraft:null;   /* M1 b6-2 */
@@ -4158,7 +4159,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       } else { el.innerHTML=''; }
       return;
     }
-    if(d.status!=='live'){ el.innerHTML=((back&&back.told)?drWhyHtml(back.why):'')+'<p class="cd-resp-empty">This case is closed to new responses.</p>'; if(back&&back.told) pendingRespDraft=null; return; }
+    if(d.status!=='live'){ el.innerHTML=((back&&back.told)?drWhyHtml(back.why, back.down):'')+'<p class="cd-resp-empty">This case is closed to new responses.</p>'; if(back&&back.told) pendingRespDraft=null; return; }
     if(!currentUser){ el.innerHTML='<div class="cd-signin"><p>Sign in to add your structured response \u2014 you post under your alias, not your name.</p><button type="button" class="btn-primary" id="cd-signin-btn">Sign in to respond</button></div>'; var sb=document.getElementById('cd-signin-btn'); if(sb) sb.onclick=function(){ openSignIn(); }; return; }
     var waits=drWaitOf(d.id);
     if(waits && !mine && !back){ curRespCaseId=null; el.innerHTML=''; drWaitPut(el, waits, false); drWaitFresh(); return; }   /* M1 b6-2 (250) */
@@ -4208,7 +4209,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     if(back && !mine){ applyResponseDraft(back.data); if(back.id){ respDraftId=back.id; respDraftFor[d.id]=back.id; } pendingRespDraft=null; }
     /* M1 b6-2: an update that was not published, taken back or stopped goes back into "Update your response" (only drafts of these kinds) */
     else if(back && (back.data.upd || back.data.from_moderation)){ applyResponseDraft(back.data, true); if(back.id) respDraftFor[d.id]=back.id; pendingRespDraft=null; }
-    if(back && back.told) el.querySelector('.cd-form').insertAdjacentHTML('afterbegin', drWhyHtml(back.why));
+    if(back && back.told) el.querySelector('.cd-form').insertAdjacentHTML('afterbegin', drWhyHtml(back.why, back.down));
     if(waits){ drWaitPut(el, waits, !!mine); drWaitFresh(); }
     var rsv=document.getElementById('rf-save'); if(rsv) rsv.onclick=function(){ var err=document.getElementById('rf-err'); if(respTyped()<10){ if(err) err.textContent='Write a little more before saving a draft.'; return; } if(err) err.textContent=''; saveRespDraft(false); };
     if(!mine) maybeRestoreRespDraft();
@@ -4260,7 +4261,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
         if(!r.ok){ if(btn){ btn.disabled=false; btn.textContent=isUpdate?'Update response':'Post response'; }
           if(r.error==='moderation'){ if(!drModCtx||!drModCtx.reply) drModCtx=drReplyCtx(d, isUpdate, doPost); drModAnswer(r); return; }   /* M1 b6-2 */
           drModClose(); if(err) err.textContent=(drModStop(r)&&r.message)||respErr(r.reason); if(drModStop(r)&&window.pjlStanding) pjlStanding.refresh(); return; }
-        var done=function(){ if(r.queued){ drModOn=true; if(!drModCtx||!drModCtx.reply) drModCtx=drReplyCtx(d, isUpdate, doPost); drWaitAdd(r, d); drModWaiting(r, isUpdate); }   /* M1 b6-2: it waits for a quick check */
+        var done=function(){ if(r.queued){ if(!drModOn) drDownMark(true); drModOn=true; if(!drModCtx||!drModCtx.reply) drModCtx=drReplyCtx(d, isUpdate, doPost); drWaitAdd(r, d); drModWaiting(r, isUpdate); }   /* M1 b6-2: it waits for a quick check */
           else { drModLive(isUpdate); if(typeof toast==='function') toast(isUpdate?'Response updated':'Response posted'); } var _rid0=respDraftId; respDraftId=null; respSaveQ=respSaveQ.then(function(){ var _rid=respDraftFor[d.id]||_rid0; delete respDraftFor[d.id]; if(_rid && SB) return SB.rpc('dr_draft_delete',{p_id:_rid}).then(function(){ loadDrafts(); },function(){ loadDrafts(); }); }); curRespCaseId=null; loadResponses(d); loadFeed(true); loadMyCases(); };
         Promise.all([SB.rpc('dr_set_response_meta',{p_case_id:d.id,p_ask_next:asknext,p_next_step:nextstep}).then(function(){},function(){}), (faAns.length?SB.rpc('dr_set_response_free_asks',{p_case_id:d.id,p_answers:faAns}).then(function(){},function(){}):Promise.resolve())]).then(done,done);
       }).catch(function(){ drModClose(); if(err) err.textContent='Something went wrong. Try again.'; if(btn){ btn.disabled=false; btn.textContent=isUpdate?'Update response':'Post response'; } });
@@ -4414,7 +4415,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     var curList=host.querySelector('.notif-list'), keepTop=curList?curList.scrollTop:0;
     var badge=unread>0?'<span class="bell-badge">'+(unread>9?'9+':unread)+'</span>':'';
     bellItems={}; items.forEach(function(n){ if(n&&n.id) bellItems[n.id]=n; });
-    var list=items.length?items.map(function(n){ return '<button type="button" class="notif-item'+(n.read?'':' unread')+'" data-id="'+escHtml(n.id)+'" data-case="'+escHtml(n.case_id||'')+'" data-kind="'+escHtml(n.kind||'')+'" data-resp="'+escHtml(n.response_id||'')+'"><span class="notif-dot"></span><span class="notif-txt"><span class="notif-body">'+notifBody(n)+'</span>'+((n.kind==='mod_refused'||n.kind==='mod_reply_refused')?'<span class="notif-cta">See why and fix it \u2192</span>':(/^pause_/.test(n.kind||'')&&window.pjlStanding&&pjlStanding.get())?'<span class="notif-cta">How strikes work \u2192</span>':'')+'<span class="notif-time">'+bellAgo(n.created_at)+'</span></span></button>'; }).join('')+((items.length>=notifLimit && notifLimit<300)?'<button type="button" class="notif-more" id="notif-more">Show older notifications</button>':''):'<div class="notif-empty">No notifications yet. You\u2019ll hear here when your case gets a response, is marked helpful, or is closed.</div>';
+    var list=items.length?items.map(function(n){ return '<button type="button" class="notif-item'+(n.read?'':' unread')+'" data-id="'+escHtml(n.id)+'" data-case="'+escHtml(n.case_id||'')+'" data-kind="'+escHtml(n.kind||'')+'" data-resp="'+escHtml(n.response_id||'')+'"><span class="notif-dot"></span><span class="notif-txt"><span class="notif-body">'+notifBody(n)+'</span>'+((n.kind==='mod_refused'||n.kind==='mod_reply_refused')?'<span class="notif-cta">'+(drIsDown(n)?'See why and bring it back':'See why and fix it')+' \u2192</span>':(/^pause_/.test(n.kind||'')&&window.pjlStanding&&pjlStanding.get())?'<span class="notif-cta">How strikes work \u2192</span>':'')+'<span class="notif-time">'+bellAgo(n.created_at)+'</span></span></button>'; }).join('')+((items.length>=notifLimit && notifLimit<300)?'<button type="button" class="notif-more" id="notif-more">Show older notifications</button>':''):'<div class="notif-empty">No notifications yet. You\u2019ll hear here when your case gets a response, is marked helpful, or is closed.</div>';
     host.innerHTML='<button type="button" class="bell-btn" id="bell-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>'+badge+'</button>'
       +'<div class="notif-panel'+(wasOpen?' open':'')+'" id="notif-panel"><div class="notif-h"><span>Notifications</span>'+(unread>0?'<button type="button" class="notif-readall" id="notif-readall">Mark all read</button>':'')+'</div><div class="notif-list">'+list+'</div></div>';
     var btn=document.getElementById('bell-btn'); if(btn) btn.onclick=function(e){ e.stopPropagation(); var p=document.getElementById('notif-panel'); if(p) p.classList.toggle('open'); };
@@ -4437,34 +4438,40 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
      member's own post with what they wrote, so "Edit and post again" fills the form for them. If it cannot be read
      (810 not run yet, or no connection) the window still shows the notice's own words and a way forward. */
   var bellItems={};
+  /* M1 b6-5 (276, 279): a post of yours that was live and that a person took down. It comes back when a person approves a new version, also while
+     the moderator is off. DOWN_KEY: this browser knows of one, so the page asks for the waiting posts then too (and only then) */
+  var DOWN_KEY='pmgutcheck_down', myDownData=[], drEditDown=false;
+  function drIsDown(n){ return /^A person took down /.test(String((n&&n.body)||'')); }
+  function drDownMark(on){ try{ if(on===undefined) return !!currentUser && localStorage.getItem(DOWN_KEY)===currentUser.id; if(on&&currentUser) localStorage.setItem(DOWN_KEY, currentUser.id); else localStorage.removeItem(DOWN_KEY); }catch(e){} return false; }
+  function drIsDownTarget(kind, id){ return (myDownData||[]).some(function(x){ return x.kind===kind && String(x.target)===String(id); }); }
   function closeRefusal(){ var o=document.getElementById('mr-ov'); if(!o) return; o.classList.remove('open'); setTimeout(function(){ if(o.parentNode) o.parentNode.removeChild(o); },200); }
   function drOpenRefusal(nid, cid){
-    var n=bellItems[nid]||{}, isEdit=!!cid;
+    var n=bellItems[nid]||{}, isEdit=!!cid, down=drIsDown(n); if(down) drDownMark(true);
     var ex=document.getElementById('mr-ov'); if(ex&&ex.parentNode) ex.parentNode.removeChild(ex);
     var o=document.createElement('div'); o.id='mr-ov'; o.className='dr-confirm-ov';
-    o.innerHTML='<div class="share-modal" role="dialog" aria-modal="true" aria-labelledby="mr-h"><div class="share-h" id="mr-h">'+(isEdit?'We could not publish your edit':'We could not publish your case')+'</div><div id="mr-b"><p class="share-sub">Loading\u2026</p></div></div>';
+    o.innerHTML='<div class="share-modal" role="dialog" aria-modal="true" aria-labelledby="mr-h"><div class="share-h" id="mr-h">'+(down?'Your case was taken down':isEdit?'We could not publish your edit':'We could not publish your case')+'</div><div id="mr-b"><p class="share-sub">Loading\u2026</p></div></div>';
     document.body.appendChild(o);
     requestAnimationFrame(function(){ o.classList.add('open'); });
     o.addEventListener('click', function(e){ if(e.target===o) closeRefusal(); });
     var esc=function(e){ if(e.key==='Escape'){ document.removeEventListener('keydown', esc); closeRefusal(); } }; document.addEventListener('keydown', esc);
     function show(r){
       var b=document.getElementById('mr-b'); if(!b) return;
-      var ok=!!(r&&r.ok&&r.post), note=ok?(r.note||''):'';
+      var ok=!!(r&&r.ok&&r.post), note=ok?(r.note||''):'', back=ok&&r.taken_down&&!r.still_down; if(ok&&r.taken_down){ down=true; var hh=document.getElementById('mr-h'); if(hh) hh.textContent=back?'Your case can be seen again':'Your case was taken down'; }   /* M1 b6-5 */
       var html=ok
         ?('<p class="share-sub">\u201C'+escHtml(r.title||'')+'\u201D</p>'
           +'<div class="mr-why"><div class="mr-why-l">Why</div><div class="mr-why-t">'+(note?escHtml(note):'No reason was added.')+'</div></div>'
-          +'<p class="mr-next">'+(isEdit?'Your case is still live as it was. Change what the reason asks for, then save your edit again.':'Nothing was posted. Change what the reason asks for, then post it again. It is checked again before it goes live.')+'</p>')
+          +'<p class="mr-next">'+(back?'Everybody can see it again. There is nothing you need to do.':down?'Nobody else can see it any more. To bring it back, change what the reason asks for and send it again. A person looks at the new version, usually within 24 hours, and then everybody can see it again.':isEdit?'Your case is still live as it was. Change what the reason asks for, then save your edit again.':'Nothing was posted. Change what the reason asks for, then post it again. It is checked again before it goes live.')+'</p>')
         :('<div class="mr-why"><div class="mr-why-l">The notice</div><div class="mr-why-t">'+escHtml(n.body||'')+'</div></div>'
           +'<p class="mr-next">We could not load what you wrote just now. '+(isEdit?'You can still open your case and edit it.':'You can start the case again.')+'</p>');
-      html+='<div class="share-act"><button type="button" class="btn-primary" id="mr-go">'+(isEdit?(ok?'Edit your case again':'Edit your case'):(ok?'Edit and post again':'Start a new case'))+'</button>'
-        +(isEdit?'<button type="button" class="btn-ghost" id="mr-view">View your case</button>':'')
+      html+='<div class="share-act"><button type="button" class="btn-primary" id="mr-go">'+(back?'Edit your case':down?'Change it and send it again':isEdit?(ok?'Edit your case again':'Edit your case'):(ok?'Edit and post again':'Start a new case'))+'</button>'
+        +(isEdit&&(!down||back)?'<button type="button" class="btn-ghost" id="mr-view">View your case</button>':'')
         +'<button type="button" class="btn-ghost" id="mr-x">Close</button></div>';
       b.innerHTML=html;
       document.getElementById('mr-x').onclick=closeRefusal;
       var v=document.getElementById('mr-view'); if(v) v.onclick=function(){ closeRefusal(); drDeepOpenCase(cid); };
       document.getElementById('mr-go').onclick=function(){
         closeRefusal();
-        if(isEdit){ drOpenEdit(cid, ok?{post:r.post, note:note}:null); return; }
+        if(isEdit){ drOpenEdit(cid, ok&&!back?{post:r.post, note:note, down:down}:null); return; }
         if(ok) drRepostRefused(r.post, note); else drOpenSubmit();
       };
     }
@@ -4610,7 +4617,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       }
   }
   /* M1 b6-2: stopped. A pause, a read-only account, or nothing left today: the text is kept, and the window that fits opens */
-  function drModStop(o){ return !!o && ['paused','banned','kind_limit'].indexOf(o.error||o.reason)>=0; }
+  function drModStop(o){ return !!o && ['paused','banned','kind_limit','check_limit'].indexOf(o.error||o.reason)>=0; }
   function drModStopped(ctx, o){ var P=window.pjlStanding, kind=ctx.reply?'reply':'case'; drModCtx=null;
     ctx.keep(function(ok){ drModClose(); if(P && P.tell(kind, { saved:ok })) return; var e=document.getElementById(ctx.reply?'rf-err':'f-err'); if(e) e.textContent=o.message||'You can\u2019t post right now.'; }); }
   /* asked before the form's own checks, so nobody corrects a box for nothing. The database is asked once more first: the day may
@@ -4630,7 +4637,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     drModPanel('waiting', DRM_AI+'<div class="mc-ico">\u23F3</div><div class="share-h">'+escHtml(o.label||(pend?'Pending a quick check':'Waiting for a quick check'))+'</div>'
       +(lab?'<div class="mc-lab wait">'+escHtml(lab)+'</div>':'')
       +'<p class="share-sub">'+escHtml(o.message||'')+'</p>'
-      +'<p class="mr-next">'+(re?(isEdit?'Your live reply stays as it was until then.':'Nobody else sees it until then.')+' You can see it, or take it back, under this case and under Your cases.':(isEdit?'Your case stays live as it was until then.':'Nothing is public until then.')+' You can see it, or take it back, under Your cases.')+'</p>'
+      +'<p class="mr-next">'+(re?(isEdit?'Your live reply stays as it was until then.':'Nobody else sees it until then.')+' You can see it, or take it back, under this case and under Your cases.':(isEdit?(drEditDown||drIsDownTarget('edit',editCaseId)||o._down?'Nobody else can see your case until then.':'Your case stays live as it was until then.'):'Nothing is public until then.')+' You can see it, or take it back, under Your cases.')+'</p>'
       +'<div class="share-act">'+drModBtn('mc-x','OK',true)+'</div>', true);
     drModOnClick('mc-x', drModClose); drModCtx=null;
   }
@@ -4675,8 +4682,8 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
     var dup=(code==='duplicate' && m.duplicate_of && /^dr/.test(String(m.duplicate_of)))?String(m.duplicate_of):'';
     var next=re?(isEdit?'Your live reply stays as it was. ':'')+(ro?(isEdit?'':'Nothing was posted.'):na?(isEdit?'Saving this update as a private draft\u2026':'Nothing was posted. Saving it as a private draft\u2026')
                      :(isEdit?'':'Nothing was posted yet. ')+'Your text is still in the boxes, with a note beside each part to change.')
-      :ro&&!isEdit?'Nothing was posted.':na?(isEdit?'Your case is still live as it was. Nothing in it changed.':'Nothing was posted. Saving it as a private draft\u2026')
-               :(isEdit?'Your case is still live as it was. Your edit is still in the form, with a note beside each part to change.':'Nothing was posted yet. Your text is still in the form, with a note beside each part to change.');
+      :ro&&!isEdit?'Nothing was posted.':na?(isEdit?(drEditDown?'Nobody else can see your case yet. Nothing in it changed.':'Your case is still live as it was. Nothing in it changed.'):'Nothing was posted. Saving it as a private draft\u2026')
+               :(isEdit?(drEditDown?'Nobody else can see your case yet.':'Your case is still live as it was.')+' Your edit is still in the form, with a note beside each part to change.':'Nothing was posted yet. Your text is still in the form, with a note beside each part to change.');
     drModPanel(na?'not_allowed':'needs_fix', DRM_AI
       +'<div class="share-h">'+(ro?'This account can only read':off?'Your posting is paused'+(long?' for '+escHtml(long):''):na?(re?(isEdit?'We can\u2019t publish this update':'We can\u2019t publish this reply'):isEdit?'We can\u2019t publish this edit':'We can\u2019t publish this case'):'Needs a fix before it goes live')+'</div>'
       +(lab?'<div class="mc-lab">'+escHtml(lab)+'</div>':'')
@@ -4737,23 +4744,28 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
   /* My cases: your posts waiting for a quick check, with "Take it back" */
   function drLoadWait(){
     if(!SB||!currentUser) return;
-    var had=(myWaitData||[]).length>0;
+    var had=(myWaitData||[]).length>0||(myDownData||[]).length>0;
     SB.rpc('pjl_mod_is_on').then(function(r){ drModOn=!!(r&&!r.error&&r.data===true);
       if(window.pjlStanding) pjlStanding.heard(drModOn, SB, currentUser);   /* M1 b6-1 */
-      if(!drModOn){ myWaitData=[]; if(had){ renderMyCases(); drWaitSync(); } return; }
+      if(!drModOn && !drDownMark()){ myWaitData=[]; myDownData=[]; if(had){ renderMyCases(); drWaitSync(); } return; }
       SB.rpc('pjl_mod_my_queue').then(function(q){ var rows=(q&&!q.error&&Array.isArray(q.data))?q.data:[];
-        myWaitData=drWaitRows(rows);
-        if(had || myWaitData.length) renderMyCases(); drWaitSync(); }, function(){}); }, function(){});
+        myWaitData=drWaitRows(rows); myDownData=rows.filter(function(x){ return x&&x.taken_down; }); if(q&&!q.error&&!myDownData.length&&!drModOn) drDownMark(false);
+        if(had || myWaitData.length || myDownData.length) renderMyCases(); drWaitSync(); }, function(){}); }, function(){});
   }
   function drRenderWait(){
     var host=document.getElementById('myc-wait'), rows=myWaitData||[]; if(!host) return;
-    if(!rows.length){ host.innerHTML=''; return; }
-    host.innerHTML='<div class="myc-wait-h">Waiting for a quick check</div><div class="myc-wait-list">'+rows.map(function(x){ var pend=x.status==='pending';
+    var down=(myDownData||[]).filter(function(x){ return !rows.some(function(y){ return y.kind===x.kind && String(y.target)===String(x.target); }); });   /* M1 b6-5: its new version waits already: that card says it */
+    if(!rows.length && !down.length){ host.innerHTML=''; return; }
+    host.innerHTML=(down.length?'<div class="myc-wait-h">Taken down by a person</div><div class="myc-wait-list">'+down.map(function(x){ return '<div class="myc-wcard" data-down="'+escHtml(x.id)+'"><div class="myc-wtop"><span class="myc-wst" style="color:var(--red)">Taken down</span><span class="myc-wkind">'+(x.kind==='reply'?'Your reply to this case':'Your case')+'</span>'+fcDate(x.decided_at||x.created_at,'Taken down')+'</div>'
+        +'<div class="myc-wt">'+escHtml(x.title||'Untitled')+'</div><div class="myc-wn"><b>Why:</b> '+escHtml(drStop(x.note||'no reason was added'))+' Nobody else can see it any more.</div>'
+        +'<button type="button" class="btn-primary myc-wdown" data-q="'+escHtml(x.id)+'" data-kind="'+escHtml(x.kind)+'" data-cid="'+escHtml(x.target)+'">Change it and send it again</button></div>'; }).join('')+'</div>':'')
+      +(!rows.length?'':'<div class="myc-wait-h">Waiting for a quick check</div><div class="myc-wait-list">'+rows.map(function(x){ var pend=x.status==='pending';
       return '<div class="myc-wcard" data-q="'+escHtml(x.id)+'"><div class="myc-wtop"><span class="myc-wst">'+escHtml(x.label||(pend?'Pending a quick check':'Waiting for a quick check'))+'</span>'
-        +'<span class="myc-wkind">'+(x.kind==='edit'?'An edit to your live case':x.kind==='reply'?'Your reply to this case':'A new case')+'</span>'+fcDate(x.created_at,'Sent')+'</div>'
+        +'<span class="myc-wkind">'+(x.kind==='edit'?(drIsDownTarget('edit',x.target)?'The new version of a case that was taken down':'An edit to your live case'):x.kind==='reply'?'Your reply to this case':'A new case')+'</span>'+fcDate(x.created_at,'Sent')+'</div>'
         +'<div class="myc-wt">'+escHtml(x.title||'Untitled')+'</div>'
-        +'<div class="myc-wn">'+(pend?'We\u2019ll publish it automatically in a few minutes.':'A person checks it first, usually within 24 hours. We\u2019ll let you know.')+(x.kind==='edit'?' Your case stays live as it was until then.':'')+'</div>'
-        +'<button type="button" class="btn-ghost myc-wback" data-q="'+escHtml(x.id)+'" data-kind="'+escHtml(x.kind)+'">Take it back</button></div>'; }).join('')+'</div>';
+        +'<div class="myc-wn">'+(pend?'We\u2019ll publish it automatically in a few minutes.':'A person checks it first, usually within 24 hours. We\u2019ll let you know.')+(x.kind==='edit'?(drIsDownTarget('edit',x.target)?' Nobody else can see your case until then.':' Your case stays live as it was until then.'):'')+'</div>'
+        +'<button type="button" class="btn-ghost myc-wback" data-q="'+escHtml(x.id)+'" data-kind="'+escHtml(x.kind)+'">Take it back</button></div>'; }).join('')+'</div>');
+    [].slice.call(host.querySelectorAll('.myc-wdown')).forEach(function(b){ b.onclick=function(){ var q=b.getAttribute('data-q'), cid=b.getAttribute('data-cid'); if(b.getAttribute('data-kind')==='reply') drOpenRefusedReply(q, cid); else drOpenRefusal(q, cid); }; });
     [].slice.call(host.querySelectorAll('.myc-wback')).forEach(function(b){ b.onclick=function(){ drTakeBack(b); }; });
   }
   function drTakeBack(b){
