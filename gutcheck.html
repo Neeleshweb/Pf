@@ -4154,7 +4154,7 @@ function gcvView(id){ var n=gcvNow[id], r=gcvRows[id], m=null; if(!n && !r) retu
   if(r && !(n && n.s==='answer')) fix=r.status==='fix';
   var held=!!m&&m.verdict==='suspicious' || !!(r && (r.waiting_for==='held'||r.waiting_for==='appeal'));
   if(n && n.s==='spent') return { k:'spent', r:words, m:{}, conf:[], notes:[], box:'', t:n.t };   /* M1 b6-5 (275) */
-  return { ask:!!(r&&r.can_ask), asked:!!(r&&r.waiting_for==='appeal'), k:fix?(m&&m.verdict==='approved'?'conf':'fix'):held?'held':(n&&n.s==='late')?'late':'waits', r:words, m:m||{}, conf:conf, notes:(m&&m.field_notes)||[], box:(n&&n.box)||'' }; }
+  return { down:!!(r&&r.taken_down), ask:!!(r&&r.can_ask), asked:!!(r&&r.waiting_for==='appeal'), k:fix?(m&&m.verdict==='approved'?'conf':'fix'):held?'held':(n&&n.s==='late')?'late':'waits', r:words, m:m||{}, conf:conf, notes:(m&&m.field_notes)||[], box:(n&&n.box)||'' }; }
 function gcvKind(k){ var x=(window.gcmConfKinds||{})[k]; return x||['a confidential detail','[removed]']; }
 function gcvHtml(id, inJournal){ var v=gcvView(id), P=window.pjlStanding, st=(P&&P.get())||{}, stop=st.state==='paused'?'paused':(st.state==='banned'||st.state==='review')?'ro':'', m=v.m, h, act='';
   if(v.k==='checking') return '<div class="gcv-quiet">\u2728 Checking your reason\u2026</div>';
@@ -4195,8 +4195,8 @@ function gcvAsk(e){ var id=e._did, err=e.querySelector('.gcv-err'), bs=[].slice.
   SB.rpc('pjl_mod_ask_reason',{ p_dilemma_id:id }).then(function(r){ var o=(r&&!r.error&&r.data)||{}; if(!o.ok){ fail(o.message||'It could not be sent just now. Please try again.'); return; } delete gcvNow[id]; gcvLoad(true); }, function(){ fail('It could not be sent just now. Please try again.'); }); }
 /* ---------- "Reword it" ---------- */
 function gcvEdit(e){ var v=gcvView(e._did); if(!v) return; var kept=gcvKept()['r:'+e._did]; e._edit=true; e._html='';
-  e.innerHTML='<div class="gcv-top"><span class="gcv-only">Only you can see this</span>'+GCV_AI+'</div><label class="gcv-h">Say why you picked your option<textarea class="gcv-t" maxlength="280"></textarea></label><p class="gcv-p">Your call stays as it is. '+(gcvOn?'The new words are checked, then other PMs can see them.':'Other PMs can see the new words at once.')+'</p>'
-    +'<div class="gcv-act">'+gcvBtn('send',gcvOn?'Check and show it':'Show it',true)+gcvBtn('cancel','Cancel')+'</div><p class="gcv-err" role="alert"></p>';
+  e.innerHTML='<div class="gcv-top"><span class="gcv-only">Only you can see this</span>'+(v.down?'<span class="gcv-ai">Checked by a person</span>':GCV_AI)+'</div><label class="gcv-h">Say why you picked your option<textarea class="gcv-t" maxlength="280"></textarea></label><p class="gcv-p">Your call stays as it is. '+(v.down?'A person looks at the new words, usually within 24 hours, then other PMs can see them.':gcvOn?'The new words are checked, then other PMs can see them.':'Other PMs can see the new words at once.')+'</p>'
+    +'<div class="gcv-act">'+gcvBtn('send',v.down?'Send it':gcvOn?'Check and show it':'Show it',true)+gcvBtn('cancel','Cancel')+'</div><p class="gcv-err" role="alert"></p>';
   var t=e.querySelector('.gcv-t'); t.value=(kept&&kept.r)||v.r||''; t.focus({ preventScroll:true }); }
 function gcvSend(e, words){ var id=e._did, v=gcvView(id), err=e.querySelector('.gcv-err'), bs=[].slice.call(e.querySelectorAll('button')), flat=function(s){ return String(s||'').replace(/\s+/g,' ').trim().toLowerCase(); };
   var fail=function(t){ if(err) err.textContent=t; bs.forEach(function(b){ b.disabled=false; }); };
@@ -4209,7 +4209,7 @@ function gcvSend(e, words){ var id=e._did, v=gcvView(id), err=e.querySelector('.
     if(!o.ok){ gcvKeep('r:'+id,{ r:words, t:Date.now() }); if(P) P.refresh(); fail((o.message||'Your new words could not be saved just now.')+' Your words are kept on this device.'); return; }
     gcvKeep('r:'+id, null); e._edit=false; if(gcvRows[id]) gcvRows[id].reason=words;   /* first saved, then checked, like the call itself: the other way round the day's last one could not be reworded */
     if(o.visible){ gcvPassed(id); gcvLoad(true); [].slice.call(document.querySelectorAll('.jr-reason')).forEach(function(m){ if(m._did===id) m.textContent='\u201C'+words+'\u201D'; }); toast('Other PMs can see your reason now.'); return; }
-    delete gcvNow[id]; if(gcvOn) gcvCheck(id, words); else gcvLoad(true); }, function(){ fail('Your new words could not be saved just now. They are still here: please try again.'); }); }
+    delete gcvNow[id]; if(gcvOn && !o.held) gcvCheck(id, words); else gcvLoad(true); }, function(){ fail('Your new words could not be saved just now. They are still here: please try again.'); }); }
 document.addEventListener('click', function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest('[data-gcv]'); if(!b) return; var e=b.closest('.gcv-box'), what=b.getAttribute('data-gcv'); ev.preventDefault();
   if(what==='first'){ var x=document.querySelector('#journal-mount .gcv-box')||document.querySelector('.gcv-box'); if(x){ x.scrollIntoView({ block:'center', behavior:'smooth' }); } else renderJournal(); return; }
   if(!e) return; if(what==='ask') gcvAsk(e); else if(what==='edit') gcvEdit(e); else if(what==='cancel'){ e._edit=false; gcvDraw(e._did); } else if(what==='send') gcvSend(e, e.querySelector('.gcv-t').value);
@@ -4858,6 +4858,7 @@ function notifText(n){
   if(t==='mod_refused' && d.taken_down && d.body) return escHtml(d.body)+'<span class="notif-cta">See why and post it again \u2192</span>';   /* M1 b6-5 (276): the whole message, in the admin's words */
   if(t==='mod_live' && d.body) return escHtml(d.body);
   if(t==='mod_refused') return 'We couldn\u2019t publish your dilemma <span class="notif-hl">'+escHtml(d.question||d.title||'')+'</span><span class="notif-cta">See why and fix it \u2192</span>';   /* M1 8c */
+  if(t==='mod_reason' && d.taken_down && d.body) return escHtml(d.body)+'<span class="notif-cta">See why and reword it \u2192</span>';   /* M1 b6-5 (280): the whole message, in the admin's words */
   if(t==='mod_reason') return 'Your reason on '+ttl+' isn\u2019t visible yet<span class="notif-cta">See why and reword it \u2192</span>';   /* M1 b6-4 */
   if(t==='pause_start' || t==='pause_end') return escHtml(d.body||(t==='pause_end'?'Your pause is over and you can post again.':'Posting is paused.'))+((window.pjlStanding && pjlStanding.get())?'<span class="notif-cta">How strikes work \u2192</span>':'');
   return 'Activity on '+ttl;
