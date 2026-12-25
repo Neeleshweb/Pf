@@ -1186,7 +1186,7 @@
 .arch-item.open::before{background:linear-gradient(90deg,#1f9c6f,#34d39a)}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/pjl-standing.js?v=3"></script><!-- M1 b6-1: strikes, pauses and today's limits, silent while the moderator is off -->
+  <script src="/pjl-standing.js?v=4"></script><!-- M1 b6-1: strikes, pauses and today's limits, silent while the moderator is off -->
 <style>
   /* ---- product-site nav buttons + leave-site modal ---- */
   .ca-flag{width:19px;height:10px;border-radius:2px;vertical-align:middle;box-shadow:0 0 0 1px rgba(0,0,0,.10)}
@@ -3820,6 +3820,8 @@ function renderMyDilemmas(){
   if(!all.length){
     wrap.innerHTML = '<div class="myq-h">\uD83D\uDCE4 Your dilemmas</div>'
       + '<div class="myq-empty"><p>You haven\u2019t posted a dilemma yet. Turn a real product fork you\u2019ve faced into a Gut Check \u2014 it goes live the moment you post it, and PMs can start voting right away.</p><button class="btn-primary" id="myq-submit" type="button">Post your first dilemma</button></div>';
+    if(gcvOn){ var e0=wrap.querySelector('.myq-empty p'); e0.innerHTML='You haven\u2019t posted a dilemma yet. Turn a real product fork you\u2019ve faced into a Gut Check. Our AI moderator works around the clock to keep this community safe and checks every post, usually in 2\u20135 seconds. If your dilemma follows our <button type="button" class="gcv-link" id="myq-rules">community guidelines</button>, it goes live right away and PMs can start voting. If something needs a change, nobody else sees it: we tell you what to change, and then you can post it again.';
+      gcvCss(); document.getElementById('myq-rules').onclick=function(){ if(window.pjlStanding) pjlStanding.rules(); }; }   /* M1 b6-5 (277). The link leads to the page of plan row 9 once it exists */
     var sb0 = document.getElementById('myq-submit'); if(sb0) sb0.onclick = function(){ var o = document.getElementById('open-submit'); if(o) o.click(); };
     wrap.style.display = ''; return;
   }
@@ -4004,21 +4006,22 @@ function gcmDeleteDilemma(id){
 }
 function gcmOpenRefused(n){
   var d=(n&&n.data)||{}, ref=String((n&&(n.ref_id||n.ref))||'');   /* gc_notif_list names it ref_id (D76) */
-  gcmPanel('refused', '<div class="gcm-h">We could not publish your dilemma</div><div id="gcm-rb"><p class="gcm-sub">Loading\u2026</p></div>', true);
+  var down=!!d.taken_down;   /* M1 b6-5 (276): it was live, and a person took it down */
+  gcmPanel('refused', '<div class="gcm-h">'+(down?'Your dilemma was taken down':'We could not publish your dilemma')+'</div><div id="gcm-rb"><p class="gcm-sub">Loading\u2026</p></div>', true);
   function show(r){
     var box=document.getElementById('gcm-rb'); if(!box) return;
     var ok=!!(r&&r.ok&&r.post), p=ok?r.post:{}, why=(ok&&r.note)?r.note:(d.note||d.label||'');
     var html=ok
       ?('<p class="gcm-sub">\u201C'+escHtml(r.title||p.p_question||'')+'\u201D</p>'
         +'<div class="gcm-why"><div class="gcm-why-l">Why</div><div class="gcm-why-t">'+(why?escHtml(why):'No reason was added.')+'</div></div>'
-        +'<p class="gcm-next">Nothing was posted. Change what the reason asks for, then post it again. It is checked again before it goes live.</p>')
+        +'<p class="gcm-next">'+(down?'Nobody else can see it any more. You can post it again as a new dilemma: your text is filled in for you, change what the reason asks for first.':'Nothing was posted. Change what the reason asks for, then post it again. It is checked again before it goes live.')+'</p>')
       :('<div class="gcm-why"><div class="gcm-why-l">The notice</div><div class="gcm-why-t">'+escHtml(d.question||'Your dilemma')+(why?'<br>'+escHtml(why):'')+'</div></div>'
         +'<p class="gcm-next">We could not load what you wrote just now. You can start the dilemma again.</p>');
-    box.innerHTML=html+'<div class="gcm-act">'+gcmBtn('gcm-go', ok?'Edit and post again':'Start a new dilemma', true)+gcmBtn('gcm-x','Close',false)+'</div>';
+    box.innerHTML=html+'<div class="gcm-act">'+gcmBtn('gcm-go', ok?(down?'Change it and post it again':'Edit and post again'):'Start a new dilemma', true)+gcmBtn('gcm-x','Close',false)+'</div>';
     gcmOn('gcm-x', gcmClose);
     gcmOn('gcm-go', function(){ gcmClose();
       if(!ok || typeof window.gcmOpenWith!=='function'){ var o=document.getElementById('open-submit'); if(o) o.click(); return; }
-      window.gcmOpenWith(gcmFromPost(p), null, why||'No reason was added.'); });
+      window.gcmOpenWith(gcmFromPost(p), null, why||'No reason was added.', down); });
   }
   if(!ref || !SB){ show(null); return; }
   SB.rpc('pjl_mod_my_post',{ p_ref:ref }).then(function(r){ show(r&&!r.error?r.data:null); }, function(){ show(null); });
@@ -4030,7 +4033,7 @@ function gcmOpenRefused(n){
    - gcvTap, the tap on "Lock my call", asks first where the member stands (today's calls, a read-only account). Then the seven functions
      run behind a cover: the result is seen when the call is saved, never before. A call that was not saved is undone (265).
    - gcvCheck lets the ai function look at the reason after the call. The call counts at once; the database (811) keeps the reason hidden
-     until it passes. The box "Only you can see this" stands under "How other PMs reasoned", wherever that list is drawn, and in the journal.
+     until it passes. The box "Only you can see this" stands under the heading "How other PMs reasoned", above every reason (b6-5, 270), and in the journal.
    - What a member wrote and could not send is kept in this browser, for this account, until it is sent (236). */
 var gcvOn=false, gcvRows={}, gcvNow={}, gcvBusy=false, gcvHold=null, gcvLate={}, gcvStyled=false;
 var GCV_KEPT='pmgutcheck_kept', GCV_MARK='pmgutcheck_hidden', GCV_AI='<span class="gcv-ai">\u2728 AI moderator</span>';
@@ -4110,7 +4113,7 @@ function gcvLast(d){ var P=window.pjlStanding, t=P?P.lastOne('vote'):'', r=docum
 
 /* ---------- the reason ---------- */
 /* the answer to "is the moderator on?", which every signed-in visit asks anyway (gcmLoadMine) */
-function gcvSet(on){ var was=gcvOn; gcvOn=on; if(on!==was && document.querySelector('#myq-wrap .myq-intro')) renderMyDilemmas(); return gcvLoad(); }
+function gcvSet(on){ var was=gcvOn; gcvOn=on; if(on!==was && document.querySelector('#myq-wrap .myq-intro, #myq-wrap .myq-empty')) renderMyDilemmas(); return gcvLoad(); }
 /* the member's reasons that only they can see (pjl_mod_my_reasons). While the moderator is off this is asked only in a browser that knows
    of one (GCV_MARK): it can still be reworded, and goes up at once then (134) */
 function gcvLoad(sure){ var who=currentUser&&currentUser.id;
@@ -4127,6 +4130,7 @@ function gcvCheck(id, rsn){ var P=window.pjlStanding, was=P?P.mark():null, tok={
   SB.functions.invoke('ai', { body:{ task:'moderate', input:{ kind:'vote_reason', dilemma_id:id, post:{ dilemma_id:id, reason:rsn, choice:String((GC.calls&&GC.calls[id])||'') } } } })
     .then(function(r){ return (r&&!r.error&&r.data)||null; }, function(){ return null; }).then(function(x){ clearTimeout(t); if(P && currentUser) P.heard(true, SB, currentUser); if(!mine()) return;
       var m=(x&&x.ok===true&&x.result&&x.result.verdict)?x.result:null;
+      if(!m && x && x.reason==='check_limit' && x.message){ gcvNow[id].s='spent'; gcvNow[id].t=x.message; gcvDraw(id); gcvLoad(); return; }   /* M1 b6-5 (275) */
       if(!m){ gcvNow[id].s='late'; gcvDraw(id); gcvLoad(); return; }   /* the database checks it again by itself */
       if(m.verdict==='approved' && !(m.confidential||[]).length){ gcvPassed(id); gcvLoad(); return; }
       (P?P.since(was):Promise.resolve({})).then(function(st){ if(!mine()) return; st=st||{};
@@ -4149,29 +4153,34 @@ function gcvView(id){ var n=gcvNow[id], r=gcvRows[id], m=null; if(!n && !r) retu
   var words=n?n.r:r.reason, conf=(m&&m.confidential)||[], fix=!!m&&(m.verdict==='needs_fix'||m.verdict==='not_allowed'||(m.verdict==='approved'&&conf.length>0));
   if(r && !(n && n.s==='answer')) fix=r.status==='fix';
   var held=!!m&&m.verdict==='suspicious' || !!(r && (r.waiting_for==='held'||r.waiting_for==='appeal'));
-  return { k:fix?(m&&m.verdict==='approved'?'conf':'fix'):held?'held':(n&&n.s==='late')?'late':'waits', r:words, m:m||{}, conf:conf, notes:(m&&m.field_notes)||[], box:(n&&n.box)||'' }; }
+  if(n && n.s==='spent') return { k:'spent', r:words, m:{}, conf:[], notes:[], box:'', t:n.t };   /* M1 b6-5 (275) */
+  return { ask:!!(r&&r.can_ask), asked:!!(r&&r.waiting_for==='appeal'), k:fix?(m&&m.verdict==='approved'?'conf':'fix'):held?'held':(n&&n.s==='late')?'late':'waits', r:words, m:m||{}, conf:conf, notes:(m&&m.field_notes)||[], box:(n&&n.box)||'' }; }
 function gcvKind(k){ var x=(window.gcmConfKinds||{})[k]; return x||['a confidential detail','[removed]']; }
 function gcvHtml(id, inJournal){ var v=gcvView(id), P=window.pjlStanding, st=(P&&P.get())||{}, stop=st.state==='paused'?'paused':(st.state==='banned'||st.state==='review')?'ro':'', m=v.m, h, act='';
   if(v.k==='checking') return '<div class="gcv-quiet">\u2728 Checking your reason\u2026</div>';
   h='<div class="gcv-top"><span class="gcv-only">Only you can see this</span>'+(m.person?'<span class="gcv-ai">Checked by a person</span>':GCV_AI)+'</div>'+(inJournal?'':'<div class="gcv-q">\u201C'+escHtml(v.r||'')+'\u201D</div>');
   if(v.k==='late' || v.k==='waits') return h+'<p class="gcv-p">'+(stop==='paused'?'Posting is paused until '+escHtml(P.until())+'. Your call counts. Your reason is checked by itself after the pause.'
     :stop?'This account can only read, so your reason stays hidden.':v.k==='late'?'We couldn\u2019t check your reason just now. It is checked again by itself in a few minutes. Until then only you can see it.':'Your reason waits for a quick check. That happens by itself in a few minutes. Until then only you can see it.')+'</p>';
+  if(v.k==='spent'){ var lv=st.limits&&st.limits.vote; return h+'<p class="gcv-p gcv-why">'+escHtml(v.t)+(lv&&lv.plan!=='pro'&&st.state==='ok'&&lv.tries_pro>lv.tries_limit?' Pro gives you up to '+lv.tries_pro+' of these a day.':'')+'</p>'; }   /* 275 */
+  if(v.k==='held' && v.asked) return h+'<p class="gcv-p">A person will look at your reason, usually within 24 hours. Your call counts.</p>';   /* 267 */
   if(v.k==='held') return h+(m.reason_label?'<span class="gcv-lab wait">'+escHtml(m.reason_label)+'</span>':'')+'<p class="gcv-p">'+escHtml(m.message||'A person will check your reason before other PMs see it, usually within 24 hours. Your vote already counts.')+'</p>'+(stop?'':'<div class="gcv-act">'+gcvBtn('edit','Reword it')+'</div>');
   var list=v.notes.map(function(n){ return '<li>'+escHtml(n.note)+'</li>'; }).concat(v.conf.map(function(x){ return '<li>\u201C'+escHtml(x.text)+'\u201D looks like '+escHtml(gcvKind(x.kind)[0])+'</li>'; }));
   h+=v.k==='conf'?'<div class="gcv-h">Check these details first</div><p class="gcv-p">They could identify your company, your customers or people. Your reason is otherwise fine, and your call counts.</p>'
     :(m.reason_label?'<span class="gcv-lab">'+escHtml(m.reason_label)+'</span>':'')+'<p class="gcv-p gcv-why">'+escHtml(m.message||'Other PMs can\u2019t see this reason as it is. Your vote still counts.')+'</p>'+(m.detail?'<p class="gcv-p"><b>The moderator\u2019s note:</b> '+escHtml(m.detail)+'</p>':'');
   if(list.length) h+='<ul class="gcv-list">'+list.join('')+'</ul>';
   h+=v.box;
-  if(stop==='paused') act='<p class="gcv-p">You can reword it after '+escHtml(P.until())+'.</p>'; else if(!stop) act='<div class="gcv-act">'+(v.k==='conf'?gcvBtn('rm','Remove them and check again',true)+gcvBtn('edit','Edit it myself'):gcvBtn('edit','Reword it',true))+'</div><p class="gcv-err" role="alert"></p>';
-  return h+act; }
+  if(stop==='paused') act='<p class="gcv-p">You can reword it after '+escHtml(P.until())+'.</p>'; else if(!stop) act='<div class="gcv-act">'+(v.k==='conf'?gcvBtn('rm','Remove them and check again',true)+gcvBtn('edit','Edit it myself'):gcvBtn('edit','Reword it',true))+'</div>'; if(v.k==='fix' && v.ask && stop!=='ro') act+='<p class="gcv-p gcv-ask">Think this is wrong? <button type="button" class="gcv-link" data-gcv="ask">Ask a person</button></p>';   /* M1 b6-5 (267): also in a pause, once, never for "ok" or "n/a" */
+  return h+act+(act?'<p class="gcv-err" role="alert"></p>':''); }
 function gcvBtn(what, label, main){ return '<button type="button" class="'+(main?'btn-primary':'btn-ghost')+'" data-gcv="'+what+'">'+label+'</button>'; }
-/* the box stands right after each list of reasons, and after the reason in the journal. Somebody who is typing in it is not disturbed */
+/* the box stands on top of each list of reasons, and after the reason in the journal. Somebody who is typing in it is not disturbed */
 function gcvDraw(id){ [].slice.call(document.querySelectorAll('.rv-reasons, .jr-reason')).forEach(function(m){ if(m._did && (id===undefined || m._did===id)) gcvPut(m); }); gcvHint(); }
-function gcvPut(m){ var id=m._did, jr=m.classList.contains('jr-reason'), v=gcvView(id), e=m.nextElementSibling, none=jr?null:m.querySelector('.rv-h + .rsn-empty'); if(!e || !e.classList.contains('gcv-box')) e=null;
-  if(!v){ if(e) e.parentNode.removeChild(e); return; } gcvCss();
-  if(none) none.textContent='No one else has explained their call yet.';
-  if(e && e._edit) return;
-  if(!e){ e=document.createElement('div'); e.className='gcv-box'; e._did=id; e._jr=jr; m.parentNode.insertBefore(e, m.nextSibling); }
+function gcvPut(m){ var id=m._did, jr=m.classList.contains('jr-reason'), v=gcvView(id), e=jr?m.nextElementSibling:m._gcv, none=jr?null:m.querySelector('.rsn-empty'); if(!e || !e.classList.contains('gcv-box')) e=null;   /* M1 b6-5 (270): inside the list, right under its heading */
+  if(!v){ if(e){ if(e.parentNode) e.parentNode.removeChild(e); if(!jr) m._gcv=null; } return; } gcvCss();
+  if(none && !none.parentNode.classList.contains('rsn-pane')) none.textContent='No one else has explained their call yet.';
+  if(!e){ e=document.createElement('div'); e.className='gcv-box'; e._did=id; e._jr=jr; if(jr) m.parentNode.insertBefore(e, m.nextSibling); else m._gcv=e; }
+  if(!jr){ var hd=m.querySelector('.rv-h'), at=hd?hd.nextSibling:m.firstChild; if(e.parentNode!==m || (hd && e.previousSibling!==hd)){ var on=document.activeElement, mine=on&&e.contains(on); m.insertBefore(e, at); if(mine) on.focus({ preventScroll:true }); } }   /* the list is drawn anew: the same box goes back, with what is typed in it */
+  var st=(window.pjlStanding&&pjlStanding.get())||{}, act=!e._edit&&(v.k==='fix'||v.k==='conf')&&(!st.state||st.state==='ok'); if(e.classList.contains('act')!==act) e.classList.toggle('act', act);   /* a red glow only when there is something to do */
+  if(e._edit) return;
   if(jr && v.r) m.textContent='\u201C'+v.r+'\u201D';
   var html=gcvHtml(id, jr); if(e._html!==html){ e._html=html; e.innerHTML=html; } }
 /* one quiet line above the journal, for somebody who closed the page before the answer came (268) */
@@ -4181,6 +4190,9 @@ function gcvHint(){ var j=document.getElementById('journal-mount'), e=j&&j.query
   var P=window.pjlStanding, st=P&&P.get(), go='See why'+(st&&st.state!=='ok'?'':' and reword '+(n===1?'it':'them'))+' \u2192';   /* no new words in a pause */
   var t=(n===1?'1 of your reasons isn\u2019t':n+' of your reasons aren\u2019t')+' visible to other PMs yet.'; if(!e){ e=document.createElement('div'); e.className='gcv-hint'; j.insertBefore(e, j.firstChild); }
   if(e._t!==t+go){ e._t=t+go; e.innerHTML='<span>'+t+'</span> <button type="button" class="gcv-link" data-gcv="first">'+go+'</button>'; } }
+/* M1 b6-5 (267): the reason goes to a person, with the strike it gave. The database says whether that is possible (can_ask) */
+function gcvAsk(e){ var id=e._did, err=e.querySelector('.gcv-err'), bs=[].slice.call(e.querySelectorAll('button')), fail=function(t){ if(err) err.textContent=t; bs.forEach(function(b){ b.disabled=false; }); }; bs.forEach(function(b){ b.disabled=true; });
+  SB.rpc('pjl_mod_ask_reason',{ p_dilemma_id:id }).then(function(r){ var o=(r&&!r.error&&r.data)||{}; if(!o.ok){ fail(o.message||'It could not be sent just now. Please try again.'); return; } delete gcvNow[id]; gcvLoad(true); }, function(){ fail('It could not be sent just now. Please try again.'); }); }
 /* ---------- "Reword it" ---------- */
 function gcvEdit(e){ var v=gcvView(e._did); if(!v) return; var kept=gcvKept()['r:'+e._did]; e._edit=true; e._html='';
   e.innerHTML='<div class="gcv-top"><span class="gcv-only">Only you can see this</span>'+GCV_AI+'</div><label class="gcv-h">Say why you picked your option<textarea class="gcv-t" maxlength="280"></textarea></label><p class="gcv-p">Your call stays as it is. '+(gcvOn?'The new words are checked, then other PMs can see them.':'Other PMs can see the new words at once.')+'</p>'
@@ -4200,13 +4212,13 @@ function gcvSend(e, words){ var id=e._did, v=gcvView(id), err=e.querySelector('.
     delete gcvNow[id]; if(gcvOn) gcvCheck(id, words); else gcvLoad(true); }, function(){ fail('Your new words could not be saved just now. They are still here: please try again.'); }); }
 document.addEventListener('click', function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest('[data-gcv]'); if(!b) return; var e=b.closest('.gcv-box'), what=b.getAttribute('data-gcv'); ev.preventDefault();
   if(what==='first'){ var x=document.querySelector('#journal-mount .gcv-box')||document.querySelector('.gcv-box'); if(x){ x.scrollIntoView({ block:'center', behavior:'smooth' }); } else renderJournal(); return; }
-  if(!e) return; if(what==='edit') gcvEdit(e); else if(what==='cancel'){ e._edit=false; gcvDraw(e._did); } else if(what==='send') gcvSend(e, e.querySelector('.gcv-t').value);
+  if(!e) return; if(what==='ask') gcvAsk(e); else if(what==='edit') gcvEdit(e); else if(what==='cancel'){ e._edit=false; gcvDraw(e._did); } else if(what==='send') gcvSend(e, e.querySelector('.gcv-t').value);
   else if(what==='rm'){ var v=gcvView(e._did), w=v?v.r:''; (v?v.conf:[]).forEach(function(c){ if(c.text) w=w.split(String(c.text)).join(gcvKind(c.kind)[1]); }); if(v && w!==v.r) gcvSend(e, w); else gcvEdit(e); } });
 if(window.pjlStanding) pjlStanding.changed=function(){ gcvDraw(); };
 function gcvCss(){ if(gcvStyled) return; gcvStyled=true; var s=document.createElement('style'); s.id='gcv-css';
   s.textContent='.gcv-hold #today-reveal:not(:empty){display:none}.gcv-wait{display:none;color:var(--muted);font-size:.92rem;padding:1rem 0 .2rem}.gcv-hold #today-reveal:not(:empty)+.gcv-wait{display:block}'
     +'.gcv-note{background:rgba(var(--red-rgb),.08);border:1px solid rgba(var(--red-rgb),.32);border-radius:11px;padding:.7rem .9rem;margin:1rem 0 .2rem;font-size:.86rem;line-height:1.5;color:var(--white)}'
-    +'.gcv-box{border:1px dashed rgba(var(--accent-rgb),.5);background:var(--surface);border-radius:14px;padding:.95rem 1.05rem;margin:1rem 0 .4rem;font-size:.86rem;line-height:1.5;color:var(--white);text-align:left;overflow-wrap:anywhere}.gcv-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.35rem .8rem;margin-bottom:.45rem}'
+    +'.gcv-box.act{border:1px solid rgba(var(--red-rgb),.6);box-shadow:0 0 0 3px rgba(var(--red-rgb),.12),0 0 26px rgba(var(--red-rgb),.3)}.gcv-box{border:1px dashed rgba(var(--accent-rgb),.5);background:var(--surface);border-radius:14px;padding:.95rem 1.05rem;margin:1rem 0 .4rem;font-size:.86rem;line-height:1.5;color:var(--white);text-align:left;overflow-wrap:anywhere}.gcv-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.35rem .8rem;margin-bottom:.45rem}'
     +'.gcv-only{font-weight:700}.gcv-ai{font-size:.6rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--accent)}.gcv-q{border-left:2px solid var(--border2);padding-left:.7rem;color:var(--text2);font-style:italic;margin:.2rem 0 .7rem}'
     +'.gcv-box .gcv-p{color:var(--muted);margin:.35rem 0}.gcv-box .gcv-p b{color:var(--white)}.gcv-box .gcv-why{color:var(--white)}.gcv-h{display:block;font-weight:700;margin:.2rem 0}.gcv-lab{display:inline-block;font-size:.74rem;font-weight:800;color:var(--red);background:rgba(var(--red-rgb),.1);border:1px solid rgba(var(--red-rgb),.32);border-radius:100px;padding:.18rem .65rem}'
     +'.gcv-lab.wait{color:var(--accent2);background:rgba(var(--accent2-rgb),.1);border-color:rgba(var(--accent2-rgb),.36)}.gcv-list{margin:.4rem 0;padding-left:1.1rem;list-style:disc}.gcv-act{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.7rem}.gcv-act .btn-primary,.gcv-act .btn-ghost{padding:.5rem .95rem;font-size:.82rem}.gcv-box .gcv-err{color:var(--red);font-size:.8rem;margin:.5rem 0 0}.gcv-err:empty{display:none}'
@@ -4497,7 +4509,7 @@ function gcvCss(){ if(gcvStyled) return; gcvStyled=true; var s=document.createEl
      general words and checks again, or the author keeps them and a person checks it first. Suspicious, or a check
      that cannot run (an error, or no answer in 10 seconds): it is posted, the database keeps it waiting (808), and
      the author is told. The database has the last word (pjl_mod_gate), so the page cannot skip a check. */
-  var gcmBusy=false, gcmCtx=null, gcmReplaced=[], gcmMarks=null, gcmDraftId=null, gcmNote='';
+  var gcmBusy=false, gcmCtx=null, gcmReplaced=[], gcmMarks=null, gcmDraftId=null, gcmNote='', gcmDown=false;
   var GCM_FIELD={ category:[0,null,'Category'], scenario:[1,'sm-scenario','The situation'], question:[2,'sm-q','The question'],
     options:[2,'sm-opts','The options'], outcome:[3,'sm-outcome','What happened / your take'], lesson:[3,'sm-outcome','What happened / your take'] };
   var GCM_CONF={ own_company:['your company','[our company]'], own_product:['your product','[our product]'], own_customer:['a customer','[a customer]'],
@@ -4520,7 +4532,7 @@ function gcvCss(){ if(gcvStyled) return; gcvStyled=true; var s=document.createEl
   /* M1 b6-4: stopped. A pause, a read-only account, or nothing left today: the text is kept under Your drafts, and the window that fits
      opens. It is asked before posting, once more in the database: the day may have started again, or a person lifted the pause */
   var gcmHolding=false;
-  function gcmStop(o){ return !!o && ['paused','banned','kind_limit'].indexOf(o.error||o.reason)>=0; }
+  function gcmStop(o){ return !!o && ['paused','banned','kind_limit','check_limit'].indexOf(o.error||o.reason)>=0; }
   function gcmHeld(){ var P=window.pjlStanding; if(!P || !P.stopped('dilemma')) return false; if(gcmHolding) return true; gcmHolding=true;
     P.since(null).then(function(){ gcmHolding=false; if(!P.stopped('dilemma')){ submit(); return; } gcmStopped(null); }); return true; }
   function gcmStopped(o){ var P=window.pjlStanding, tell=function(){ gcmCtx=null; gcmKeepDraft(function(ok){ gcmClose(); if(P && P.tell('dilemma',{ saved:ok })) return; say((o&&o.message)||'You can\u2019t post right now.'); }); };
@@ -4576,7 +4588,7 @@ function gcvCss(){ if(gcvStyled) return; gcvStyled=true; var s=document.createEl
     [].slice.call(stepsEl.querySelectorAll('.gcm-flag')).forEach(function(e){ e.classList.remove('gcm-flag'); });
     if(!gcmMarks && !gcmNote) return;
     var html='';
-    if(gcmNote) html+='<div class="gcm-banner"><b>Why it was not published:</b> '+esc(gcmNote)+' It is checked again when you post.</div>';
+    if(gcmNote) html+='<div class="gcm-banner"><b>'+(gcmDown?'Why it was taken down':'Why it was not published')+':</b> '+esc(gcmNote)+' It is checked again when you post.</div>';
     if(gcmMarks) html+='<div class="gcm-banner"><b>'+esc(gcmMarks.lab||'Not posted yet')+':</b> '+(gcmMarks.msg?esc(gcmMarks.msg)+' ':'')+'The notes show what to change. It is checked again when you post.</div>';
     stepsEl.insertAdjacentHTML('afterbegin', html);
     if(!gcmMarks) return;
@@ -4672,14 +4684,14 @@ function gcvCss(){ if(gcvStyled) return; gcvStyled=true; var s=document.createEl
     resolveDilemmaForModal(did).then(function(d){ if(!d) return; practiceMode=false; todaysDilemma=d; ocSetMode('picked'); renderToday();
       var cm=document.getElementById('call-mount'); if(cm&&cm.scrollIntoView) cm.scrollIntoView({behavior:'smooth',block:'start'}); }); }
   /* the form, filled in: a private draft (Resume) or a refused dilemma (Edit and post again, with the reason on top) */
-  function gcmOpenWith(pre, draftId, note){
+  function gcmOpenWith(pre, draftId, note, down){
     open(); if(!ov.classList.contains('open')) return;
     pre=pre||{};
     S.category=pre.category||null; S.scenario=String(pre.scenario||''); S.scenarioTouched=true; S.question=String(pre.question||'');
     S.options=(Array.isArray(pre.options)?pre.options:[]).map(function(o){ return { t:String((o&&o.t)||''), d:String((o&&o.d)||'') }; }).slice(0,4);
     while(S.options.length<2) S.options.push({t:'',d:''});
     S.optsFromCat=false; S.outcome=String(pre.outcome||''); S.domain=pre.domain||''; S.difficulty=pre.difficulty||'';
-    gcmDraftId=draftId||null; gcmNote=note||'';
+    gcmDraftId=draftId||null; gcmNote=note||''; gcmDown=!!down;
     step=S.category?1:0; render();
   }
   window.gcmOpenWith=gcmOpenWith; window.gcmConfKinds=GCM_CONF;
@@ -4829,7 +4841,7 @@ function closeSignIn(){ document.getElementById('signin-overlay').classList.remo
 function signOutUser(){ if(!SB) return; SB.auth.signOut().then(function(){ currentUser=null; GC=freshGC(); gcSave(GC); updateAuthUI(); renderToday(); loadFeed(); renderArchive(); refreshRecord(); loadMyQueue(); toast('You’ve been signed out. Your progress is saved to your account — sign back in anytime.'); }); }
 /* ===================== NOTIFICATIONS (Phase 1b, in-app) ===================== */
 var NOTIF = { items:[], unread:0, open:false, poll:null };
-function notifIcon(t){ return ({live:'\uD83D\uDE80', vote:'\uD83D\uDDF3\uFE0F', milestone:'\uD83C\uDF89', like_dilemma:'\u2764\uFE0F', like_reason:'\uD83D\uDC4D', verdict:'\u2696\uFE0F', closing_soon:'\u23F3', closed:'\uD83D\uDCCA', voted_closed:'\uD83D\uDCCA', voted_verdict:'\u2696\uFE0F', voted_reasons:'\uD83D\uDCDD', mod_refused:'\u26A0\uFE0F', mod_reason:'\u270F\uFE0F', pause_start:'\u23F8\uFE0F', pause_end:'\u2705'})[t] || '\uD83D\uDD14'; }
+function notifIcon(t){ return ({live:'\uD83D\uDE80', vote:'\uD83D\uDDF3\uFE0F', milestone:'\uD83C\uDF89', like_dilemma:'\u2764\uFE0F', like_reason:'\uD83D\uDC4D', verdict:'\u2696\uFE0F', closing_soon:'\u23F3', closed:'\uD83D\uDCCA', voted_closed:'\uD83D\uDCCA', voted_verdict:'\u2696\uFE0F', voted_reasons:'\uD83D\uDCDD', mod_refused:'\u26A0\uFE0F', mod_reason:'\u270F\uFE0F', mod_live:'\u2705', pause_start:'\u23F8\uFE0F', pause_end:'\u2705'})[t] || '\uD83D\uDD14'; }
 function notifText(n){
   var d=n.data||{}; var ttl='<span class="notif-hl">'+escHtml(d.title||'your dilemma')+'</span>'; var c=n.cnt||1; var t=n.type;
   if(t==='live') return 'Your dilemma is <b>live</b> \u2014 open for votes until the room settles. '+ttl;
@@ -4843,6 +4855,8 @@ function notifText(n){
   if(t==='voted_closed'){ if(d.sp){ return d.matched ? ('A dilemma you called closed \u2014 <b>you matched the room</b> \u2705 '+ttl) : ('A dilemma you called closed \u2014 the room went a different way \uD83E\uDD14 '+ttl); } return 'A dilemma you called has closed \u2014 '+ttl; }
   if(t==='voted_verdict') return 'The room reached a verdict on a dilemma you called \u2014 '+ttl;
   if(t==='voted_reasons') return '<b>'+c+'</b> new '+(c===1?'take':'takes')+' on a dilemma you called '+ttl;
+  if(t==='mod_refused' && d.taken_down && d.body) return escHtml(d.body)+'<span class="notif-cta">See why and post it again \u2192</span>';   /* M1 b6-5 (276): the whole message, in the admin's words */
+  if(t==='mod_live' && d.body) return escHtml(d.body);
   if(t==='mod_refused') return 'We couldn\u2019t publish your dilemma <span class="notif-hl">'+escHtml(d.question||d.title||'')+'</span><span class="notif-cta">See why and fix it \u2192</span>';   /* M1 8c */
   if(t==='mod_reason') return 'Your reason on '+ttl+' isn\u2019t visible yet<span class="notif-cta">See why and reword it \u2192</span>';   /* M1 b6-4 */
   if(t==='pause_start' || t==='pause_end') return escHtml(d.body||(t==='pause_end'?'Your pause is over and you can post again.':'Posting is paused.'))+((window.pjlStanding && pjlStanding.get())?'<span class="notif-cta">How strikes work \u2192</span>':'');
@@ -4885,6 +4899,7 @@ function notifModalBanner(n){
   else if(t==='closed'){ ico='\uD83D\uDCCA'; txt='This dilemma closed with '+(d.total||0)+' '+((d.total||0)===1?'vote':'votes')+'. Here\u2019s the room\u2019s verdict.'; }
   else if(t==='voted_verdict'){ ico='\u2696\uFE0F'; txt='The room reached a verdict on a dilemma you called \u2014 see how you compare.'; }
   else if(t==='voted_reasons'){ ico='\uD83D\uDCDD'; txt=c+' new '+(c===1?'take':'takes')+' from the room on a dilemma you called \u2014 see the reasoning below.'; }
+  else if(t==='mod_live'){ ico='\u2705'; txt=d.body||'Everybody can see this dilemma again.'; }   /* M1 b6-5 (276) */
   else if(t==='mod_reason'){ var hid=!!gcvView(n.dilemma_id); ico=hid?'\u270F\uFE0F':'\u2705'; txt=hid?'Only you can see your reason on this dilemma so far. Below it says why, and you can reword it.':'Your reason on this dilemma is visible to other PMs now.'; }   /* M1 b6-4 */
   else if(t==='voted_closed'){ ico='\uD83D\uDCCA';
     if(d.sp){ txt=(d.matched?'\u2705 You matched the room':'\uD83E\uDD14 The room went a different way')+' \u2014 you called '+(d.your_choice||'?')+', the room landed on '+d.sp+'.';
@@ -4995,8 +5010,8 @@ function wireDilemmaLikes(scopeEl, d){
 function loadReasons(d, scopeEl, quiet){
   if(!d) return; var mount=(scopeEl||document).querySelector('.rv-reasons'); if(!mount) return;
   if(!SB){ mount.innerHTML=''; return; }
-  mount._d=d; mount._did=d.id; gcvPut(mount);   /* M1 b6-4: your own reason, while only you can see it */
-  if(!quiet) mount.innerHTML='<div class="rv-h b">\uD83E\uDDE0 How other PMs reasoned</div><div class="rsn-loading">Loading reasoning from PMs who\u2019ve called this\u2026</div>';
+  mount._d=d; mount._did=d.id;   /* M1 b6-4: your own reason, while only you can see it (gcvPut below) */ if(quiet) gcvPut(mount);
+  if(!quiet) mount.innerHTML='<div class="rv-h b">\uD83E\uDDE0 How other PMs reasoned</div><div class="rsn-loading">Loading reasoning from PMs who\u2019ve called this\u2026</div>'; gcvPut(mount);
   SB.rpc('gc_reasons', { p_dilemma: d.id, p_limit: 200 }).then(function(res){   /* 7.9: every reason (was the top 12), grouped into option tabs below */
     if(res && res.error){ console.warn('[GutCheck] reasons error:', res.error); mount.innerHTML=''; return; }
     var rows=(res && res.data)?res.data:[];
@@ -5038,7 +5053,7 @@ function renderReasons(mount, d, rows){
       + (list.length ? list.map(card).join('') : '<div class="rsn-empty">No one who chose '+escHtml(k)+' has explained it yet.</div>')
       + '</div>';
   });
-  mount.innerHTML=html;
+  mount.innerHTML=html; gcvPut(mount);   /* M1 b6-5 (270) */
   [].slice.call(mount.querySelectorAll('.rsn-tab')).forEach(function(tab){
     tab.onclick=function(){
       var k=tab.getAttribute('data-rsn-tab');

@@ -20,7 +20,8 @@
   (pjl_mod_set_enabled). "Moderation queue" lists the posts waiting for you
   (pjl_mod_queue_list): approve, edit and approve, or refuse with a note
   (pjl_mod_decide). "Hide or show a post" hides any case, reply or dilemma
-  (pjl_admin_hide).
+  (since b6-5 with pjl_admin_take_down and pjl_admin_put_back: the author is
+  always told why and how it can come back, 261, 276, 279).
   M1 (23 Dec 2026, step b6-3): the queue shows replies and vote reasons
   (118, 132), a refusal can count as a strike (186, 259). "Daily limits"
   (146, 152, 187) and "Pauses, bans and strikes" (141, 150, 189) are new
@@ -220,13 +221,14 @@
       <div class="hidebox">
         <select id="h-kind"><option value="case">Case</option><option value="reply">Reply</option><option value="dilemma">Dilemma</option></select>
         <input id="h-id" placeholder="Link or id" autocomplete="off" spellcheck="false">
-        <input class="full" id="h-note" placeholder="Note for the log (optional), e.g. why you hid it" autocomplete="off">
+        <input class="full" id="h-note" placeholder="Note for your own log (optional). What the author reads comes in the next step" autocomplete="off">
       </div>
       <div class="row" style="margin-top:.7rem">
         <button class="danger" id="b-hide">Hide it</button>
         <button id="b-unhide">Show it again</button>
       </div>
       <p class="msg" id="m-hide"></p>
+      <div id="ask-hide"></div>
     </section>
 
     <section class="card" id="c-try">
@@ -824,7 +826,8 @@
   var WHY = {
     no_check: ['Pending a quick check', 'warn'], suspicious: ['Suspicious', 'bad'], confidential: ['Confidential words left in', 'warn'],
     new_account: ['New account posting a lot', 'warn'], appeal: ['Asked for a person', ''], no_answer: ['No answer from the moderator', 'warn'],
-    publish_failed: ['Could not publish', 'bad']
+    publish_failed: ['Could not publish', 'bad'],
+    hidden: ['Taken down by you', 'bad'], put_back: ['Taken down, then shown again', ''], was_hidden: ['New version of a post you took down', 'warn']   // b6-5 (276, 279)
   };
   // b6-3: the same in a sentence, so every waiting post says why it is here
   var WHYTEXT = {
@@ -834,8 +837,10 @@
     new_account: 'This account is younger than 7 days and posted a lot within 24 hours. Approve it when it is genuine.',
     appeal: 'The AI sent it back, and its author asked for a person.',
     no_answer: 'The AI could not check it for an hour. Please read it as a post that nobody has checked.',
-    publish_failed: 'It was approved, but the site could not publish it. The reason stands below.'
+    publish_failed: 'It was approved, but the site could not publish it. The reason stands below.',
+    was_hidden: 'You took this post down, and its author sent a new version. Nobody else sees the post until you approve it.'
   };
+  function byYou(it) { return it.why === 'hidden' || it.why === 'put_back'; }
   var KIND = { 'case': 'Case', edit: 'Edit', dilemma: 'Dilemma', reply: 'Reply', vote_reason: 'Vote reason' };
   var STATUS_PILL = { pending: ['Pending a quick check', 'warn'], held: ['Waiting for you', 'warn'], appeal: ['Waiting for you', 'warn'],
     published: ['Published', 'ok'], refused: ['Refused', 'bad'], withdrawn: ['Taken back by its author', ''] };
@@ -953,14 +958,15 @@
   // ---- b6-3 · pauses, bans, flagged accounts and strikes (141, 150, 186, 187, 189) ----
   var SIGNAL = { mailbox: 'the same email mailbox (dots and "+words" in the address do not matter)', device: 'the same browser on the same device', ip: 'the same internet address',
     traits: 'the same kind of browser and screen', mailname: 'an email name that looks the same', name: 'a name that looks the same' };
-  var STRIKEWHY = { two_looks: 'the AI looked twice and was sure', lazy_text: 'text that says nothing', fixed_check: 'text that says nothing', word_list: 'an insult or a threat', 'refused by a person': 'you refused it and counted a strike' };
+  var STRIKEWHY = { two_looks: 'the AI looked twice and was sure', lazy_text: 'text that says nothing', fixed_check: 'text that says nothing', word_list: 'an insult or a threat', 'refused by a person': 'you refused it and counted a strike', 'hidden by a person': 'you took it down and counted a strike' };
   function day(t) { var d = new Date(t); return isNaN(d) ? '—' : d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }); }
+  var known = {};   // b6-5: the authors of posts you looked up
   function person(uid) {   // what this page knows about an account
     var a = abuse || {}, p = (a.open || []).filter(function (x) { return x.user_id === uid; })[0], f = (a.flags || []).filter(function (x) { return x.user_id === uid; })[0];
     var s = (a.recent_strikes || []).filter(function (x) { return x.user_id === uid; }), q = qItems.filter(function (x) { return x.user_id === uid; })[0] || {};
     var hours = (a.settings && a.settings.strike_window_hours) || 24;
-    return { uid: uid, name: (p && p.alias) || (f && f.alias) || (s[0] && s[0].alias) || q.author || 'this member', pause: p, flag: f, strikes: s,
-      fresh: s.filter(function (x) { return !x.removed && Date.now() - new Date(x.at).getTime() < hours * 3600e3; }).length, hours: hours };
+    return { uid: uid, name: (p && p.alias) || (f && f.alias) || (s[0] && s[0].alias) || q.author || known[uid] || 'this member', pause: p, flag: f, strikes: s,
+      fresh: s.filter(function (x) { return !x.removed && !x.used_up && Date.now() - new Date(x.at).getTime() < hours * 3600e3; }).length, hours: hours };
   }
   function strikeWords(t) {   // the words of a strike arrive as the first 400 characters of the saved post, so they can be cut
     var skip = /^(case_id|dilemma_id|confidence|visibility|choice|urgency|anonymity|category|categories|domain|level|help_types|stakeholders|want|q|kind|chosen_option|product_context)$/, out = [], m;
@@ -968,7 +974,7 @@
     while ((m = re.exec(t))) { if (skip.test(m[1]) || !m[2].trim()) continue; var v = m[2].replace(/\\u[0-9a-fA-F]{0,3}$|\\$/, ''); try { v = JSON.parse('"' + v + '"'); } catch (e) {} out.push(v); }
     var s = out.join(' · ').replace(/\s+/g, ' ').trim(); return s.length > 260 ? s.slice(0, 260) + '…' : s;
   }
-  function strikeLine(s, words) { return '<li><b>' + esc(day(s.at)) + '</b> · ' + esc((KIND[s.kind] || s.kind || 'post').toLowerCase()) + ' · ' + esc(STRIKEWHY[s.why] || s.why || 'no reason saved') + (s.removed ? ' · <span class="qpick">taken back, a person approved the post</span>' : '')
+  function strikeLine(s, words) { return '<li><b>' + esc(day(s.at)) + '</b> · ' + esc((KIND[s.kind] || s.kind || 'post').toLowerCase()) + ' · ' + esc(STRIKEWHY[s.why] || s.why || 'no reason saved') + (s.removed ? ' · <span class="qpick">taken back, a person approved the post</span>' : s.used_up ? ' · <span class="muted">used up by a pause</span>' : '')
     + (words && s.text ? '<br>“' + esc(strikeWords(s.text)) + '”' : '') + '</li>'; }
   function personButtons(p) {
     var b = function (a, t, c) { return '<button data-p="' + a + '"' + (c ? ' class="' + c + '"' : '') + '>' + esc(t) + '</button>'; };
@@ -994,7 +1000,7 @@
       var who = { ladder: o.permanent ? 'the system, after the ' + (['', 'first', 'second', 'third', 'fourth', 'fifth'][o.step] || 'last') + ' time' : 'strikes', admin: 'you', flag: 'you: it belongs to a banned person' }[o.source] || o.source;
       return personBox(person(o.user_id), '<div class="qhead">' + (o.permanent ? pill('Read-only for good', 'bad') : pill('Paused', 'warn')) + pill('by ' + who, '') + '</div>'
         + '<div class="qtitle">' + esc(o.alias || 'A member') + ' <span class="muted">' + esc(o.email || '') + '</span></div>'
-        + '<div class="qfield"><b>Since</b>' + esc(day(o.started_at)) + '</div><div class="qfield"><b>Until</b>' + (o.permanent ? 'you lift it' : esc(day(o.ends_at))) + '</div>' + field('Your note', o.note)
+        + '<div class="qfield"><b>Since</b>' + esc(day(o.started_at)) + '</div><div class="qfield"><b>Until</b>' + (o.permanent ? 'you lift it' : esc(day(o.ends_at))) + '</div>' + field('The reason they read', o.reason) + field('Your note', o.note)
         + (o.strikes && o.strikes.length ? '<div class="qfield"><b>The strikes behind it</b></div><ul class="qlist">' + o.strikes.map(function (s) { return strikeLine(s, true); }).join('') + '</ul>' : '')
         + (o.source === 'ladder' && !o.permanent && mod && !mod.moderator_on ? '<div class="qwhy" style="margin-top:.5rem">The moderator is off, so this pause does not hold right now.</div>' : '')); }).join('');
     if (!flags.length && !open.length) h += '<p class="muted">Nobody is paused, nobody is banned, and no new account waits for you.</p>';
@@ -1014,23 +1020,26 @@
     + '<label><input type="radio" name="p-len" value="own"> until</label><input type="datetime-local" data-ask="own" aria-label="Your own end"></div></div>'; }
   function noteRow(label) { return '<div class="askrow"><b>' + esc(label) + '</b><textarea data-ask="note" maxlength="500" aria-label="' + esc(label) + '"></textarea></div>'; }
   var MYNOTE = 'Why, as a note for yourself (only you see it)';
+  function reasonRow(N) { return '<div class="askrow"><b>The reason. ' + esc(N) + ' reads it</b><textarea data-ask="reason" maxlength="500" aria-label="The reason. ' + esc(N) + ' reads it" placeholder="e.g. 40 nearly equal replies in one evening"></textarea></div>'; }   // b6-5 (262)
+  function dot(t) { t = String(t || '').trim(); return /[.!?…]$/.test(t) ? t : t + '.'; }
+  function whyOf(box) { var e = box.querySelector('[data-ask="reason"]'), t = e ? e.value.trim() : ''; return ' The reason: ' + (t ? dot(t) : '(your words)'); }
   // one box for each action on an account. p: what person() knows. at: where the message goes
   function askPerson(act, p, place, line) {
     var N = p.name, st = (abuse && abuse.settings) || {}, mail = st.appeal_address || 'you', o = p.pause || {};
-    var banReads = 'This account can only read from now on. If you think this is a mistake, write to ' + mail + '.';
+    var banReads = function (why) { return 'This account can only read from now on.' + why + ' If you think this is a mistake, write to ' + mail + '.'; };
     var BANNED = [N + ' can only read from this moment: no posts, replies, calls, likes or reactions.', 'Every post of theirs that still waits is closed and not published. What is live already stays, unless you hide it.',
       'They can still download their data and delete their account.', 'If the same person opens a new account, it is shown to you here before it can post.', 'You can lift it at any time.'];
     var pick = function (box) { var r = box.querySelector('[name="p-len"]:checked'), own = box.querySelector('[data-ask="own"]'); return !r ? null : r.value === 'own' ? (own.value ? new Date(own.value) : null) : soon(Number(r.value)); };
     var withLength = function (words, reads) { return function (box) {
       var own = box.querySelector('[data-ask="own"]'), yes = box.querySelector('[data-ask="yes"]'), rd = box.querySelector('[data-ask="reads"]'); own.value = localValue(soon(24));
-      var draw = function () { var d = pick(box), r = box.querySelector('[name="p-len"]:checked'); yes.textContent = words(d ? (r.value === 'own' ? 'until ' + day(d) : 'for ' + r.parentNode.textContent.trim()) : '…', d); if (rd && reads) rd.textContent = reads(d ? day(d) : '…'); };
+      var draw = function () { var d = pick(box), r = box.querySelector('[name="p-len"]:checked'); yes.textContent = words(d ? (r.value === 'own' ? 'until ' + day(d) : 'for ' + r.parentNode.textContent.trim()) : '…', d); if (rd && reads) rd.textContent = reads(d ? day(d) : '…', whyOf(box)); }, rs = box.querySelector('[data-ask="reason"]'); if (rs) rs.oninput = draw;
       own.oninput = own.onfocus = function () { box.querySelector('[value="own"]').checked = true; draw(); }; Array.prototype.forEach.call(box.querySelectorAll('[name="p-len"]'), function (r) { r.onchange = draw; }); draw(); }; };
     var S = {
       pause: { title: 'Pause ' + N + '?', what: [N + ' cannot post, edit, reply, write a dilemma or change the display name until then.', 'They can still read, like, make GutCheck calls and close their own case. A reason they write with a call stays hidden and is checked after the pause.',
           'Posts of theirs that already wait stay in your queue.', 'It holds even while the moderator is off, and it does not count as a step towards read-only. You can lift it at any time.', N + ' is told, with the time in their own time zone.'],
-        why: 'For somebody who floods or disturbs, when the strikes did not stop it.', extra: lengths([['1 day', 24], ['7 days', 168], ['30 days', 720]]) + noteRow(MYNOTE), reads: '', danger: true, yes: '…', call: 'pause', end: true,
-        ready: withLength(function (w) { return 'Yes, pause ' + N + ' ' + w; }, function (d) { return 'Posting is paused until ' + d + '. You can still read, like and make GutCheck calls.'; }), done: function (d) { return N + ' is paused until ' + day(d) + ', and has been told.'; } },
-      ban: { title: 'Make ' + N + ' read-only for good?', what: BANNED, why: 'The last step, for serious abuse, or when pauses did not help.', extra: noteRow(MYNOTE), reads: banReads, danger: true, yes: 'Yes, ' + N + ' can only read from now on', call: 'ban', done: function () { return N + ' can only read now, and has been told.'; } },
+        why: 'For somebody who floods or disturbs, when the strikes did not stop it.', extra: lengths([['1 day', 24], ['7 days', 168], ['30 days', 720]]) + reasonRow(N) + noteRow(MYNOTE), reads: '', danger: true, yes: '…', call: 'pause', end: true,
+        ready: withLength(function (w) { return 'Yes, pause ' + N + ' ' + w; }, function (d, why) { return 'Posting is paused until ' + d + '.' + why + ' You can still read, like, make GutCheck calls and close your own case.'; }), done: function (d) { return N + ' is paused until ' + day(d) + ', and has been told.'; } },
+      ban: { title: 'Make ' + N + ' read-only for good?', what: BANNED, why: 'The last step, for serious abuse, or when pauses did not help.', extra: reasonRow(N) + noteRow(MYNOTE), reads: banReads(' The reason: (your words)'), ready: function (box) { box.querySelector('[data-ask="reason"]').oninput = function () { box.querySelector('[data-ask="reads"]').textContent = banReads(whyOf(box)); }; }, danger: true, yes: 'Yes, ' + N + ' can only read from now on', call: 'ban', done: function () { return N + ' can only read now, and has been told.'; } },
       lift: { title: o.permanent ? 'Lift the ban of ' + N + '?' : 'Lift the pause of ' + N + '?', what: [N + ' can post again at once.', 'It is treated as a mistake and does not count, so a later pause is not longer because of it.'].concat(o.source === 'ladder' ? ['The strikes behind it are used up and do not lead to the next pause.'] : []).concat(o.permanent ? [] : ['Reasons written during the pause are checked now.']),
         why: 'Use it when the pause or the ban was a mistake. To end it earlier but let it count, use "' + (o.permanent ? 'Give it an end' : 'Shorten it') + '".', extra: noteRow(MYNOTE), reads: 'You can post again: a person lifted the block on your account.', yes: 'Yes, let ' + N + ' post again', call: 'lift', done: function () { return N + ' can post again, and has been told.'; } },
       shorten: { title: o.permanent ? 'Give the ban of ' + N + ' an end?' : 'End the pause of ' + N + ' earlier?', what: (o.permanent ? ['The ban becomes a pause that ends by itself. Until then ' + N + ' cannot post, but can read, like and make GutCheck calls again.'] : ['It ends at the new time instead of ' + day(o.ends_at) + '.'])
@@ -1047,8 +1056,10 @@
       var until = S.end ? pick(box) : null, note = (box.querySelector('[data-ask="note"]').value || '').trim() || null, yes = box.querySelector('[data-ask="yes"]');
       if (S.end && (!until || isNaN(until) || until <= new Date())) { msg(line, 'Please choose an end that lies in the future.', 'warn'); return; }
       if (act === 'shorten' && !o.permanent && until >= new Date(o.ends_at)) { msg(line, 'That is not earlier than ' + day(o.ends_at) + '. To make it longer, lift it and set a new pause.', 'warn'); return; }
+      var rs = box.querySelector('[data-ask="reason"]'), why = rs ? rs.value.trim() : '';
+      if (rs && !why) { msg(line, 'Write the reason first: ' + N + ' reads it.', 'warn'); rs.focus(); return; }   // b6-5 (262): never left in the dark
       yes.disabled = true; msg(line, 'Saving…');
-      var r = S.flag ? await SB.rpc('pjl_flag_decide', { p_flag: p.flag.id, p_action: S.flag, p_note: note }) : await SB.rpc('pjl_abuse_act', { p_user: p.uid, p_action: S.call, p_until: until ? until.toISOString() : null, p_note: note });
+      var r = S.flag ? await SB.rpc('pjl_flag_decide', { p_flag: p.flag.id, p_action: S.flag, p_note: note }) : await SB.rpc('pjl_abuse_act', { p_user: p.uid, p_action: S.call, p_until: until ? until.toISOString() : null, p_note: note, p_reason: why || null });
       if (r.error || !r.data || r.data.ok !== true) { yes.disabled = false; msg(line, 'Not done: ' + rpcText(r) + '. Nothing was changed.', 'bad'); return; }
       close(); await refreshMod(); msg(line, S.done(until), 'ok');
     };
@@ -1056,7 +1067,7 @@
   }
   $('admin').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-p]'); if (!b) return;
-    var box = b.closest('.person'), line = box.closest('#c-queue') ? 'm-queue' : 'm-people'; msg(line, '');
+    var box = b.closest('.person'), line = box.closest('#c-queue') ? 'm-queue' : box.closest('#c-hide') ? 'm-hide' : 'm-people'; msg(line, '');
     askPerson(b.getAttribute('data-p'), person(box.getAttribute('data-u')), box.querySelector('.pbox'), line);
   });
   $('b-mod-refresh').onclick = function () { msg('m-mod', ''); refreshMod(); };
@@ -1065,7 +1076,6 @@
     var r = await SB.rpc('pjl_mod_queue_list', { p_status: qFilter });
     if (r.error || !r.data || r.data.ok === false) { msg('m-queue', 'Could not read the queue: ' + rpcText(r), 'bad'); $('q-list').innerHTML = ''; return; }
     qItems = r.data.items || [];
-    if (qFilter !== 'open') qItems = qItems.slice().reverse();
     await loadDilemmas();
     renderQueue();
   }
@@ -1121,7 +1131,7 @@
         + '<div class="qtitle" style="margin-top:.6rem">Their reason</div><div class="qfield">' + esc(p.reason || '(empty)') + '</div>';
     } else {
       h += '<div class="qtitle">' + esc(p.title || '(no title)') + '</div>'
-        + (it.kind === 'edit' ? '<div class="qfield"><b>Edit to</b><a href="/decisionroom.html?case=' + encodeURIComponent(it.target || '') + '" target="_blank" rel="noopener" style="color:var(--accent2)">case ' + esc(it.target) + '</a> <span class="muted">(the live case keeps its old words until you approve)</span></div>' : '')
+        + (it.kind === 'edit' ? '<div class="qfield"><b>' + (byYou(it) ? 'The case' : 'Edit to') + '</b><a href="/decisionroom.html?case=' + encodeURIComponent(it.target || '') + '" target="_blank" rel="noopener" style="color:var(--accent2)">case ' + esc(it.target) + '</a> <span class="muted">(' + (it.why === 'was_hidden' ? 'hidden until you approve' : byYou(it) ? 'the words that were live' : 'the live case keeps its old words until you approve') + ')</span></div>' : '')
         + field('Situation', p.situation) + field('Decision', p.decision) + field('Options', p.options) + field('Biggest risk', p.biggest_risk)
         + field('Their recommendation', p.current_recommendation) + field('Evidence', p.evidence) + field('Tried', p.tried)
         + field('Constraints note', p.constraints_note) + field('Specific questions', it.kind === 'edit' ? p.free_asks : x.free_asks);
@@ -1145,9 +1155,10 @@
   function itemHtml(it, i) {
     var w = WHY[it.why] || [it.why || '', ''], st = STATUS_PILL[it.status] || [it.status, ''];
     var open = it.status === 'pending' || it.status === 'held' || it.status === 'appeal', who = it.author || 'the author', own = it.kind === 'reply' || it.kind === 'vote_reason';
-    var h = '<div class="qitem" id="qi-' + i + '"><div class="qhead">' + pill(KIND[it.kind] || it.kind, '') + (open ? '' : pill(st[0], st[1]))
+    var h = '<div class="qitem" id="qi-' + i + '"><div class="qhead">' + pill(KIND[it.kind] || it.kind, '') + (open || byYou(it) ? '' : pill(st[0], st[1]))
       + (w[0] ? pill(w[0], w[1]) : '') + '<span class="muted">' + esc(it.author || 'member') + ' · ' + esc(ago(it.created_at)) + '</span></div>'
-      + (open && WHYTEXT[it.why] ? '<div class="qwhy">' + esc(WHYTEXT[it.why]) + '</div>' : '') + postHtml(it) + saidHtml(it);
+      + (open && WHYTEXT[it.why] ? '<div class="qwhy">' + esc(WHYTEXT[it.why]) + '</div>' : '')
+      + (it.why === 'was_hidden' && it.taken_down_because ? field('You wrote', it.taken_down_because) : '') + postHtml(it) + (byYou(it) || (it.why === 'was_hidden' && !it.verdict) ? '' : saidHtml(it));
     if (open) {
       h += '<div class="qactions"><button class="primary" data-a="approve" data-i="' + i + '">Approve</button>'
         + (own ? '' : '<button data-a="edit" data-i="' + i + '">Edit and approve</button>')
@@ -1155,7 +1166,7 @@
         + (it.user_id ? '<button data-a="who" data-i="' + i + '">About ' + esc(who) + '…</button>' : '') + '</div>'
         + '<div class="qhow">' + howHtml(it, who) + '</div><div id="qx-' + i + '"></div>';
     } else {
-      h += '<div class="muted" style="margin-top:.5rem">' + esc(st[0]) + ' ' + esc(ago(it.decided_at)) + (it.decision_note ? ' · “' + esc(it.decision_note) + '”' : '')
+      h += '<div class="muted" style="margin-top:.5rem">' + esc(byYou(it) ? 'Taken down' : st[0]) + ' ' + esc(ago(it.decided_at)) + (it.decision_note ? ' · “' + esc(it.decision_note) + '”' : '')
         + (it.published_ref && (it.kind === 'case' || it.kind === 'edit') ? ' · <a href="/decisionroom.html?case=' + encodeURIComponent(it.published_ref) + '" target="_blank" rel="noopener" style="color:var(--accent2)">open the case</a>' : '')
         + (it.published_ref && it.kind === 'reply' ? ' · <a class="qlink" href="/decisionroom.html?case=' + encodeURIComponent(it.target || '') + '&resp=' + encodeURIComponent(it.published_ref) + '" target="_blank" rel="noopener">open the reply</a>' : '')
         + (it.published_ref && it.kind === 'dilemma' ? ' · dilemma ' + esc(it.published_ref) : '') + '</div>';
@@ -1164,6 +1175,7 @@
   }
   function howHtml(it, who) {   // b6-3: what each button does, before it is tapped (260)
     var w = esc(who);
+    if (it.why === 'was_hidden') return '<b>Approve:</b> everybody can see the post again, with these words and with its likes and answers, and ' + w + ' is told. <b>Refuse:</b> it stays hidden, ' + w + ' reads your note and can send another version.';   // b6-5 (279)
     if (it.kind === 'vote_reason') return 'The call itself already counts. Only the reason waits. <b>Approve:</b> everybody can read it. <b>Refuse:</b> only ' + w + ' sees it, reads your note and can write it again. It is their own text, so you cannot edit it.';
     if (it.kind === 'reply') return '<b>Approve:</b> it goes live now, as ' + w + ' wrote it. If they already have a reply on this case, this one takes its place. <b>Refuse:</b> nobody sees it, ' + w + ' reads your note and finds the text in Your drafts. It is their own text, so you cannot edit it.';
     return '<b>Approve:</b> it goes live now, and ' + w + ' is told. <b>Edit and approve:</b> the same, after you corrected something small. <b>Refuse:</b> nobody sees it, and ' + w + ' reads your note and can correct it.';
@@ -1209,7 +1221,7 @@
   function readsFor(it, note) {
     var p = it.post || {}, q = function (x) { return '“' + String(x || '').slice(0, 80) + '”'; };
     if (it.kind === 'reply') return 'We couldn’t publish your reply on ' + q(it.context && it.context.title) + ': ' + note;
-    if (it.kind === 'vote_reason') return 'Your reason on ' + q(it.context && it.context.question) + ' was not published: ' + note;
+    if (it.kind === 'vote_reason') { var dl = dilemmas[p.dilemma_id] || {}; return 'Your reason on ' + ('“' + String(dl.s || dl.q || (it.context && it.context.question) || '').replace(/<[^>]+>/g, '').slice(0, 90) + '”') + ' isn’t visible yet. After "See why and reword it": ' + note; }
     if (it.kind === 'dilemma') return 'We couldn’t publish your dilemma ' + q(p.question) + '. After "See why and fix it": ' + note;
     return 'We could not publish your ' + (it.kind === 'edit' ? 'edit to ' : 'case ') + q(p.title) + ': ' + note;
   }
@@ -1238,7 +1250,7 @@
       Array.prototype.forEach.call(document.querySelectorAll('#qi-' + i + ' button'), function (b) { b.disabled = false; });
       return;
     }
-    var told = it.kind === 'vote_reason' && r.data.status !== 'refused' ? 'Published: everybody can read the reason now.' : r.data.status === 'refused' ? 'Refused. The author has been told.' : 'Published as its author. They have been told.';
+    var told = it.kind === 'vote_reason' && r.data.status !== 'refused' ? 'Published: everybody can read the reason now.' : it.why === 'was_hidden' && r.data.status !== 'refused' ? 'Everybody can see it again. ' + (it.author || 'The author') + ' has been told.' : r.data.status === 'refused' ? 'Refused. The author has been told.' : 'Published as its author. They have been told.';
     if (r.data.status !== 'refused' && it.why === 'appeal' && it.verdict === 'not_allowed') told += ' If this post had given a strike, the strike is gone.';
     msg('m-queue', told + (strike ? strikeSaid(r.data.strike, it.author || 'the author') : ''), 'ok');
     await refreshMod();
@@ -1287,18 +1299,57 @@
     $('h-kind').value = kind;
     return { kind: kind, id: raw };
   }
-  async function hide(on) {
-    var t = hideTarget();
+  var HKIND = { 'case': 'Case', reply: 'Reply', dilemma: 'Dilemma' };
+  function doneHidden(d) { var name = HKIND[d.kind] || d.kind; return (d.was_hidden ? name + ' ' + d.id + ' was already hidden.' : name + ' ' + d.id + ' is hidden.') + (d.queue_cancelled ? ' ' + d.queue_cancelled + ' persona actions on it were cancelled.' : ''); }
+  // the database writes the message. It comes once with and once without the strike, and your words take the place of "(your words)"
+  async function askHide() {
+    var t = hideTarget(), place = $('ask-hide'); place.innerHTML = '';
     if (!t.id) { msg('m-hide', 'Paste a link or an id first.', 'warn'); return; }
-    msg('m-hide', on ? 'Hiding…' : 'Showing…');
-    var r = await SB.rpc('pjl_admin_hide', { p_kind: t.kind, p_id: t.id, p_hide: on, p_note: ($('h-note').value || '').trim() || null });
-    if (r.error || !r.data || r.data.ok === false) { msg('m-hide', 'Not done: ' + rpcText(r), 'bad'); return; }
-    var d = r.data, name = { 'case': 'Case', reply: 'Reply', dilemma: 'Dilemma' }[d.kind] || d.kind;
-    msg('m-hide', on ? (d.was_hidden ? name + ' ' + d.id + ' was already hidden.' : name + ' ' + d.id + ' is hidden.') + (d.queue_cancelled ? ' ' + d.queue_cancelled + ' persona actions on it were cancelled.' : '')
-                     : (d.was_hidden ? name + ' ' + d.id + ' is visible again.' : name + ' ' + d.id + ' was not hidden.'), 'ok');
+    msg('m-hide', 'Looking it up…');
+    var ask = function (strike) { return SB.rpc('pjl_admin_take_down', { p_kind: t.kind, p_id: t.id, p_reason: null, p_strike: strike, p_preview: true }); };
+    var both = await Promise.all([ask(false), ask(true)]), r = both[0], d = r.data;
+    if (r.error || !d || d.ok === false) { msg('m-hide', 'Not done: ' + rpcText(r), 'bad'); return; }
+    msg('m-hide', '');
+    var a = d.author || {}, N = a.alias || (a.member ? 'its author' : 'nobody'), kind = (HKIND[d.kind] || 'post').toLowerCase(), texts = [d.message || '', (both[1].data || {}).message || d.message || ''], said = function (w, s) { return texts[s ? 1 : 0].split('(your words)').join(w ? dot(w.slice(0, 600)) : '(your words)'); };
+    if (a.user_id && a.alias) known[a.user_id] = a.alias;
+    var st = a.state === 'paused' ? 'paused at the moment' : a.state === 'banned' ? 'can only read' : a.state === 'review' ? 'can only read until you decide about the account' : 'can post';
+    if (!a.member) {
+      askBox(place, { title: 'Hide this ' + kind + '?', what: ['“' + d.title + '”', a.persona ? 'Written by a persona, ' + N + '. Nobody is told.' : 'Its author is no member any more, or it comes from us. Nobody is told.', 'It leaves every feed at once, and personas stop acting on it. “Show it again” brings it back.'],
+        danger: true, yes: 'Yes, hide it', go: async function (box, close) { box.querySelector('[data-ask="yes"]').disabled = true; msg('m-hide', 'Hiding…');
+          var x = await SB.rpc('pjl_admin_take_down', { p_kind: t.kind, p_id: t.id, p_reason: ($('h-note').value || '').trim() || null, p_strike: false }); close();
+          if (x.error || !x.data || x.data.ok === false) { msg('m-hide', 'Not done: ' + rpcText(x), 'bad'); return; } msg('m-hide', doneHidden(x.data), 'ok'); } });
+      return;
+    }
+    askBox(place, { title: d.was_hidden ? 'This ' + kind + ' is hidden already. Tell ' + N + ' why?' : 'Take down this ' + kind + '?', who: N,
+      what: ['“' + d.title + '”', 'Written by ' + N + ': ' + (a.strikes ? many(Number(a.strikes), 'strike', 'strikes') : 'no strike') + ' in the last 24 hours, ' + st + '.', 'Nobody else sees it from this moment, and personas stop acting on it.', N + ' always gets the message below. ' + (kind === 'dilemma' ? 'A dilemma can be posted again as a new one.' : 'A new version waits for you in the queue.')],
+      extra: '<div class="askrow"><b>The reason. ' + esc(N) + ' reads it</b><textarea data-ask="reason" maxlength="600" aria-label="The reason. ' + esc(N) + ' reads it" placeholder="e.g. It insults a colleague."></textarea></div>'
+        + (a.can_get_a_strike ? '<label class="tick"><input type="checkbox" data-ask="strike"><span>Count as a strike</span></label><div class="muted">Tick it for adverts, insults or threats. The strike has the date of the post, not of today.</div>' : ''),
+      reads: '', danger: true, yes: 'Yes, take it down and tell ' + N,
+      ready: function (box) { var w = box.querySelector('[data-ask="reason"]'), s = box.querySelector('[data-ask="strike"]'), draw = function () { if (w.value.trim()) msg('m-hide', ''); box.querySelector('[data-ask="reads"]').textContent = said(w.value.trim(), s && s.checked); }; w.oninput = draw; if (s) s.onchange = draw; draw(); },
+      go: async function (box, close) {
+        var w = box.querySelector('[data-ask="reason"]'), s = box.querySelector('[data-ask="strike"]'), why = w.value.trim(), yes = box.querySelector('[data-ask="yes"]');
+        if (!why) { msg('m-hide', 'Write the reason first: ' + N + ' reads it.', 'warn'); w.focus(); return; }
+        yes.disabled = true; msg('m-hide', 'Taking it down…');
+        var x = await SB.rpc('pjl_admin_take_down', { p_kind: t.kind, p_id: t.id, p_reason: why, p_strike: !!(s && s.checked) });
+        if (x.error || !x.data || x.data.ok === false) { yes.disabled = false; msg('m-hide', 'Not done: ' + rpcText(x) + '. Nothing was changed.', 'bad'); return; }
+        close(); await refreshMod();
+        msg('m-hide', doneHidden(x.data) + ' ' + N + ' has been told.' + (s && s.checked ? strikeSaid(x.data.strike, N) : ''), 'ok');
+        var pn = person(a.user_id);   // 261: what you can do about the author, each in a box of its own
+        place.innerHTML = '<div class="askbox person" data-u="' + esc(a.user_id) + '"><div class="askt">Anything about ' + esc(N) + '?</div><div class="askrow">Hiding a post does not change what ' + esc(N) + ' can do. Leave it at that, or:</div><div class="qactions">' + personButtons(pn) + '<button data-close="1">Nothing more</button></div><div class="pbox"></div></div>';
+        place.querySelector('[data-close]').onclick = function () { place.innerHTML = ''; };
+      } });
   }
-  $('b-hide').onclick = function () { var b = this; arm(b, 'Tap again to hide it', function () { $('b-hide').className = 'danger'; $('b-hide').textContent = 'Hide it'; hide(true); }); };
-  $('b-unhide').onclick = function () { hide(false); };
+  async function showAgain() {
+    var t = hideTarget(); $('ask-hide').innerHTML = '';
+    if (!t.id) { msg('m-hide', 'Paste a link or an id first.', 'warn'); return; }
+    msg('m-hide', 'Showing…');
+    var r = await SB.rpc('pjl_admin_put_back', { p_kind: t.kind, p_id: t.id, p_note: ($('h-note').value || '').trim() || null });
+    if (r.error || !r.data || r.data.ok === false) { msg('m-hide', 'Not done: ' + rpcText(r), 'bad'); return; }
+    var d = r.data, name = HKIND[d.kind] || d.kind; if (d.told) await refreshMod();
+    msg('m-hide', (d.was_hidden ? name + ' ' + d.id + ' is visible again.' : name + ' ' + d.id + ' was not hidden.') + (d.told ? ' Its author reads: ' + d.message : ''), 'ok');
+  }
+  $('b-hide').onclick = askHide;
+  $('b-unhide').onclick = showAgain;
 
   $('signout').onclick = function () { SB.auth.signOut().then(showSignIn, showSignIn); };
   // getSession() waits for supabase-js to finish reading a Google sign-in from the address bar

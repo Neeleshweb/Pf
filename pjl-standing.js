@@ -1,5 +1,5 @@
 /* ============================================================================
-   pjl-standing.js - where a member stands: strikes, pauses, today's limits (M1 b6-1, v2: b6-2, v3: b6-4)
+   pjl-standing.js - where a member stands: strikes, pauses, today's limits (M1 b6-1, v2: b6-2, v3: b6-4, v4: b6-5)
    Used by DecisionRoom and GutCheck, the two pages where a member can write.
    The page tells it the answer it already gets today, "is the moderator on?"
    (pjl_mod_is_on). While that is "no" this script asks the database nothing,
@@ -11,6 +11,7 @@
    - v2: at a stop the post buttons of DecisionRoom look grey (a tap still tells why), and a
      read-only account sees its message instead of the reply form.
    - v3: the same for GutCheck. With no call left, or read-only, the call card says it above the options, before anything is picked.
+   - v4: the admin's own words for a pause (262), and a day on which too many checks ended without a post (275).
    No window opens by itself. The free plan's counts carry an offer to upgrade.
    A paused or read-only member never sees the upgrade.
    The database decides (812): this script only shows what it says.
@@ -99,7 +100,7 @@
   function stopped(kind){ if(!ST) return null;
     if(ST.state==='banned'||ST.state==='review') return 'read_only';
     if(ST.state==='paused'&&kind!=='vote') return 'paused';
-    var l=limitOf(kind); return l&&l.left<=0?'limit':null; }
+    var l=limitOf(kind); return l&&l.left<=0?'limit':spent(kind)?'checks':null; }
   function days(d){ return n(d,'day','days'); }
   /* how long the pause that just began is. null for one the admin set by hand */
   function pauseLong(){ var d=ST&&ST.state==='paused'&&ST.step>0?(ST.pause_days||[])[ST.step-1]:null; return d?days(d):null; }
@@ -109,6 +110,10 @@
     return left+' more within '+ST.strike_window_hours+' hours '+(ST.next_pause_days==null?(left===1?'makes':'make')+' this account read-only, for good':(left===1?'pauses':'pause')+' your posting for '+days(ST.next_pause_days))+'.'; }
   function ifAgain(){ return ST.next_pause_days==null?'If it happens again, the account can only read, for good.':'If it happens again, the next pause is '+days(ST.next_pause_days)+'.'; }
   function pauseText(){ return 'You can post again on '+when(ST.paused_until)+'. Until then you can still read, like, make GutCheck calls and close your own case. '+ifAgain(); }
+  function because(){ return ST&&ST.because?' The reason: '+ST.because:''; }   /* v4: the admin's words for a pause set by hand (262) */
+  /* v4 (275): so many checks of this kind ended today without a post that no more is checked until midnight. Not for a call: it always counts, only its reason waits */
+  function spent(kind){ var l=limitOf(kind); return !!(l&&ST.moderator_on&&kind!=='vote'&&l.tries_left!=null&&l.tries_left<=0); }
+  function spentText(l){ return 'Today '+n(l.tries_used,'check','checks')+' of your '+KINDS[l.kind][1]+' ended without a post, so we can\u2019t check another one today. You can check it again after '+back(l.resets_at)+'.'; }
   function comes(l){ return (l.limit===1?'It comes':'They come')+' back at '+back(l.resets_at)+'.'; }
   function used(l){ return 'You\u2019ve used today\u2019s '+n(l.limit,KINDS[l.kind][0],KINDS[l.kind][1]); }
 
@@ -128,9 +133,10 @@
     var l=limitOf(kind), stop=stopped(kind), p=[], top='', w=KINDS[kind];
     if(stop==='read_only') return '<b class="pjl-red">'+esc(ST.message)+'</b>'+(kind==='reply'||kind==='vote'?' You can still <a href="/account.html">download your data or delete your account</a>.':'');
     if(stop==='limit') return '<b class="pjl-red">'+esc(used(l))+'.</b> '+esc(comes(l))+offer(l);   /* v3: before the pause, for somebody who is paused and has no call left either. offer: never in a pause */
+    if(stop==='checks') return '<b class="pjl-red">'+esc(spentText(l))+'</b> You can keep writing and save it as a draft.'+(l.plan!=='pro'&&l.tries_pro>l.tries_limit?' <button type="button" class="pjl-link" data-pjl="offer" data-kind="'+esc(l.kind)+'">Upgrade now and get '+l.tries_pro+' a day</button>':'');
     if(ST.state==='paused'){
       if(kind==='vote'&&l&&l.left>0&&shows(l)) top=count(l,w);
-      p.push('<b class="pjl-red">Posting is paused until '+esc(when(ST.paused_until))+'.</b>');
+      p.push('<b class="pjl-red">Posting is paused until '+esc(when(ST.paused_until))+'.</b>'+esc(because()));
       if(kind==='vote') p.push('Your call still counts. Your reason stays hidden and is checked after the pause.');
       else p.push(kind==='dilemma'?'You can keep writing. \u201CPost it live\u201D keeps it under Your drafts.':'You can keep writing and save it as a draft.');
       p.push(HOW); return rows(top, p);
@@ -164,7 +170,7 @@
     });
   }
   document.addEventListener('click', function(e){ var b=e.target&&e.target.closest&&e.target.closest('[data-pjl="rules"],[data-pjl="offer"]'); if(!b||!ST) return; e.preventDefault();
-    if(b.getAttribute('data-pjl')==='rules') rules(); else upgrade(b.getAttribute('data-kind'), false); });
+    var k=b.getAttribute('data-kind'); if(b.getAttribute('data-pjl')==='rules') rules(); else if(stopped(k)==='checks') tooMany(k, false); else upgrade(k, false); });
 
   /* ---------- the windows ---------- */
   var box=null, before=null;
@@ -193,7 +199,7 @@
   function rules(){
     if(!ST) return null;
     var N=ST.strikes_for_pause, H=ST.strike_window_hours, P=ST.pause_days||[], NTH=['First','Second','Third','Fourth','Fifth','Sixth','Seventh'], at=Math.min(ST.step||0,P.length);
-    var mine=ST.state==='paused'?card(N,'Your posting is paused','You can post again on '+when(ST.paused_until)+'.')
+    var mine=ST.state==='paused'?card(ST.because?ST.strikes:N,'Your posting is paused','You can post again on '+when(ST.paused_until)+'.'+because())
       :ST.state!=='ok'?'':ST.strikes>0?card(ST.strikes,'You have '+n(ST.strikes,'strike','strikes')+' in the last '+H+' hours',moreToGo().replace(' within '+H+' hours',''))
       :card(0,'You have no strikes in the last '+H+' hours',moreToGo().replace(/^\d+ more/,String(N)),'',true);
     var rows=P.map(function(d,i){ return [NTH[i]||(i+1)+'th','<b>'+d+'-day</b> pause']; }).concat([[NTH[P.length]||(P.length+1)+'th','<b>Read-only</b>, for good']]);
@@ -204,10 +210,10 @@
       +rows.map(function(r,i){ var y=i===at&&ST.state!=='banned'&&ST.state!=='review'&&(ST.strikes>0||at>0);   /* not for somebody who never had one */ return '<tr'+(y?' class="you"':'')+'><td>'+r[0]+' time'+(y?' <span class="pjl-tag">next for you</span>':'')+'</td><td>'+r[1]+'</td></tr>'; }).join('')+'</table>'
       +'<p class="pjl-after">In a pause you can still read, like, make GutCheck calls and close your own case. Every '+n(ST.step_back_months,'month','months')+' without a strike takes you one step back up this table.</p>'
       +'<div class="pjl-two"><div><h4>This is a strike</h4>'+li(['A whole post that says nothing: \u201Cn/a\u201D, \u201Cok\u201D, \u201Ctest\u201D, random letters','Adverts, or promoting your own course, newsletter or service, in any box','Insults, threats, or exposing somebody, in any box','The same refused text again'])+'</div>'
-      +'<div><h4>This never is</h4>'+li(['A short, real opinion: \u201CCheaper to undo.\u201D','A post that needs a fix, or mild language','Company names or numbers left in by mistake','Honest questions about hard subjects'])+'</div></div>'
+      +'<div><h4>This never is</h4>'+li(['A short, real opinion: \u201CCheaper to undo.\u201D','A post that needs a fix, or mild language','Company names or numbers left in by mistake','Your own contact details, or \u201CDM me\u201D, beside a real answer','Honest questions about hard subjects'])+'</div></div>'
       +'<h4>How to avoid one</h4>'+li(['Write one full sentence with your reason. That is enough.','Criticise the plan, never the person.','Leave out links to your own offers.','Refused? Change the text before you post again.'])
-      +'<div class="pjl-foot"><p><b>Think we got it wrong?</b> Tap \u201CAsk a person to review\u201D. If they approve your post, its strike is removed.</p></div></div>', btn('Got it',true)); }
-  function paused(saved){ return open('paused','Your posting is paused',(saved?'<p class="pjl-p">Your text is saved under Your drafts.</p>':'')+card(ST.strikes_for_pause,'You can post again on '+when(ST.paused_until),'Until then you can still read, like, make GutCheck calls and close your own case. '+ifAgain(),'How strikes work'),btn('Got it',true)); }
+      +'<div class="pjl-foot"><p><b>Think we got it wrong?</b> Tap \u201CAsk a person to review\u201D. Under a GutCheck reason the link says \u201CAsk a person\u201D. If they approve your post, its strike is removed.</p></div></div>', btn('Got it',true)); }
+  function paused(saved){ return open('paused','Your posting is paused',(saved?'<p class="pjl-p">Your text is saved under Your drafts.</p>':'')+card(ST.because?ST.strikes:ST.strikes_for_pause,'You can post again on '+when(ST.paused_until),(because()+' Until then you can still read, like, make GutCheck calls and close your own case. '+(ST.because?'':ifAgain())).trim(),'How strikes work'),btn('Got it',true)); }
   function readOnly(){ return open('read_only','This account can only read','<p class="pjl-p">'+esc(String(ST.message||'').replace(/^This account can only read(\. | while )/,function(m,x){ return x==='. '?'':m; }))+'</p><p class="pjl-p">You can still <a href="/account.html">download your data or delete your account</a>.</p>',btn('Close',true)); }
   /* at a limit (232, 236, 239). The button is the one place where the payment page will be connected (M3) */
   function upgrade(kind, saved){
@@ -222,9 +228,15 @@
     b.querySelector('[data-pjl="upgrade"]').onclick=function(){ b.querySelector('.pjl-soon').textContent='Pro is coming soon.'; };
     return b;
   }
+  /* v4: too many checks today (275). The same offer as at a limit, never for Pro or a paused member */
+  function tooMany(kind, saved){ var l=limitOf(kind); if(!l) return null; var more=l.plan!=='pro'&&ST.state==='ok'&&l.tries_pro>l.tries_limit;
+    var b=open(more?'upgrade':'limit','No more checks today','<p class="pjl-p">'+esc(spentText(l))+(saved?' '+(typeof saved==='string'?esc(saved):'Your text is saved under Your drafts.'):'')+'</p>'+(more?'<p class="pjl-p">Pro gives you up to '+l.tries_pro+' of these a day.</p><p class="pjl-soon" role="status" aria-live="polite"></p>':''),
+      more?btn('Upgrade to Pro',true,'upgrade')+btn('Wait until '+back(l.resets_at),false):btn('Got it',true));
+    if(more) b.querySelector('[data-pjl="upgrade"]').onclick=function(){ b.querySelector('.pjl-soon').textContent='Pro is coming soon.'; };
+    return b; }
   /* the page calls this when a member tries to post: it opens the window that fits, or returns false when nothing stops them */
   function tell(kind, o){ var s=stopped(kind); if(!s) return false;
-    if(s==='read_only') readOnly(); else if(s==='paused') paused(!!(o&&o.saved)); else upgrade(kind, (o&&o.saved)||false); return true; }
+    if(s==='read_only') readOnly(); else if(s==='paused') paused(!!(o&&o.saved)); else if(s==='checks') tooMany(kind, (o&&o.saved)||false); else upgrade(kind, (o&&o.saved)||false); return true; }
 
   /* ---------- the looks: the page's own colours, so every theme fits ---------- */
   function css(){ if(styled) return; styled=true;
