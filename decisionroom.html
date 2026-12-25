@@ -4749,7 +4749,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       if(window.pjlStanding) pjlStanding.heard(drModOn, SB, currentUser);   /* M1 b6-1 */
       if(!drModOn && !drDownMark()){ myWaitData=[]; myDownData=[]; if(had){ renderMyCases(); drWaitSync(); } return; }
       SB.rpc('pjl_mod_my_queue').then(function(q){ var rows=(q&&!q.error&&Array.isArray(q.data))?q.data:[];
-        myWaitData=drWaitRows(rows); myDownData=rows.filter(function(x){ return x&&x.taken_down; }); if(q&&!q.error&&!myDownData.length&&!drModOn) drDownMark(false);
+        myWaitData=drWaitRows(rows); myDownData=rows.filter(function(x){ return x&&x.taken_down&&(x.kind==='edit'||x.kind==='reply'); }); if(q&&!q.error&&!myDownData.length&&!drModOn) drDownMark(false);
         if(had || myWaitData.length || myDownData.length) renderMyCases(); drWaitSync(); }, function(){}); }, function(){});
   }
   function drRenderWait(){
