@@ -1864,7 +1864,7 @@ textarea.field-err,.cd-want-in.field-err{border-color:var(--red)!important;box-s
 .fc-title,.cd-title,.fc-dec,.ex-q,.cd-val{overflow-wrap:anywhere}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/pjl-standing.js?v=4"></script><!-- M1 b6-1: strikes, pauses and today's limits, silent while the moderator is off -->
+  <script src="/pjl-standing.js?v=5"></script><!-- M1 b6-1: strikes, pauses and today's limits, silent while the moderator is off -->
 <style>
   /* ---- product-site nav buttons + leave-site modal ---- */
   .ca-flag{width:19px;height:10px;border-radius:2px;vertical-align:middle;box-shadow:0 0 0 1px rgba(0,0,0,.10)}
@@ -2425,6 +2425,8 @@ html .feed-card.fx-card::after{content:none !important;display:none !important}
   <div class="footer-links">
     <a href="/privacy-policy.html">Privacy Policy</a>
     <a href="/terms.html">Terms &amp; Conditions</a>
+    <a href="/community-guidelines.html">Community Guidelines</a>
+    <a href="/ai-policy.html">How We Use AI</a>
     <a href="https://neeleshpmtoolkit.com/portfolio.html" data-leave="1">About Us</a>
     <a href="/sitemap.xml">Sitemap</a>
   </div>
@@ -4469,7 +4471,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
           +'<div class="mr-why"><div class="mr-why-l">Why</div><div class="mr-why-t">'+(note?escHtml(note):'No reason was added.')+'</div></div>'
           +'<p class="mr-next">'+(back?'Everybody can see it again. There is nothing you need to do.':down?'Nobody else can see it any more. To bring it back, change what the reason asks for and send it again. A person looks at the new version, usually within 24 hours, and then everybody can see it again.':isEdit?'Your case is still live as it was. Change what the reason asks for, then save your edit again.':'Nothing was posted. Change what the reason asks for, then post it again. It is checked again before it goes live.')+'</p>')
         :('<div class="mr-why"><div class="mr-why-l">The notice</div><div class="mr-why-t">'+escHtml(n.body||'')+'</div></div>'
-          +'<p class="mr-next">We could not load what you wrote just now. '+(isEdit?'You can still open your case and edit it.':'You can start the case again.')+'</p>');
+          +'<p class="mr-next">'+(r&&r.error==='text_deleted'?'We keep the text of a check for 30 days, so it is no longer here.':'We could not load what you wrote just now.')+' '+(isEdit?'You can still open your case and edit it.':'You can start the case again.')+'</p>');
       html+='<div class="share-act"><button type="button" class="btn-primary" id="mr-go">'+(back?'Edit your case':down?'Change it and send it again':isEdit?(ok?'Edit your case again':'Edit your case'):(ok?'Edit and post again':'Start a new case'))+'</button>'
         +(isEdit&&(!down||back)?'<button type="button" class="btn-ghost" id="mr-view">View your case</button>':'')
         +'<button type="button" class="btn-ghost" id="mr-x">Close</button></div>';

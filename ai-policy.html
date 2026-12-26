@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-dr-theme="signal">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>How We Use AI &#8212; Product Judgment Labs</title>
+  <meta name="description" content="What AI does on Product Judgment Labs, what it gets to see, and how long anything is kept."/>
+  <meta property="og:title" content="How We Use AI &#8212; Product Judgment Labs"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://productjudgmentlabs.com/ai-policy.html"/>
+  <link rel="canonical" href="https://productjudgmentlabs.com/ai-policy.html"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{--ink:#16233f;--muted:#6b7280;--border:#e7eaf4;--card:#fff;--accent:#5B4BD4;--bg:#f6f8fd}
+    body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.65;display:flex;flex-direction:column;min-height:100vh}
+    a{color:inherit}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1rem 2rem;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+    .nav-logo{display:flex;align-items:center;gap:.55rem;text-decoration:none;font-weight:800;font-size:1.02rem;letter-spacing:-.3px}
+    .logo-box{width:32px;height:32px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#7c6ef0,#5B4BD4);color:#fff}
+    .logo-box svg{width:18px;height:18px}
+    .ac{color:var(--accent)}
+    .nav-links{list-style:none;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+    .nav-links a{font-size:.8rem;font-weight:700;text-decoration:none;color:var(--ink)}
+    .nav-links a:hover{color:var(--accent)}
+    .container{max-width:860px;margin:0 auto;padding:3rem 2rem 4rem;flex:1;width:100%}
+    .lp-eyebrow{display:inline-block;font-size:.66rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--accent);background:rgba(91,75,212,.10);border:1px solid rgba(91,75,212,.22);border-radius:99px;padding:.3rem .8rem;margin-bottom:1rem}
+    h1{font-size:2.2rem;font-weight:800;letter-spacing:-.8px;line-height:1.15;margin-bottom:.6rem}
+    .lp-upd{font-size:.82rem;color:var(--muted);margin-bottom:2rem}
+    .lp-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:2rem 2.2rem;box-shadow:0 10px 30px rgba(20,25,45,.05)}
+    h2{font-size:1.12rem;font-weight:800;margin:2rem 0 .6rem;letter-spacing:-.2px}
+    h3{font-size:.96rem;font-weight:700;margin:1.4rem 0 .45rem;letter-spacing:-.1px;color:var(--ink)}
+    .lp-card > h2:first-child{margin-top:0}
+    p{font-size:.92rem;color:#3a4358;margin-bottom:.9rem}
+    ul{margin:0 0 1rem 1.1rem}
+    li{font-size:.92rem;color:#3a4358;margin-bottom:.45rem}
+    b{font-weight:700;color:var(--ink)}
+    footer{background:#fff;border-top:1px solid var(--border);padding:1.6rem 2rem;text-align:center}
+    .foot-links{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;margin-bottom:.8rem}
+    .foot-links a{font-size:.82rem;color:var(--muted);text-decoration:none}
+    .foot-links a:hover{color:var(--accent)}
+    .foot-copy{display:flex;align-items:center;justify-content:center;gap:.3rem;flex-wrap:wrap;font-size:.76rem;color:#8a91a0}
+    .ca-flag{width:19px;height:10px;border-radius:2px;vertical-align:middle;box-shadow:0 0 0 1px rgba(0,0,0,.10)}
+    .lp-card p a,.lp-card li a{color:var(--accent);font-weight:600;overflow-wrap:anywhere}
+    .lp-lead{font-size:1.02rem;color:var(--ink)}
+    .lp-out li b{display:inline}
+    @media(max-width:640px){ .container{padding:2rem 1.1rem 3rem} .lp-card{padding:1.4rem 1.2rem} h1{font-size:1.7rem} .nav{padding:.9rem 1.1rem} }
+  </style>
+</head>
+<body>
+<nav class="nav">
+  <a href="/" class="nav-logo">
+    <span class="logo-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m8.6 11.6 2.4 2.4 4.4-4.6"/></svg></span>
+    <span>productjudgment<span class="ac">labs</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/gutcheck.html">GutCheck</a></li>
+    <li><a href="/decisionroom.html">DecisionRoom</a></li>
+    <li><a href="/performance-center.html">Performance Center</a></li>
+  </ul>
+</nav>
+<div class="container">
+  <span class="lp-eyebrow">Community</span>
+  <h1>How We Use AI</h1>
+  <div class="lp-upd">Last Updated: 26 December 2026</div>
+  <div class="lp-card">
+    <p class="lp-lead">In short: AI checks your posts before other people see them. It never decides for you, never scores you, and never posts in your name. This page says what it does, what it gets to see, and how long anything is kept.</p>
+
+    <h2>What the AI does</h2>
+    <ul>
+      <li><b>It checks what you post.</b> Your new cases, edits, replies, dilemmas and GutCheck reasons go through our AI moderator, usually in 2&ndash;5 seconds. It looks for adverts, abuse, empty text, and details that could give away your company. Then your post goes live, comes back to you with a note, waits for a person, or is refused with the reason.</li>
+      <li><b>It suggests judgment tags for a new dilemma.</b> You can drop any tag that doesn&rsquo;t fit.</li>
+    </ul>
+
+    <h2>What it never does</h2>
+    <p>It never makes your decision, never scores or ranks you, and never writes or posts anything in your name. Your scores come from your calls and from what other members do with your posts.</p>
+
+    <h2>What the AI gets to see</h2>
+    <p>Only the text you are about to post, with the choices you made in the form, and what it answers: for a reply the case, for a reason the dilemma. For a new case or dilemma also up to five similar posts that are already public, to find duplicates.</p>
+
+    <h2>What it never gets</h2>
+    <p>We never send your name, email address, display name, photo or account number. But the AI reads your text as you wrote it, so please leave private details out of it.</p>
+
+    <h2>Whose AI it is</h2>
+    <p>We use Claude, made by the company Anthropic. Your text travels there through an encrypted connection. Anthropic says that by default it <a href="https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training" target="_blank" rel="noopener">does not train its models with such texts</a> and <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data" target="_blank" rel="noopener">deletes them within 30 days</a>. If its safety system flags a text, Anthropic can keep it for up to 2 years.</p>
+
+    <h2>How long we keep a check</h2>
+    <p>We keep the text of a check for 30 days, then it is deleted. What stays is the result: the date, the outcome and the reason. A post that waits for a person, a post that a person took down, and a GutCheck reason you can still reword keep their text until that is settled. If you delete your account, your checks go at once.</p>
+
+    <h2>How you recognise it</h2>
+    <p>What the AI says carries the sign &ldquo;&#10024; AI moderator&rdquo;. In GutCheck you also read &ldquo;Checked by a person&rdquo; when a person decided.</p>
+
+    <h2>When the AI is wrong</h2>
+    <p>AI makes mistakes. Tap &ldquo;Ask a person&rdquo;, and a person looks at your post, usually within 24 hours. If you were right, it goes live and the strike is taken back. Only for text like &ldquo;ok&rdquo; or &ldquo;test&rdquo; there is no such button.</p>
+
+    <h2>When the AI does not answer</h2>
+    <p>Nothing is lost. Your post is checked again by itself every few minutes. After an hour a person takes over.</p>
+
+    <h2>What comes next</h2>
+    <p>When we add more AI, for example help with writing a case, this page says so first.</p>
+
+    <h2>Questions?</h2>
+    <p>Write to <a href="mailto:privacy@productjudgmentlabs.com">privacy@productjudgmentlabs.com</a>. What belongs here and what doesn&rsquo;t: <a href="/community-guidelines.html">Community guidelines</a>. Everything else about your data: <a href="/privacy-policy.html">Privacy Policy</a>.</p>
+  </div>
+</div>
+<footer>
+  <div class="foot-links">
+    <a href="/privacy-policy.html">Privacy Policy</a>
+    <a href="/terms.html">Terms &amp; Conditions</a>
+    <a href="/community-guidelines.html">Community Guidelines</a>
+    <a href="/ai-policy.html">How We Use AI</a>
+    <a href="https://neeleshpmtoolkit.com/portfolio.html">About Us</a>
+    <a href="/sitemap.xml">Sitemap</a>
+  </div>
+  <div class="foot-copy">&#169; 2026 &nbsp;|&nbsp; ProductJudgmentlabs.com &nbsp;|&nbsp; All Rights Reserved &nbsp;|&nbsp; Built with &#10084;&#65039; in Canada <svg class="ca-flag" viewBox="0 0 32 16" role="img" aria-label="Canada"><rect width="32" height="16" fill="#fff"/><rect width="8" height="16" fill="#D52B1E"/><rect x="24" width="8" height="16" fill="#D52B1E"/><path fill="#D52B1E" d="M16 3.2l.9 1.7c.1.2.3.2.5.1l.7-.4-.5 2.5c-.1.4.2.5.4.3l1.1-1.2.3.8c.1.2.2.2.4.2l1.1-.2-.4 1.3v.2l1 .8-2.2 1c-.2.1-.2.2-.2.4l.2.7-2.1-.3c-.1 0-.3.1-.3.3l.1 2.2h-.6l.1-2.2c0-.2-.1-.3-.3-.3l-2.1.3.2-.7c0-.2 0-.3-.2-.4l-2.2-1 1-.8v-.2l-.4-1.3 1.1.2c.2 0 .3 0 .4-.2l.3-.8 1.1 1.2c.2.2.5.1.4-.3L14.4 4.6l.7.4c.2.1.4.1.5-.1L16 3.2z"/></svg></div>
+</footer>
+<script>
+/* Staging/preview: both sites are served from ONE origin, so rewrite absolute
+   cross-domain links to same-origin paths. Production hosts are left untouched. */
+(function(){
+  var PH=['neeleshpmtoolkit.com','www.neeleshpmtoolkit.com','productjudgmentlabs.com','www.productjudgmentlabs.com'];
+  if(PH.indexOf(location.hostname)!==-1) return;
+  var RX=/^https?:\/\/(?:www\.)?(neeleshpmtoolkit|productjudgmentlabs)\.com(\/[^\s"']*)?$/i;
+  function rw(){
+    var as=document.querySelectorAll('a[href]');
+    for(var i=0;i<as.length;i++){
+      var h=as[i].getAttribute('href')||'', m=h.match(RX);
+      if(!m) continue;
+      var p=m[2]||'/';
+      if(p==='/') p=(m[1].toLowerCase()==='productjudgmentlabs')?'/judgment-lab.html':'/index.html';
+      as[i].setAttribute('href',p);
+    }
+  }
+  if(document.readyState!=='loading') rw(); else document.addEventListener('DOMContentLoaded',rw);
+})();
+</script>
+<script>
+/* Analytics — Cloudflare Web Analytics (cookie-free, so no consent banner needed).
+   Paste your per-domain tokens below (Cloudflare dashboard → Web Analytics → the site
+   → "JS snippet" → copy the token value only). Until then this safely no-ops.
+   Staging/preview hosts are intentionally absent so they are never tracked. */
+(function(){
+  var TOKENS = {
+    'productjudgmentlabs.com'      : 'PJL_TOKEN_HERE',
+    'www.productjudgmentlabs.com'  : 'PJL_TOKEN_HERE',
+    'neeleshpmtoolkit.com'         : 'NPT_TOKEN_HERE',
+    'www.neeleshpmtoolkit.com'     : 'NPT_TOKEN_HERE'
+  };
+  var t = TOKENS[location.hostname];
+  if (!t || t.indexOf('_TOKEN_HERE') > -1) return;   /* not configured yet */
+  var s = document.createElement('script');
+  s.defer = true;
+  s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon', '{"token":"' + t + '"}');
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
