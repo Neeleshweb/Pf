@@ -1366,18 +1366,20 @@
     .nav-links{min-width:0;flex:0 1 auto;overflow:visible}
     .nav-right{flex:none;gap:.5rem}
   }
-  @media(min-width:861px) and (max-width:1460px){
+  @media(min-width:861px) and (max-width:1700px){   /* M1 b6-5 (290): the tighter bar up to here, the names need 1640 to 1695 without it */
     .nav-links{margin-left:1.4rem !important;gap:.2rem !important}
     .nav-links a.nvd-item{padding:.5rem .58rem;font-size:.8rem;gap:.42rem}
     .nvd-ic{width:28px;height:28px}
     .nvd-ic svg{width:17px;height:17px}
   }
-  @media(min-width:861px) and (max-width:1260px){
+  @media(min-width:861px) and (max-width:1480px){   /* M1 b6-5 (290): only the icons up to here, the names fit from 1477 */
     .nav-links a.nvd-item .nvd-lb{display:none}      /* icon-only; title= tooltip keeps it usable */
     .nav-links a.nvd-item{padding:.5rem .42rem}
     .nav-links{margin-left:1rem !important}
     .search-wrap{max-width:190px}
   }
+  @media(min-width:1481px) and (max-width:1560px){ .site-search:focus{width:140px} }   /* M1 b6-5 (290): no room here for the search box to grow */
+  @media(min-width:861px) and (max-width:900px){ .nav-home{font-size:0;gap:0;padding:.5rem .7rem} }   /* in a narrow window Home is its icon */
 </style>
 </head>
 <body>

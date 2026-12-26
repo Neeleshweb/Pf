@@ -1265,18 +1265,20 @@
     .nav-links{min-width:0;flex:0 1 auto;overflow:visible}
     .nav-right{flex:none;gap:.5rem}
   }
-  @media(min-width:861px) and (max-width:1460px){
+  @media(min-width:861px) and (max-width:1700px){   /* M1 b6-5 (290): the tighter bar up to here, the names need 1640 to 1695 without it */
     .nav-links{margin-left:1.4rem !important;gap:.2rem !important}
     .nav-links a.nvd-item{padding:.5rem .58rem;font-size:.8rem;gap:.42rem}
     .nvd-ic{width:28px;height:28px}
     .nvd-ic svg{width:17px;height:17px}
   }
-  @media(min-width:861px) and (max-width:1260px){
+  @media(min-width:861px) and (max-width:1480px){   /* M1 b6-5 (290): only the icons up to here, the names fit from 1477 */
     .nav-links a.nvd-item .nvd-lb{display:none}      /* icon-only; title= tooltip keeps it usable */
     .nav-links a.nvd-item{padding:.5rem .42rem}
     .nav-links{margin-left:1rem !important}
     .search-wrap{max-width:190px}
   }
+  /* M1 b6-5 (288): the profile and sign-in windows and the account menu take the light words of the page in the two dark themes */
+  html[data-dr-theme="warm"] .pm-ov,html[data-dr-theme="warm"] .acct-menu,html[data-dr-theme="classic"] .pm-ov,html[data-dr-theme="classic"] .acct-menu{--ink:var(--white);--tint:var(--card2)}
 </style>
 </head>
 <body>
