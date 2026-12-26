@@ -1186,7 +1186,7 @@
 .arch-item.open::before{background:linear-gradient(90deg,#1f9c6f,#34d39a)}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/pjl-standing.js?v=4"></script><!-- M1 b6-1: strikes, pauses and today's limits, silent while the moderator is off -->
+  <script src="/pjl-standing.js?v=5"></script><!-- M1 b6-1: strikes, pauses and today's limits, silent while the moderator is off -->
 <style>
   /* ---- product-site nav buttons + leave-site modal ---- */
   .ca-flag{width:19px;height:10px;border-radius:2px;vertical-align:middle;box-shadow:0 0 0 1px rgba(0,0,0,.10)}
@@ -1659,6 +1659,8 @@
   <div class="footer-links">
     <a href="/privacy-policy.html">Privacy Policy</a>
     <a href="/terms.html">Terms &amp; Conditions</a>
+    <a href="/community-guidelines.html">Community Guidelines</a>
+    <a href="/ai-policy.html">How We Use AI</a>
     <a href="https://neeleshpmtoolkit.com/portfolio.html" data-leave="1">About Us</a>
     <a href="/sitemap.xml">Sitemap</a>
   </div>
@@ -3822,8 +3824,8 @@ function renderMyDilemmas(){
   if(!all.length){
     wrap.innerHTML = '<div class="myq-h">\uD83D\uDCE4 Your dilemmas</div>'
       + '<div class="myq-empty"><p>You haven\u2019t posted a dilemma yet. Turn a real product fork you\u2019ve faced into a Gut Check \u2014 it goes live the moment you post it, and PMs can start voting right away.</p><button class="btn-primary" id="myq-submit" type="button">Post your first dilemma</button></div>';
-    if(gcvOn){ var e0=wrap.querySelector('.myq-empty p'); e0.innerHTML='You haven\u2019t posted a dilemma yet. Turn a real product fork you\u2019ve faced into a Gut Check. Our AI moderator works around the clock to keep this community safe and checks every post, usually in 2\u20135 seconds. If your dilemma follows our <button type="button" class="gcv-link" id="myq-rules">community guidelines</button>, it goes live right away and PMs can start voting. If something needs a change, nobody else sees it: we tell you what to change, and then you can post it again.';
-      gcvCss(); document.getElementById('myq-rules').onclick=function(){ if(window.pjlStanding) pjlStanding.rules(); }; }   /* M1 b6-5 (277). The link leads to the page of plan row 9 once it exists */
+    if(gcvOn){ var e0=wrap.querySelector('.myq-empty p'); e0.innerHTML='You haven\u2019t posted a dilemma yet. Turn a real product fork you\u2019ve faced into a Gut Check. Our AI moderator works around the clock to keep this community safe and checks every post, usually in 2\u20135 seconds. If your dilemma follows our <a class="gcv-link" href="/community-guidelines.html" target="_blank" rel="noopener">community guidelines</a>, it goes live right away and PMs can start voting. If something needs a change, nobody else sees it: we tell you what to change, and then you can post it again.';
+      gcvCss(); }   /* M1 b6-5 (277), the page: plan row 9 */
     var sb0 = document.getElementById('myq-submit'); if(sb0) sb0.onclick = function(){ var o = document.getElementById('open-submit'); if(o) o.click(); };
     wrap.style.display = ''; return;
   }
@@ -4018,7 +4020,7 @@ function gcmOpenRefused(n){
         +'<div class="gcm-why"><div class="gcm-why-l">Why</div><div class="gcm-why-t">'+(why?escHtml(why):'No reason was added.')+'</div></div>'
         +'<p class="gcm-next">'+(down?'Nobody else can see it any more. You can post it again as a new dilemma: your text is filled in for you, change what the reason asks for first.':'Nothing was posted. Change what the reason asks for, then post it again. It is checked again before it goes live.')+'</p>')
       :('<div class="gcm-why"><div class="gcm-why-l">The notice</div><div class="gcm-why-t">'+escHtml(d.question||'Your dilemma')+(why?'<br>'+escHtml(why):'')+'</div></div>'
-        +'<p class="gcm-next">We could not load what you wrote just now. You can start the dilemma again.</p>');
+        +'<p class="gcm-next">'+(r&&r.error==='text_deleted'?'We keep the text of a check for 30 days, so it is no longer here.':'We could not load what you wrote just now.')+' You can start the dilemma again.</p>');
     box.innerHTML=html+'<div class="gcm-act">'+gcmBtn('gcm-go', ok?(down?'Change it and post it again':'Edit and post again'):'Start a new dilemma', true)+gcmBtn('gcm-x','Close',false)+'</div>';
     gcmOn('gcm-x', gcmClose);
     gcmOn('gcm-go', function(){ gcmClose();

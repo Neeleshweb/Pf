@@ -975,7 +975,7 @@
     var s = out.join(' · ').replace(/\s+/g, ' ').trim(); return s.length > 260 ? s.slice(0, 260) + '…' : s;
   }
   function strikeLine(s, words) { return '<li><b>' + esc(day(s.at)) + '</b> · ' + esc((KIND[s.kind] || s.kind || 'post').toLowerCase()) + ' · ' + esc(STRIKEWHY[s.why] || s.why || 'no reason saved') + (s.removed ? ' · <span class="qpick">taken back, a person approved the post</span>' : s.used_up ? ' · <span class="muted">used up by a pause</span>' : '')
-    + (words && s.text ? '<br>“' + esc(strikeWords(s.text)) + '”' : '') + '</li>'; }
+    + (words && s.text && strikeWords(s.text) ? '<br>“' + esc(strikeWords(s.text)) + '”' : '') + '</li>'; }
   function personButtons(p) {
     var b = function (a, t, c) { return '<button data-p="' + a + '"' + (c ? ' class="' + c + '"' : '') + '>' + esc(t) + '</button>'; };
     if (p.flag) return b('fine', 'It is fine', 'primary') + b('flagban', 'Ban it too', 'danger');
@@ -1113,6 +1113,9 @@
   }
   function postHtml(it) {
     var p = it.post || {}, x = it.extra || {}, h = '';
+    if (x.text_deleted) {   // 294, SQL 822: the text of a check is kept for 30 days
+      return '<div class="qtitle">' + esc((it.context && (it.context.title || it.context.question)) || 'Its text was deleted') + '</div><div class="qfield muted">The words are gone: the text of a check is kept for 30 days. The outcome stays.</div>';
+    }
     if (it.kind === 'dilemma') {
       h += '<div class="qtitle">' + esc(p.question || '(no question)') + '</div>' + field('Scenario', p.scenario) + field('Options', p.options)
         + field('Category', p.category) + field('Domain', p.domain) + field('What happened', p.outcome) + field('Lesson', p.lesson);
