@@ -186,8 +186,8 @@
     .hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
     .mobile-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 400; }
     .mobile-backdrop.open { opacity: 1; pointer-events: auto; }
-    .mobile-menu { position: fixed; top: 0; right: 0; height: 100%; width: min(330px, 86vw); background: var(--surface); border-left: 1px solid var(--border2); transform: translateX(102%); transition: transform .32s cubic-bezier(.4,0,.2,1); z-index: 401; display: flex; flex-direction: column; box-shadow: -24px 0 60px rgba(0,0,0,.55); }
-    .mobile-menu.open { transform: translateX(0); }
+    .mobile-menu { position: fixed; top: 0; right: 0; height: 100%; width: min(330px, 86vw); background: var(--surface); border-left: 1px solid var(--border2); transform: translateX(102%); transition: transform .32s cubic-bezier(.4,0,.2,1), box-shadow .32s; z-index: 401; display: flex; flex-direction: column; }
+    .mobile-menu.open { transform: translateX(0); box-shadow: -24px 0 60px rgba(0,0,0,.55); }   /* the shadow only while the menu is open: closed, it fell over the right edge of the page (F-DR-11) */
     .mm-head { display: flex; align-items: center; justify-content: space-between; padding: 1.05rem 1.2rem; border-bottom: 1px solid var(--border); }
     .mm-title { font-family: var(--font-display); letter-spacing: 2.5px; font-size: 1.25rem; }
     .mm-close { background: none; border: none; color: var(--muted); font-size: 1.15rem; cursor: pointer; width: 34px; height: 34px; border-radius: 8px; }
@@ -2140,6 +2140,8 @@ html .feed-card.fx-card::after{content:none !important;display:none !important}
 .feed-grid::before{content:"";position:absolute;left:73px;top:18px;bottom:18px;width:2px;
   background:linear-gradient(180deg,#DCE3F0,#E8ECF3 60%,transparent);pointer-events:none;z-index:0}
 .fx-card{z-index:1}
+.feed-grid > .fc-exp{position:relative}   /* M1 b6-5 (F-DR-10): the line runs behind an open case too, not over it */
+.feed-grid > .feed-card.expanded{z-index:1}   /* M1 b6-5 (F-DR-10): and its card keeps its soft shadow on the case */
 /* section labels */
 .fx-lab{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
   color:#94A3B8;margin:0 0 7px}
@@ -3147,15 +3149,15 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       if(kind==='response' && cid && data.from_moderation){ drOpenRefusedReply(String(data.from_moderation), cid, { id:id, data:data }); return; }   /* M1 b6-2: with its reason */
       if(kind==='case' && cid){ drOpenEdit(cid, null, { id:id, data:data }); return; }   /* M1 b6-2 (252): the changes to a live case */
       if(kind==='response' && cid){ pendingRespDraft={caseId:cid, id:id, data:data}; drDeepOpenCase(cid); }
-      else { editCaseId=null; caseDraftId=id; form.innerHTML=''; buildForm(); applyCaseDraft(data); showStep(1); ov.classList.add('open'); document.body.style.overflow='hidden'; }
+      else { editCaseId=null; caseDraftId=id; form.innerHTML=''; buildForm(); applyCaseDraft(data); showStep(1); ov.classList.add('open'); ov.scrollTop=0; document.body.style.overflow='hidden'; }
     }, function(){});
   }
-  function drOpenSubmit(){ if(!ov||!form) return; if(drReadOnly()) return; editCaseId=null; if(!form.innerHTML){ caseDraftId=null; buildForm(); } showStep(1); ov.classList.add('open'); document.body.style.overflow='hidden'; }
+  function drOpenSubmit(){ if(!ov||!form) return; if(drReadOnly()) return; editCaseId=null; if(!form.innerHTML){ caseDraftId=null; buildForm(); } showStep(1); ov.classList.add('open'); ov.scrollTop=0; document.body.style.overflow='hidden'; }
   function closeSubmit(){ if(!ov) return; if(editCaseId){ editCaseId=null; if(form) form.innerHTML=''; } ov.classList.remove('open','over'); document.body.style.overflow=(cov&&cov.classList.contains('dl-open'))?'hidden':''; }   /* M1 8b-3: back to the case window, if it is open */
   /* M1 8b-1: the close button or a tap outside. A new case already kept in Your drafts is saved there again (as Cancel does),
      so nothing typed since is lost and the next "Submit a decision" opens a fresh form. Anything else closes as before. */
   function drCloseSubmitKeep(){ if(editCaseId && editDraftId && form && form.innerHTML) drEditKeepClose(); else if(!editCaseId && caseDraftId && form && form.innerHTML) saveCaseDraftAndClose(); else closeSubmit(); }
-  window.drOpenSubmit=drOpenSubmit;
+  window.drOpenSubmit=drOpenSubmit;   /* M1 b6-5 (F-DR-12): ov.scrollTop=0, here and in the other three places that open the form, so it always opens at its top */
   if(ov) ov.addEventListener('click', function(e){ if(e.target===ov) drCloseSubmitKeep(); });   /* M1 8b-1 */
 
   /* ===================== D6-4: CASE EDITING (owner, open cases) ===================== */
@@ -3223,7 +3225,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
         +(mine?'<div class="edit-banner">Your last edit was not published. <b>Why:</b> '+(again.note?escHtml(drStop(again.note)):'no reason was added.')+' It is filled in below. Change it, then save again.</div>':'')
         +(draft?'<div class="edit-banner">Your changes from Your drafts are filled in. The live case is as it was until you save them.</div>':''));
       ov.classList.toggle('over', !!(cov && cov.classList.contains('dl-open')));   /* M1 8b-3 */
-      showStep(1); ov.classList.add('open'); document.body.style.overflow='hidden';
+      showStep(1); ov.classList.add('open'); ov.scrollTop=0; document.body.style.overflow='hidden';
     }, function(){});
   }
   function doCaseUpdate(get, opts, help, cats, err){
@@ -4510,7 +4512,7 @@ PRODUCT=['B2B SaaS','B2C','Marketplace','Platform','Internal Tool','AI Product',
       chips:{ 'f-help':drArr(p.p_help_types), 'f-cat':drArr(p.p_categories), 'f-stk':drArr(p.p_stakeholders), 'f-cons':drArr(p.p_constraints) },
       opts:drArr(p.p_options), free_asks:drArr(p.free_asks) });
     form.insertAdjacentHTML('afterbegin','<div class="edit-banner">This case was not published. <b>Why:</b> '+(note?escHtml(drStop(note)):'no reason was added.')+' Change it, then post it again.</div>');
-    showStep(1); ov.classList.add('open'); document.body.style.overflow='hidden';
+    showStep(1); ov.classList.add('open'); ov.scrollTop=0; document.body.style.overflow='hidden';
   }
 
   /* ---- M1 8b (2 Dec 2026): the AI moderator on DecisionRoom ----
