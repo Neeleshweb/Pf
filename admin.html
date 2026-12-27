@@ -957,8 +957,11 @@
 
   // ---- b6-3 · pauses, bans, flagged accounts and strikes (141, 150, 186, 187, 189) ----
   var SIGNAL = { mailbox: 'the same email mailbox (dots and "+words" in the address do not matter)', device: 'the same browser on the same device', ip: 'the same internet address',
-    traits: 'the same kind of browser and screen', mailname: 'an email name that looks the same', name: 'a name that looks the same' };
+    traits: 'the same kind of browser and screen', machine: 'the same kind of computer (system, screen and time zone) with another browser', mailname: 'an email name that looks the same', name: 'a name that looks the same' };
   var STRIKEWHY = { two_looks: 'the AI looked twice and was sure', lazy_text: 'text that says nothing', fixed_check: 'text that says nothing', word_list: 'an insult or a threat', 'refused by a person': 'you refused it and counted a strike', 'hidden by a person': 'you took it down and counted a strike' };
+  // 301: the account behind this ban was deleted. It has no address any more, and "note" holds only the kind of its last strike
+  function gone(o) { return !!o && !!o.permanent && !o.email; }
+  function lastStrike(o) { var w = STRIKEWHY[o.note] || (o.note === 'refused' ? 'you counted it yourself' : ''); return w ? ' Last strike: ' + w + '.' : ''; }
   function day(t) { var d = new Date(t); return isNaN(d) ? '—' : d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }); }
   var known = {};   // b6-5: the authors of posts you looked up
   function person(uid) {   // what this page knows about an account
@@ -979,6 +982,7 @@
   function personButtons(p) {
     var b = function (a, t, c) { return '<button data-p="' + a + '"' + (c ? ' class="' + c + '"' : '') + '>' + esc(t) + '</button>'; };
     if (p.flag) return b('fine', 'It is fine', 'primary') + b('flagban', 'Ban it too', 'danger');
+    if (gone(p.pause)) return b('lift', 'Lift it', 'primary');   // 301
     if (p.pause && p.pause.permanent) return b('lift', 'Lift it', 'primary') + b('shorten', 'Give it an end');
     if (p.pause) return b('lift', 'Lift it', 'primary') + b('shorten', 'Shorten it') + b('ban', 'Read-only for good', 'danger');
     return b('pause', 'Pause ' + p.name) + b('ban', 'Read-only for good', 'danger');
@@ -993,14 +997,14 @@
     if (flags.length) h += '<div class="sub">New accounts that look like a banned one (' + flags.length + ')</div>' + flags.map(function (f) {
       return personBox(person(f.user_id), '<div class="qhead">' + pill('Waiting for you', 'warn') + '<span class="muted">found ' + esc(ago(f.created_at)) + '</span></div>'
         + '<div class="qtitle">' + esc(f.alias || 'A new account') + ' <span class="muted">' + esc(f.email || '') + '</span></div>'
-        + '<div class="qfield">Joined ' + esc(day(f.joined)) + '. It looks like <b style="text-transform:none;letter-spacing:0;font-size:inherit;color:var(--white);margin:0">' + esc(f.banned_alias || 'a member') + '</b> <span class="muted">' + esc(f.banned_email || '') + '</span>, whose account can only read.</div>'
-        + '<div class="qfield"><b>Why it was found</b><ul>' + (f.signals || []).map(function (s) { return '<li>' + esc(SIGNAL[s] || s) + '</li>'; }).join('') + '</ul></div>'
+        + '<div class="qfield">Joined ' + esc(day(f.joined)) + '. It looks like <b style="text-transform:none;letter-spacing:0;font-size:inherit;color:var(--white);margin:0">' + (f.banned_email ? esc(f.banned_alias || 'a member') + '</b> <span class="muted">' + esc(f.banned_email) + '</span>, whose account can only read.</div>' : 'a deleted account</b> that was banned.</div>')
+        + '<div class="qfield"><b>Why it was found</b><ul>' + (f.signals || []).filter(function (s, i, all) { return s !== 'machine' || all.indexOf('traits') < 0; }).map(function (s) { return '<li>' + esc(SIGNAL[s] || s) + '</li>'; }).join('') + '</ul></div>'
         + '<div class="qwhy">This account can only read until you decide. Families share devices and names repeat, so please look before you ban: is it the same person?</div>'); }).join('');
     if (open.length) h += '<div class="sub">Paused, or read-only (' + open.length + ')</div>' + open.map(function (o) {
       var who = { ladder: o.permanent ? 'the system, after the ' + (['', 'first', 'second', 'third', 'fourth', 'fifth'][o.step] || 'last') + ' time' : 'strikes', admin: 'you', flag: 'you: it belongs to a banned person' }[o.source] || o.source;
       return personBox(person(o.user_id), '<div class="qhead">' + (o.permanent ? pill('Read-only for good', 'bad') : pill('Paused', 'warn')) + pill('by ' + who, '') + '</div>'
-        + '<div class="qtitle">' + esc(o.alias || 'A member') + ' <span class="muted">' + esc(o.email || '') + '</span></div>'
-        + '<div class="qfield"><b>Since</b>' + esc(day(o.started_at)) + '</div><div class="qfield"><b>Until</b>' + (o.permanent ? 'you lift it' : esc(day(o.ends_at))) + '</div>' + field('The reason they read', o.reason) + field('Your note', o.note)
+        + '<div class="qtitle">' + esc(gone(o) ? 'A deleted account' : o.alias || 'A member') + ' <span class="muted">' + esc(o.email || '') + '</span></div>'
+        + '<div class="qfield"><b>Since</b>' + esc(day(o.started_at)) + '</div><div class="qfield"><b>Until</b>' + (o.permanent ? 'you lift it' : esc(day(o.ends_at))) + '</div>' + (gone(o) ? '<div class="qwhy">This account was deleted.' + esc(lastStrike(o)) + '</div>' : field('The reason they read', o.reason) + field('Your note', o.note))
         + (o.strikes && o.strikes.length ? '<div class="qfield"><b>The strikes behind it</b></div><ul class="qlist">' + o.strikes.map(function (s) { return strikeLine(s, true); }).join('') + '</ul>' : '')
         + (o.source === 'ladder' && !o.permanent && mod && !mod.moderator_on ? '<div class="qwhy" style="margin-top:.5rem">The moderator is off, so this pause does not hold right now.</div>' : '')); }).join('');
     if (!flags.length && !open.length) h += '<p class="muted">Nobody is paused, nobody is banned, and no new account waits for you.</p>';
@@ -1051,6 +1055,8 @@
       flagban: { title: 'Ban ' + N + ' too?', what: BANNED, why: 'Only when you are sure that it is the same person as ' + ((p.flag && p.flag.banned_alias) || 'the banned one') + '.', extra: noteRow(MYNOTE), reads: 'This account can only read. Our system found that it belongs to someone who was banned from Product Judgment Labs, so it cannot post, reply or vote. If you think this is a mistake, write to ' + mail + '.',
         danger: true, yes: 'Yes, ban ' + N, flag: 'ban', done: function () { return N + ' can only read now, and has been told.'; } }
     }[act];
+    if (act === 'lift' && gone(o)) S = { title: 'Lift the ban of this deleted account?', what: ['The codes we kept of it go at once. A new account of the same person is not shown to you any more.', 'A new account that waits because of it can post at once.'],
+      why: 'Use it when the ban was a mistake.', extra: noteRow(MYNOTE), yes: 'Yes, lift it', call: 'lift', done: function () { return 'The kept codes are gone. Nobody is told, because the account no longer exists.'; } };   // 301
     S.who = N;
     S.go = async function (box, close) {
       var until = S.end ? pick(box) : null, note = (box.querySelector('[data-ask="note"]').value || '').trim() || null, yes = box.querySelector('[data-ask="yes"]');

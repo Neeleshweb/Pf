@@ -224,8 +224,10 @@
     $('ac-go').disabled=$('ac-keep').disabled=true; $('ac-go').textContent='Deleting\u2026'; $('ac-err').textContent='';
     rpc('pjl_delete_my_account',{p_confirm:'DELETE'}).then(function(r){
       if(!r||!r.ok||!r.deleted) throw new Error((r&&r.message)||'');
-      /* nothing of the account stays in this browser either. The colours stay */
-      try{ Object.keys(localStorage).forEach(function(k){ if(k===KEY||k.indexOf(KEY)===0||/^pmgutcheck/.test(k)) localStorage.removeItem(k); }); }catch(e){}
+      /* nothing of the account stays in this browser either. The colours stay. 300: only after a ban the browser keeps its own random
+         label, which is what the window says: "only to recognise a new account" */
+      var label=null; try{ if((r.kept||(ACC&&ACC.code_stays))==='ban') label=(JSON.parse(localStorage.getItem('pmgutcheck_v1'))||{}).device; }catch(e){}
+      try{ Object.keys(localStorage).forEach(function(k){ if(k===KEY||k.indexOf(KEY)===0||/^pmgutcheck/.test(k)) localStorage.removeItem(k); }); if(label) localStorage.setItem('pmgutcheck_v1', JSON.stringify({device:label})); }catch(e){}
       location.replace(location.pathname+'?deleted=1');
     }).catch(function(e){
       busy=false; $('ac-go').disabled=$('ac-keep').disabled=false; $('ac-go').textContent='Delete for good';
